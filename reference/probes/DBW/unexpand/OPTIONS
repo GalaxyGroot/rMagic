@@ -1,0 +1,3 @@
+(no option)	usage,doc	noarg.tcl	
+selection|surround|overlap|all	doc,c	modes.tcl	
+errors	c	errors.tcl	

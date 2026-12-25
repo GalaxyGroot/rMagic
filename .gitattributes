@@ -1,0 +1,3 @@
+# Keep every file byte-for-byte as committed on all systems (no CRLF conversion on
+# Windows): vendor/magic is checked against vendor/magic.sha256, and patches must apply.
+* -text

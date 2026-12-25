@@ -1,0 +1,75 @@
+magic
+tech scmos
+magscale 1 2
+timestamp 552706284
+<< pwell >>
+rect -120 -84 -39 0
+<< polysilicon >>
+rect -120 -39 -114 0
+rect -120 -45 -102 -39
+rect -84 -45 -78 -39
+rect -120 -180 -114 -45
+rect -108 -57 -102 -51
+rect -84 -57 -75 -51
+rect -81 -66 -75 -57
+rect -87 -72 -75 -66
+rect -87 -90 -81 -72
+rect -90 -96 -81 -90
+rect -90 -150 -84 -96
+rect -60 -114 -54 0
+rect -90 -156 -81 -150
+rect -60 -180 -54 -132
+<< ndiffusion >>
+rect -90 -36 -84 -33
+rect -102 -39 -84 -36
+rect -102 -51 -84 -45
+rect -102 -60 -84 -57
+rect -90 -63 -84 -60
+<< pdiffusion >>
+rect -63 -126 -60 -114
+rect -66 -132 -60 -126
+rect -54 -126 -39 -114
+rect -54 -132 -51 -126
+<< metal1 >>
+rect -102 -24 -90 0
+rect -90 -36 -66 -24
+rect -102 -114 -90 -72
+rect -78 -75 -66 -36
+rect -48 -90 -36 -87
+rect -48 -102 -45 -90
+rect -102 -126 -75 -114
+rect -102 -180 -90 -126
+rect -81 -150 -69 -147
+rect -51 -165 -39 -153
+<< metal2 >>
+rect -120 -18 -39 0
+rect -66 -87 -48 -75
+rect -81 -123 -51 -111
+rect -81 -135 -69 -123
+rect -120 -165 -39 -162
+rect -120 -177 -51 -165
+rect -120 -180 -39 -177
+<< ntransistor >>
+rect -102 -45 -84 -39
+rect -102 -57 -84 -51
+<< ptransistor >>
+rect -60 -132 -54 -114
+<< polycontact >>
+rect -45 -102 -33 -90
+rect -81 -162 -69 -150
+<< ndcontact >>
+rect -102 -36 -90 -24
+rect -102 -72 -90 -60
+<< pdcontact >>
+rect -75 -126 -63 -114
+rect -51 -153 -39 -126
+<< m2contact >>
+rect -78 -87 -66 -75
+rect -48 -87 -36 -75
+rect -81 -147 -69 -135
+rect -51 -177 -39 -165
+use tut11d  tut11d_0
+timestamp 552706284
+transform 1 0 0 0 -1 -180
+box -68 -240 548 0
+<< end >>

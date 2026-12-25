@@ -1,0 +1,15 @@
+where	tk_use	line	resolution	evidence
+ihp-sg13g2.tcl:106-107	Opts(callback)	set Opts(callback) [subst {sg13g2::addtechmenu \$framename; $Opts(callback)}]	replaced: rMagic runs Opts(callback) once after start-up with framename .rmg (tkreplace.tcl ::rmg::pdk_init)	tests/pdk.rs; replay g15_pdk
+ihp-sg13g2.tcl:166	widget cget	if {[catch {${framename}.titlebar cget -height}]} {	n/a: no such widget, so the catch picks ${framename}.pane.top (stand-ins exist for both frames)	tests/pdk.rs
+ihp-sg13g2.tcl:265	menu add	${layoutframe}.titlebar.mbuttons.drc.toolmenu add command -label "DRC Routing" -command {drc style drc(routing)}	replaced: menu stand-in adds the item to rMagic's Drc menu (::rmg::tkmenu, menus::merge_user_menus)	tests/pdk.rs; menus::tests::user_items_go_into_magics_menus
+ihp-sg13g2.tcl:268-269	menu insert	${layoutframe}.titlebar.mbuttons.file.toolmenu insert 4 command -label "Import SPICE" -command {sg13g2::importspice} (and a separator)	replaced: inserted into rMagic's File menu at index 4	tests/pdk.rs; menus::tests::user_items_go_into_magics_menus; replay g15_pdk
+ihp-sg13g2.tcl:117-123	closewrapper rename	rename closewrapper closewrapperonly; proc closewrapper ...	n/a: wrapper.tcl's closewrapper does not exist in rMagic (guarded by info commands); closing rMagic's main window quits, as the wrapped proc intends	code review
+ihp-sg13g2.tcl:163-278	Winopts / addcommandentry	if {$Winopts(${framename},cmdentry) == 1} { addcommandentry $framename }	replaced: Opts(cmdentry) is 0 by default; addcommandentry is defined and points to rMagic's console (Cmd+K), which is the command entry	tkreplace.tcl
+ihp-sg13g2-util.tcl:27	tk_getOpenFile	set Layoutfilename [ tk_getOpenFile -filetypes ...	replaced: the request opens rMagic's file dialog, then sg13g2::importspice runs again with the file (::rmg::file_answer)	tests/pdk.rs; replay g15_pdk
+ihp-sg13g2-*.tcl (68)	magic::add_entry	device dialog fields	replaced: toolkit dialog as a native form (tkreplace.tcl, P6-2)	tests/pdk.rs; tests/managers.rs; replay g15_pdk
+ihp-sg13g2-*.tcl (58)	magic::add_checkbox	device dialog fields	replaced: native form	tests/pdk.rs; replay g15_pdk
+ihp-sg13g2-*.tcl (13)	magic::add_selectlist	device dialog fields	replaced: native form (combo box)	tests/pdk.rs; replay g15_pdk
+ihp-sg13g2-*.tcl (8)	magic::add_message	device dialog fields	replaced: native form	tests/managers.rs
+ihp-sg13g2-*.tcl (5)	magic::add_dependency	device dialog callbacks	replaced: run on a change (tkreplace.tcl)	tests/managers.rs
+ihp-sg13g2.tcl:174-262	magic::add_toolkit_menu / _command / _separator	Devices menu (21 generators, 9 drawing commands)	replaced: rMagic's menus (and the macOS menu bar)	tests/pdk.rs; replay g15_pdk
+ihp-sg13g2-*.tcl (48)	Tcl 8 name resolution (not Tk)	$sg13g2::ruleset / ${sg13g2::script_path} inside namespace sg13g2	Tcl 9 (U3a) does not resolve these: every device draws empty, in C Magic too. rMagic's GUI links ::sg13g2::sg13g2::v to ::sg13g2::v (::rmg::tcl8_nsvars); batch runs and the C reference use a Tcl 9 copy (run_pdk.py)	debug 2026-12-24-tcl9-namespace-names.md; tests/pdk.rs

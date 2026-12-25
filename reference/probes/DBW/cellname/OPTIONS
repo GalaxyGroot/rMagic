@@ -1,0 +1,5 @@
+list children|parents|exists|self|instances|childinst|celldef|allcells|topcells|window	c	list.tcl	
+create|delete|rename|dereference	c	create.tcl	
+filepath|flags|timestamp|modified|writeable	c	info.tcl	
+lock|unlock|property|abutment|orientation|position	c	attrs.tcl	
+errors	c	errors.tcl	

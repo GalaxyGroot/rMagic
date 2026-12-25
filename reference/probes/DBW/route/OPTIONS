@@ -1,0 +1,7 @@
+(no option): route the cell (netlist)	usage,doc	route.tcl	
+netlist file|origin [x y]	doc,c	netlist.tcl	
+end|jog|obstacle|steady|vias|viamin (parameters)	doc,c	params.tcl	
+metal|settings|stats|tech	doc,c	info.tcl	
+help	doc,c	help.tcl	
+*checks *debug *file *map *showcolumns *showfinal (debug)	c	debug.tcl	listed in the shared router option table
+errors	c	errors.tcl	

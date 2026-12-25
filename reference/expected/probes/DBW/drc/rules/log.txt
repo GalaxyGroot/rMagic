@@ -1,0 +1,67 @@
+exit: 0
+
+Magic 8.3 revision 717 - Compiled on Wed Dec 23 16:23:03 PST 2026.
+Starting magic under Tcl interpreter
+Using the terminal as the console.
+Using NULL graphics device.
+Input style lambda=1.0(gen): scaleFactor=100, multiplier=1
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+The following types are not handled by extraction and will be treated as non-electrical types:
+    bccdiffusion substrateopen glass 
+Processing system .magicrc file
+Switching to WIRING tool.
+Switching to NETLIST tool.
+Switching to PICK tool.
+Switching to BOX tool.
+Loading "<TMP>/probe.tcl" from command line.
+Cell tut11a read from current working directory
+The current style is "default".
+== {drc style} -> 0 {}
+== {drc printrules rules.txt} -> 0 {}
+Total number of rules specifed in tech file: 155
+Edge rules optimized away: 7516
+Edge rules left in database: 13173
+Histogram of # edges vs. rules per edge:
+   0 rules/edge: 162.
+   1 rules/edge: 519.
+   2 rules/edge: 84.
+   3 rules/edge: 155.
+   4 rules/edge: 58.
+   5 rules/edge: 84.
+   6 rules/edge: 60.
+   7 rules/edge: 88.
+   8 rules/edge: 91.
+   9 rules/edge: 76.
+  10 rules/edge: 58.
+ >10 rules/edge: 545.
+== {drc rulestats} -> 0 {}
+Design-rule checker statistics (recent/total):
+    Squares processed: 0/0
+    Tiles processed: 0/0
+    Edges pieces processed: 0/0
+    Constraint areas checked: 0/0
+    Multi-tile constraints: 0/0
+    Interaction areas processed: 0/0
+    Tiles processed for interactions: 0/0
+    Tiles processed for arrays: 0/0
+== {drc statistics} -> 0 {}
+== dump box values -> 0 {}
+== dump cellname list self -> 0 tut11a
+== dump lsort [cellname list allcells] -> 0 {(UNNAMED) tut11a tut11b tut11c}
+== dump cellname list window -> 0 tut11a
+== dump what -list -> 0 {{} {} {}}
+== dump drc list count total -> 0 0
+== dump windownames -> 0 0
+Writing 'tut11a'
+Writing 'tut11b'
+Cell tut11b read from current working directory
+Writing 'tut11c'
+Cell tut11c read from current working directory
+Writing 'tut11d'
+Cell tut11d read from current working directory
+== dump writeall force -> 0 {}
+Box tool must be present

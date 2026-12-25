@@ -1,0 +1,4 @@
+(no option)	usage,doc	noarg.tcl,setpoint.tcl	moves to the cursor: noarg without a pointer, setpoint.tcl with one (P5-8)
+<dir> [amount]	usage,doc,c	dir.tcl	
+to x y	usage,doc,c	to.tcl	
+errors	c	errors.tcl	

@@ -1,0 +1,4 @@
+windowscrollbars
+windowscrollbars off
+windowscrollbars
+windowscrollbars on

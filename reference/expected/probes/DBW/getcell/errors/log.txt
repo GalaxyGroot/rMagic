@@ -1,0 +1,68 @@
+exit: 0
+
+Magic 8.3 revision 717 - Compiled on Wed Dec 23 16:23:03 PST 2026.
+Starting magic under Tcl interpreter
+Using the terminal as the console.
+Using NULL graphics device.
+Input style lambda=1.0(gen): scaleFactor=100, multiplier=1
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+The following types are not handled by extraction and will be treated as non-electrical types:
+    bccdiffusion substrateopen glass 
+Processing system .magicrc file
+Switching to WIRING tool.
+Switching to NETLIST tool.
+Switching to PICK tool.
+Switching to BOX tool.
+Loading "<TMP>/probe.tcl" from command line.
+Cell tut11a read from current working directory
+== getcell -> 0 {}
+== {getcell nosuchcell} -> 0 {}
+== {getcell tut11a} -> 0 {}
+Cell tut11b read from current working directory
+== {getcell tut11b child 0} -> 0 {}
+== dump box values -> 0 {}
+== dump cellname list self -> 0 tut11a
+== dump lsort [cellname list allcells] -> 0 {(UNNAMED) nosuchcell tut11a tut11b tut11c tut11d}
+== dump cellname list window -> 0 tut11a
+== dump what -list -> 0 {{} {} {}}
+== dump drc list count total -> 0 0
+== dump windownames -> 0 0
+Writing 'nosuchcell'
+Cell nosuchcell read from current working directory
+Writing 'tut11a'
+Writing 'tut11b'
+Writing 'tut11c'
+Cell tut11c read from current working directory
+Writing 'tut11d'
+Cell tut11d read from current working directory
+== dump writeall force -> 0 {}
+Missing cell name in "getcell" command.
+Usage: getcell cellName [child refPointChild] [parent refPointParent]
+       [transform [refPointTrans]],
+       where the refPoints are one of:
+	    'label' followed by a single label name,
+       or 'll' for lower left corner, 'lr' for lower right corner,
+       'ul' for upper left corner, 'ur' for upper right corner,
+       or a pair of coordinates.  The transform is one of:
+       90, 180, 270, v, 90v, 180v, 270v, h, 90h, 180h, or 270h.
+Cell nosuchcell couldn't be read
+The edit cell is already a descendant of "tut11a",
+    which means that you're trying to create a circular
+    structure.  This isn't legal.
+Must provide two valid coordinates
+Usage: getcell cellName [child refPointChild] [parent refPointParent]
+       [transform [refPointTrans]],
+       where the refPoints are one of:
+	    'label' followed by a single label name,
+       or 'll' for lower left corner, 'lr' for lower right corner,
+       'ul' for upper left corner, 'ur' for upper right corner,
+       or a pair of coordinates.  The transform is one of:
+       90, 180, 270, v, 90v, 180v, 270v, h, 90h, 180h, or 270h.
+Box tool must be present
+File nosuchcell contained format error
+"nosuchcell" has a zero timestamp; it should be written out
+    to establish a correct timestamp.

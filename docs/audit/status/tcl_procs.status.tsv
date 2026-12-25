@@ -1,0 +1,297 @@
+key	status	evidence	note
+magic::add_menu@tcltk/bsitools.tcl	replaced	menus::tests::user_menus_parse	records the menu entry (tkreplace.tcl), shown after Magic's menus (macOS bar too)
+magic::add_menu_command@tcltk/bsitools.tcl	replaced	menus::tests::user_menus_parse	records the menu entry (tkreplace.tcl), shown after Magic's menus (macOS bar too)
+magic::add_menu_separator@tcltk/bsitools.tcl	replaced	menus::tests::user_menus_parse	records the menu entry (tkreplace.tcl), shown after Magic's menus (macOS bar too)
+magic::instcallback@tcltk/cellmgr.tcl	replaced	test:crates/rmg-ui/tests/managers.rs; checklist cellmgr.tcl.md	native CellMgr
+magic::makecellmanager@tcltk/cellmgr.tcl	replaced	test:crates/rmg-ui/tests/managers.rs; checklist cellmgr.tcl.md	native CellMgr
+magic::addlistentry@tcltk/cellmgr.tcl	replaced	test:crates/rmg-ui/tests/managers.rs; checklist cellmgr.tcl.md	native CellMgr
+magic::addlistset@tcltk/cellmgr.tcl	replaced	test:crates/rmg-ui/tests/managers.rs; checklist cellmgr.tcl.md	native CellMgr
+magic::getwindowitem@tcltk/cellmgr.tcl	replaced	test:crates/rmg-ui/tests/managers.rs; checklist cellmgr.tcl.md	native CellMgr
+magic::cellmanager@tcltk/cellmgr.tcl	replaced	test:crates/rmg-ui/tests/managers.rs; checklist cellmgr.tcl.md	native CellMgr
+magic::mgrselect@tcltk/cellmgr.tcl	replaced	test:crates/rmg-ui/tests/managers.rs; checklist cellmgr.tcl.md	CellMgr::follow_selection
+magic::findinstance@tcltk/cellmgr.tcl	replaced	test:crates/rmg-ui/tests/managers.rs; checklist cellmgr.tcl.md	native CellMgr
+magic::scantree@tcltk/cellmgr.tcl	replaced	test:crates/rmg-ui/tests/managers.rs; checklist cellmgr.tcl.md	CellMgr::follow_selection
+gettext@tcltk/console.tcl	replaced	checklist console.md; console::tests	native console (P5-5)
+temp_puts@tcltk/console.tcl	replaced	checklist console.md; console::tests	native console (P5-5)
+magiccolor@tcltk/console.tcl	replaced	checklist console.md; console::tests	native console (P5-5)
+replaceprompt@tcltk/console.tcl	replaced	checklist console.md; console::tests	native console (P5-5)
+repaintconsole@tcltk/console.tcl	replaced	checklist console.md; console::tests	native console (P5-5)
+::tkcon::New@tcltk/console.tcl	replaced	checklist console.md; console::tests	native console (P5-5)
+magic::drccallback@tcltk/drcmgr.tcl	replaced	test:crates/rmg-ui/tests/managers.rs; checklist drcmgr.tcl.md	native DrcMgr
+magic::makedrcmanager@tcltk/drcmgr.tcl	replaced	test:crates/rmg-ui/tests/managers.rs; checklist drcmgr.tcl.md	native DrcMgr
+magic::adddrcentry@tcltk/drcmgr.tcl	replaced	test:crates/rmg-ui/tests/managers.rs; checklist drcmgr.tcl.md	native DrcMgr
+magic::drcmanager@tcltk/drcmgr.tcl	replaced	test:crates/rmg-ui/tests/managers.rs; checklist drcmgr.tcl.md	native DrcMgr
+magic::drc_save_report@tcltk/drcmgr.tcl	verified	test:crates/rmg-ui/tests/managers.rs	Magic's proc, defined by managers::install_procs
+magic::drc_load_report@tcltk/drcmgr.tcl	verified	test:crates/rmg-ui/tests/managers.rs	Magic's proc, defined by managers::install_procs
+magic::libcallback@tcltk/libmgr.tcl	replaced	test:crates/rmg-ui/tests/managers.rs; checklist libmgr.tcl.md	native LibMgr (Pick: P5-8)
+magic::makelibmanager@tcltk/libmgr.tcl	replaced	test:crates/rmg-ui/tests/managers.rs; checklist libmgr.tcl.md	native LibMgr (Pick: P5-8)
+magic::addlibentry@tcltk/libmgr.tcl	replaced	test:crates/rmg-ui/tests/managers.rs; checklist libmgr.tcl.md	native LibMgr (Pick: P5-8)
+magic::addtolibset@tcltk/libmgr.tcl	replaced	test:crates/rmg-ui/tests/managers.rs; checklist libmgr.tcl.md	native LibMgr (Pick: P5-8)
+magic::libmanager@tcltk/libmgr.tcl	replaced	test:crates/rmg-ui/tests/managers.rs; checklist libmgr.tcl.md	native LibMgr (Pick: P5-8)
+pushnamespace@tcltk/magic.tcl.in	verified	probes:tcl/magic	probe pushnamespace.tcl: headless call identical to C
+popnamespace@tcltk/magic.tcl.in	verified	probes:tcl/magic	probe popnamespace.tcl: headless call identical to C
+magic::drcstate@tcltk/magic.tcl.in	verified	probes:tcl/magic	probe drcstate.tcl: headless call identical to C
+magic::suspendout@tcltk/magic.tcl.in	verified	probes:tcl/magic	probe suspendout.tcl: headless call identical to C
+magic::resumeout@tcltk/magic.tcl.in	verified	probes:tcl/magic	probe resumeout.tcl: headless call identical to C
+magic::dialog@tcltk/magic.tcl.in	verified	probes:tcl/magic	probe dialog.tcl: headless call identical to C
+magic::consolegeometry@tcltk/magic.tcl.in	verified	probes:tcl/magic	probe consolegeometry.tcl: headless call identical to C
+magic::consolefocus@tcltk/magic.tcl.in	verified	probes:tcl/magic	probe consolefocus.tcl: headless call identical to C
+irsim@tcltk/magic.tcl.in	verified	probes:tcl/magic	probe irsim.tcl: headless call identical to C
+xcircuit@tcltk/magic.tcl.in	verified	probes:tcl/magic	probe xcircuit.tcl: headless call identical to C
+netgen@tcltk/magic.tcl.in	verified	probes:tcl/magic	probe netgen.tcl: headless call identical to C
+echo@tcltk/magic.tcl.in	verified	probes:tcl/magic	probe echo.tcl: headless call identical to C
+unknown@tcltk/magic.tcl.in	verified	probes:tcl/magic	probe unknown.tcl: headless call identical to C
+mazeroute@tcltk/mazeroute.tcl	verified	probes:tcl/mazeroute	probe mazeroute.tcl: headless call identical to C
+genmazehelper@tcltk/mazeroute.tcl	replaced	test:crates/rmg-ui/tests/managers.rs (maze helper)	opens the native Maze Router window (tkreplace.tcl override + toolwins.rs)
+genmazeparams@tcltk/mazeroute.tcl	replaced	test:crates/rmg-ui/tests/managers.rs (maze helper)	opens the native parameter window (iroute layers/contact -list); the Tk one is unfinished upstream
+loadnetlist@tcltk/mazeroute.tcl	verified	probes:tcl/mazeroute	probe loadnetlist.tcl: headless call identical to C
+obstructendpoints@tcltk/mazeroute.tcl	replaced	test:crates/rmg-ui/tests/managers.rs (maze helper)	list reads run on the stand-ins; paints obs layers, which scmos lacks (routenet calls it only when they exist)
+freeendpoints@tcltk/mazeroute.tcl	verified	probes:tcl/mazeroute	probe freeendpoints.tcl: headless call identical to C
+freepinobstructions@tcltk/mazeroute.tcl	verified	probes:tcl/mazeroute	probe freepinobstructions.tcl: headless call identical to C
+sortpinslr@tcltk/mazeroute.tcl	verified	probes:tcl/mazeroute	probe sortpinslr.tcl: headless call identical to C
+sortnetslr@tcltk/mazeroute.tcl	replaced	test:crates/rmg-ui/tests/managers.rs (maze helper)	runs unchanged on the listbox stand-in
+getnetleft@tcltk/mazeroute.tcl	verified	probes:tcl/mazeroute	probe getnetleft.tcl: headless call identical to C
+routecomp@tcltk/mazeroute.tcl	verified	probes:tcl/mazeroute	probe routecomp.tcl: headless call identical to C
+sortnets@tcltk/mazeroute.tcl	replaced	test:crates/rmg-ui/tests/managers.rs (maze helper)	upstream body runs unchanged on the listbox stand-in
+disassemble@tcltk/mazeroute.tcl	replaced	test:crates/rmg-ui/tests/managers.rs (maze helper)	runs unchanged: k-pin nets become k-1 two-pin nets
+buildfence@tcltk/mazeroute.tcl	verified	probes:tcl/mazeroute	probe buildfence.tcl: headless call identical to C
+loadfailed@tcltk/mazeroute.tcl	verified	probes:tcl/mazeroute	probe loadfailed.tcl: headless call identical to C
+savefailed@tcltk/mazeroute.tcl	replaced	test:crates/rmg-ui/tests/managers.rs (maze helper)	runs unchanged; upstream writes over the netlist label's file, not <name>.failed (kept)
+routenet@tcltk/mazeroute.tcl	verified	probes:tcl/mazeroute	probe routenet.tcl: headless call identical to C
+ripupnet@tcltk/mazeroute.tcl	replaced	test:crates/rmg-ui/tests/managers.rs (maze helper)	runs unchanged: the net's wiring deleted, the net back to unrouted
+verifynet@tcltk/mazeroute.tcl	replaced	test:crates/rmg-ui/tests/managers.rs (maze helper)	runs unchanged on the stand-ins
+resetmazehelper@tcltk/mazeroute.tcl	replaced	test:crates/rmg-ui/tests/managers.rs (maze helper)	runs unchanged: empties both lists
+addmazehelper@tcltk/mazeroute.tcl	replaced	test:crates/rmg-ui/tests/managers.rs (Tools menu)	adds a Tk Options check; rMagic: Tools ▸ Maze Router... (tkreplace.tcl)
+readspice@tcltk/readspice.tcl	verified	probes:tcl/readspice	probe readspice.tcl: headless call identical to C
+magic::reorderToolbar@tcltk/reorderLayers.tcl	replaced	checklist reorderLayers.tcl.md	native Reorder dialog
+reorderToolbar_addWidgets@tcltk/reorderLayers.tcl	replaced	checklist reorderLayers.tcl.md	native Reorder dialog
+reorderToolbar_widgetBindings@tcltk/reorderLayers.tcl	replaced	checklist reorderLayers.tcl.md	native Reorder dialog
+reorderToolbar_set-current_toolbar@tcltk/reorderLayers.tcl	replaced	checklist reorderLayers.tcl.md	native Reorder dialog
+reorderToolbar_getListboxContents@tcltk/reorderLayers.tcl	replaced	checklist reorderLayers.tcl.md	native Reorder dialog
+reorderToolbar_getToolbarPresets@tcltk/reorderLayers.tcl	replaced	checklist reorderLayers.tcl.md	native Reorder dialog
+updateTreeview@tcltk/reorderLayers.tcl	replaced	checklist reorderLayers.tcl.md	native Reorder dialog
+handleInput@tcltk/reorderLayers.tcl	replaced	checklist reorderLayers.tcl.md	native Reorder dialog
+renumberListbox@tcltk/reorderLayers.tcl	replaced	checklist reorderLayers.tcl.md	native Reorder dialog
+handleComm@tcltk/socketcmd.tcl	n/a		socketcmd.tcl is not shipped: unauthenticated eval server on all interfaces (TOOLS_REVIEW.md M1); MCP (P8) replaces it
+acceptComm@tcltk/socketcmd.tcl	n/a		socketcmd.tcl is not shipped: unauthenticated eval server on all interfaces (TOOLS_REVIEW.md M1); MCP (P8) replaces it
+magic::make_texthelper@tcltk/texthelper.tcl	replaced	test:crates/rmg-ui/tests/managers.rs; unit tests managers::tests; checklist texthelper.tcl.md	native TextHelper
+magic::analyze_labels@tcltk/texthelper.tcl	replaced	test:crates/rmg-ui/tests/managers.rs; unit tests managers::tests; checklist texthelper.tcl.md	native TextHelper
+magic::change_label@tcltk/texthelper.tcl	replaced	test:crates/rmg-ui/tests/managers.rs; unit tests managers::tests; checklist texthelper.tcl.md	native TextHelper
+magic::make_new_label@tcltk/texthelper.tcl	replaced	test:crates/rmg-ui/tests/managers.rs; unit tests managers::tests; checklist texthelper.tcl.md	native TextHelper
+magic::update_texthelper@tcltk/texthelper.tcl	replaced	test:crates/rmg-ui/tests/managers.rs; unit tests managers::tests; checklist texthelper.tcl.md	native TextHelper
+::tkcon::Init@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+\#008800@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+::tkcon::InitSlave@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+bgerror@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+::tkcon::InitInterp@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+::tkcon::InitUI@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+::tkcon::GarbageCollect@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+::tkcon::Eval@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+::tkcon::EvalCmd@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+::tkcon::EvalSlave@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+::tkcon::EvalOther@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+::tkcon::EvalSend@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+::tkcon::EvalSocket@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+::tkcon::EvalSocketEvent@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+::tkcon::EvalSocketClosed@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+::tkcon::EvalNamespace@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+::tkcon::Namespaces@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+::tkcon::CmdGet@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+::tkcon::CmdSep@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+::tkcon::CmdSplit@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+::tkcon::UniqueTag@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+::tkcon::ConstrainBuffer@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+::tkcon::Prompt@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+::tkcon::About@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+::tkcon::InitMenus@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+MenuButton@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+::tkcon::HistoryMenu@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+::tkcon::InterpMenu@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+::tkcon::PkgMenu@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+::tkcon::AttachMenu@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+::tkcon::DisplayMenu@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+::tkcon::SocketMenu@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+::tkcon::NamespaceMenu@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+::tkcon::NamespacesList@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+::tkcon::XauthSecure@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+::tkcon::FindBox@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+::tkcon::Find@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+::tkcon::Attach@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+::tkcon::AttachNamespace@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+::tkcon::NewSocket@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+::tkcon::Load@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+::tkcon::Save@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+::tkcon::MainInit@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+::tkcon::GetSlaveNum@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+::tkcon::New@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+::tkcon::Exit@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+::tkcon::Destroy@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+::exit@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+::tkcon::InterpEval@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+::tkcon::Interps@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+::tkcon::Display@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+::tkcon::NewDisplay@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+::tkcon::StateCheckpoint@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+::tkcon::StateCompare@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+::tkcon::StateRevert@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+::tkcon::StateCleanup@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+::tkcon::Event@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+::tkcon::ErrorHighlight@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+tkcon@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+tkcon_puts@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+tkcon_gets@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+edit@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+echo@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+clear@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+alias@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+unalias@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+dump@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+idebug@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+observe@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+$name@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+observe_var@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+which@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+what@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+dir@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+lremove@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+unknown@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+tcl_unknown@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+::tkcon::Bindings@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+::tkcon::ClipboardKeysyms@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+::tkcon::GetSelection@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+::tkcon::Cut@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+::tkcon::Copy@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+::tkcon::Paste@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+::tkcon::PopupMenu@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+::tkcon::TagProc@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+::tkcon::MatchPair@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+::tkcon::MatchQuote@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+::tkcon::Blink@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+::tkcon::Insert@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+::tkcon::Expand@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+::tkcon::ExpandPathname@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+::tkcon::ExpandProcname@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+::tkcon::ExpandVariable@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+::tkcon::ExpandBestMatch2@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+::tkcon::ExpandBestMatch@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+tk@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+toplevel@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+::tkcon::SafeSource@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+::tkcon::SafeOpen@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+::tkcon::SafeLoad@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+::tkcon::SafeSubst@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+::tkcon::SafeItem@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+::tkcon::SafeManage@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+::tkcon::SafeBind@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+::tkcon::SafeImage@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+::tkcon::SafeBindtags@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+::tkcon::SafeWindow@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+::tkcon::RetrieveFilter@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+::tkcon::RetrieveAuthentication@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+::tkcon::Retrieve@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+::tkcon::Resource@tcltk/tkcon.tcl	replaced	tk_usage tcltk/tkcon.tcl replaced; checklist console.md; replay g7_colon	tkcon is not loaded (-noconsole): the native console window replaces it
+tkshell::YScrolled_Text@tcltk/tkshell.tcl	replaced	checklist console.md; console::tests	native console (P5-5)
+tkshell::history@tcltk/tkshell.tcl	replaced	checklist console.md; console::tests	native console (P5-5)
+tkshell::MakeEvaluator@tcltk/tkshell.tcl	replaced	checklist console.md; console::tests	native console (P5-5)
+tkshell::EvalTypein@tcltk/tkshell.tcl	replaced	checklist console.md; console::tests	native console (P5-5)
+tkshell::Eval@tcltk/tkshell.tcl	replaced	checklist console.md; console::tests	native console (P5-5)
+tkshell::PutsTkShell@tcltk/tkshell.tcl	replaced	checklist console.md; console::tests	native console (P5-5)
+magic::maketoolbar@tcltk/toolbar.tcl	replaced	test:crates/rmg-driver/tests/driver.rs (P5-4); palette::tests; checklist toolbar.tcl.md	native palette (P5-4)
+createLayerFrame@tcltk/toolbar.tcl	replaced	test:crates/rmg-driver/tests/driver.rs (P5-4); palette::tests; checklist toolbar.tcl.md	native palette (P5-4)
+updateCanvasScrollRegion@tcltk/toolbar.tcl	replaced	test:crates/rmg-driver/tests/driver.rs (P5-4); palette::tests; checklist toolbar.tcl.md	native palette (P5-4)
+magic::add_toolkit_menu@tcltk/toolkit.tcl	replaced	menus::tests::user_menus_parse; test:crates/rmg-ui/tests/managers.rs	records the PDK menu entry (tkreplace.tcl ::rmg::um), shown in the native menus
+magic::add_toolkit_button@tcltk/toolkit.tcl	verified	probes:tcl/toolkit	probe add_toolkit_button.tcl: headless call identical to C
+magic::add_toolkit_command@tcltk/toolkit.tcl	replaced	menus::tests::user_menus_parse; test:crates/rmg-ui/tests/managers.rs	records the PDK menu entry (tkreplace.tcl ::rmg::um), shown in the native menus
+magic::add_toolkit_separator@tcltk/toolkit.tcl	replaced	menus::tests::user_menus_parse; test:crates/rmg-ui/tests/managers.rs	records the PDK menu entry (tkreplace.tcl ::rmg::um), shown in the native menus
+magic::move_forward_by_width@tcltk/toolkit.tcl	verified	probes:tcl/toolkit	probe move_forward_by_width.tcl: headless call identical to C
+magic::get_and_move_inst@tcltk/toolkit.tcl	verified	probes:tcl/toolkit	probe get_and_move_inst.tcl: headless call identical to C
+magic::create_new_pin@tcltk/toolkit.tcl	verified	probes:tcl/toolkit	probe create_new_pin.tcl: headless call identical to C
+magic::generate_layout_add@tcltk/toolkit.tcl	verified	probes:tcl/toolkit	probe generate_layout_add.tcl: headless call identical to C
+magic::netlist_to_layout@tcltk/toolkit.tcl	verified	probes:tcl/toolkit	probe netlist_to_layout.tcl: headless call identical to C
+magic::gencell@tcltk/toolkit.tcl	replaced	test:crates/rmg-ui/tests/managers.rs (rmgdemo: dialog, dependency, Create places a device)	runs unchanged; its Tk dialog is the native window
+magic::gencell_makecell@tcltk/toolkit.tcl	verified	probes:tcl/toolkit	probe gencell_makecell.tcl: headless call identical to C
+magic::gencell_getparams@tcltk/toolkit.tcl	verified	probes:tcl/toolkit	probe gencell_getparams.tcl: headless call identical to C
+magic::gencell_setparams@tcltk/toolkit.tcl	verified	probes:tcl/toolkit	probe gencell_setparams.tcl: headless call identical to C
+magic::gencell_change@tcltk/toolkit.tcl	verified	probes:tcl/toolkit	probe gencell_change.tcl: headless call identical to C
+magic::gencell_change_orig@tcltk/toolkit.tcl	verified	probes:tcl/toolkit	probe gencell_change_orig.tcl: headless call identical to C
+magic::get_gencell_name@tcltk/toolkit.tcl	verified	probes:tcl/toolkit	probe get_gencell_name.tcl: headless call identical to C
+magic::get_gencell_hash@tcltk/toolkit.tcl	verified	probes:tcl/toolkit	probe get_gencell_hash.tcl: headless call identical to C
+magic::gencell_create@tcltk/toolkit.tcl	verified	probes:tcl/toolkit	probe gencell_create.tcl: headless call identical to C
+magic::add_entry@tcltk/toolkit.tcl	replaced	test:crates/rmg-ui/tests/managers.rs (gencell demo library rmgdemo)	form field recorded by tkreplace.tcl, shown in the native Device parameters window (gencell.rs)
+magic::add_check_callbacks@tcltk/toolkit.tcl	replaced	test:crates/rmg-ui/tests/managers.rs (gencell demo library rmgdemo)	form field recorded by tkreplace.tcl, shown in the native Device parameters window (gencell.rs)
+magic::add_dependency@tcltk/toolkit.tcl	replaced	test:crates/rmg-ui/tests/managers.rs (gencell demo library rmgdemo)	form field recorded by tkreplace.tcl, shown in the native Device parameters window (gencell.rs)
+magic::update_dialog@tcltk/toolkit.tcl	verified	probes:tcl/toolkit	probe update_dialog.tcl: headless call identical to C
+magic::add_checkbox@tcltk/toolkit.tcl	replaced	test:crates/rmg-ui/tests/managers.rs (gencell demo library rmgdemo)	form field recorded by tkreplace.tcl, shown in the native Device parameters window (gencell.rs)
+magic::add_message@tcltk/toolkit.tcl	verified	probes:tcl/toolkit	probe add_message.tcl: headless call identical to C
+magic::add_selectlist@tcltk/toolkit.tcl	replaced	test:crates/rmg-ui/tests/managers.rs (gencell demo library rmgdemo)	form field recorded by tkreplace.tcl, shown in the native Device parameters window (gencell.rs)
+magic::add_selectindex@tcltk/toolkit.tcl	verified	probes:tcl/toolkit	probe add_selectindex.tcl: headless call identical to C
+magic::gencell_defaults@tcltk/toolkit.tcl	verified	probes:tcl/toolkit	probe gencell_defaults.tcl: headless call identical to C
+magic::gencell_update@tcltk/toolkit.tcl	verified	probes:tcl/toolkit	probe gencell_update.tcl: headless call identical to C
+updateParamsScrollRegion@tcltk/toolkit.tcl	n/a		Tk canvas scroll region; the native window scrolls by itself
+magic::gencell_dialog@tcltk/toolkit.tcl	verified	probes:tcl/toolkit	probe gencell_dialog.tcl: headless call identical to C
+magic::murmur3_32@tcltk/toolkit.tcl	verified	probes:tcl/toolkit	probe murmur3_32.tcl: headless call identical to C
+magic::normalize_value@tcltk/toolkit.tcl	verified	probes:tcl/toolkit	probe normalize_value.tcl: headless call identical to C
+magic::add_toolkit_menu@tcltk/toolkit_rev0.tcl	n/a	tk_usage tcltk/toolkit_rev0.tcl n/a	not loaded by magic.tcl (superseded by toolkit.tcl)
+magic::add_toolkit_button@tcltk/toolkit_rev0.tcl	n/a	tk_usage tcltk/toolkit_rev0.tcl n/a	not loaded by magic.tcl (superseded by toolkit.tcl)
+magic::gen_params@tcltk/toolkit_rev0.tcl	n/a	tk_usage tcltk/toolkit_rev0.tcl n/a	not loaded by magic.tcl (superseded by toolkit.tcl)
+magic::gencell_setparams@tcltk/toolkit_rev0.tcl	n/a	tk_usage tcltk/toolkit_rev0.tcl n/a	not loaded by magic.tcl (superseded by toolkit.tcl)
+magic::gencell_getparam@tcltk/toolkit_rev0.tcl	n/a	tk_usage tcltk/toolkit_rev0.tcl n/a	not loaded by magic.tcl (superseded by toolkit.tcl)
+magic::gencell_change@tcltk/toolkit_rev0.tcl	n/a	tk_usage tcltk/toolkit_rev0.tcl n/a	not loaded by magic.tcl (superseded by toolkit.tcl)
+magic::gencell_create@tcltk/toolkit_rev0.tcl	n/a	tk_usage tcltk/toolkit_rev0.tcl n/a	not loaded by magic.tcl (superseded by toolkit.tcl)
+magic::gencell_check@tcltk/toolkit_rev0.tcl	n/a	tk_usage tcltk/toolkit_rev0.tcl n/a	not loaded by magic.tcl (superseded by toolkit.tcl)
+magic::gencell_draw@tcltk/toolkit_rev0.tcl	n/a	tk_usage tcltk/toolkit_rev0.tcl n/a	not loaded by magic.tcl (superseded by toolkit.tcl)
+magic::add_param@tcltk/toolkit_rev0.tcl	n/a	tk_usage tcltk/toolkit_rev0.tcl n/a	not loaded by magic.tcl (superseded by toolkit.tcl)
+magic::update_params@tcltk/toolkit_rev0.tcl	n/a	tk_usage tcltk/toolkit_rev0.tcl n/a	not loaded by magic.tcl (superseded by toolkit.tcl)
+magic::gencell_params@tcltk/toolkit_rev0.tcl	n/a	tk_usage tcltk/toolkit_rev0.tcl n/a	not loaded by magic.tcl (superseded by toolkit.tcl)
+magic::suspendall@tcltk/tools.tcl	verified	probes:tcl/tools	probe suspendall.tcl: headless call identical to C
+magic::resumeall@tcltk/tools.tcl	verified	probes:tcl/tools	probe resumeall.tcl: headless call identical to C
+magic::makecrashbackup@tcltk/tools.tcl	verified	probes:tcl/tools	probe makecrashbackup.tcl: headless call identical to C
+magic::crashbackups@tcltk/tools.tcl	verified	probes:tcl/tools	probe crashbackups.tcl: headless call identical to C
+magic::pushstack@tcltk/tools.tcl	verified	probes:tcl/tools	probe pushstack.tcl: headless call identical to C
+magic::popstack@tcltk/tools.tcl	verified	probes:tcl/tools	probe popstack.tcl: headless call identical to C
+magic::clearstack@tcltk/tools.tcl	verified	probes:tcl/tools	probe clearstack.tcl: headless call identical to C
+magic::pushbox@tcltk/tools.tcl	verified	probes:tcl/tools	probe pushbox.tcl: headless call identical to C
+magic::popbox@tcltk/tools.tcl	verified	probes:tcl/tools	probe popbox.tcl: headless call identical to C
+magic::peekbox@tcltk/tools.tcl	verified	probes:tcl/tools	probe peekbox.tcl: headless call identical to C
+magic::button_auto_bind_text@tcltk/tools.tcl	n/a		writes key names into Tk menu labels; rMagic's menus show their own shortcuts (key bindings manager planned)
+magic::autoincr@tcltk/tools.tcl	verified	probes:tcl/tools	probe autoincr.tcl: headless call identical to C
+magic::ruler@tcltk/tools.tcl	verified	probes:tcl/tools	probe ruler.tcl: headless call identical to C
+magic::measure@tcltk/tools.tcl	verified	probes:tcl/tools	probe measure.tcl: headless call identical to C
+magic::unmeasure@tcltk/tools.tcl	verified	probes:tcl/tools	probe unmeasure.tcl: headless call identical to C
+magic::genkey@tcltk/tools.tcl	verified	probes:tcl/tools	probe genkey.tcl: headless call identical to C
+magic::enable_tools@tcltk/tools.tcl	verified	probes:tcl/tools	probe enable_tools.tcl: headless call identical to C
+magic::trackwire@tcltk/tools.tcl	verified	probes:tcl/tools	probe trackwire.tcl: headless call identical to C
+magic::keepselect@tcltk/tools.tcl	verified	probes:tcl/tools	probe keepselect.tcl: headless call identical to C
+magic::startselect@tcltk/tools.tcl	verified	test:crates/rmg-ui/tests/tools.rs	Magic's proc: pick drag via <Motion> (tkshim bind) + GrGetCursorPos
+magic::cancelselect@tcltk/tools.tcl	verified	probes:tcl/tools	probe cancelselect.tcl: headless call identical to C
+magic::tool@tcltk/tools.tcl	verified	probes:tcl/tools	probe tool.tcl: headless call identical to C
+magic::makeglyphimages@tcltk/wrapper.tcl	replaced	rmg-driver example icons; palette::tests (bindings_match_toolbar_tcl, groups_by_plane_with_vias)	layer icons drawn by Magic's styles in the Layers panel
+magic::promptload@tcltk/wrapper.tcl	replaced	dialogs.rs tests; replay g10_dialogs	native Open / Read GDS / Place Instance dialogs
+magic::promptsave@tcltk/wrapper.tcl	replaced	dialogs.rs tests; replay g10_dialogs	native Save / Write GDS dialogs
+magic::prompt_dialog@tcltk/wrapper.tcl	replaced	dialogs.rs; tk_usage tcltk/wrapper.tcl replaced; checklist wrapper.tcl.md (85/85)	native name prompt (Cell ▸ New, Save as)
+magic::drcupdate@tcltk/wrapper.tcl	replaced	replay g11_statusbar; tk_usage tcltk/wrapper.tcl replaced; checklist wrapper.tcl.md (85/85)	Drc menu check items set drc on/off
+magic::drcstate@tcltk/wrapper.tcl	replaced	replay g11_statusbar (DRC badge = Magic's count)	tkreplace.tcl magic::drcstate records busy/idle and the count; status bar badge
+magic::setgrid@tcltk/wrapper.tcl	n/a		no menu calls it in rMagic's menus; the grid command is available
+magic::techparseunits@tcltk/wrapper.tcl	replaced	test:crates/rmg-ui/tests/managers.rs; checklist techmanager.md	native TechMgr
+magic::maketechmanager@tcltk/wrapper.tcl	replaced	test:crates/rmg-ui/tests/managers.rs; checklist techmanager.md	native TechMgr
+magic::techmanager@tcltk/wrapper.tcl	replaced	test:crates/rmg-ui/tests/managers.rs; checklist techmanager.md	native TechMgr
+magic::captions@tcltk/wrapper.tcl	replaced	replay g11_statusbar	status bar caption: Loaded / Editing / Tool / Technology
+magic::mgrupdate@tcltk/wrapper.tcl	replaced	test:crates/rmg-ui/tests/managers.rs (managers follow commands)	managers.after_command refreshes the cell / tech managers
+magic::repaintwrapper@tcltk/wrapper.tcl	n/a		recolours Tk scroll bars and title bar to Magic's colours
+magic::boxview@tcltk/wrapper.tcl	replaced	replay g11_statusbar	status bar: box (llx lly) to (urx ury) microns
+magic::cursorview@tcltk/wrapper.tcl	replaced	replay g11_statusbar	status bar: pointer position and offset from the box, microns
+magic::toolupdate@tcltk/wrapper.tcl	replaced	tests/tools.rs Layer Manager; palette::tests (bindings_match_toolbar_tcl, groups_by_plane_with_vias)	Layers panel / Layer Manager follow see / visibility
+magic::maketoolimages@tcltk/wrapper.tcl	replaced	rmg-driver example icons; palette::tests (bindings_match_toolbar_tcl, groups_by_plane_with_vias)	layer icons (Layers panel)
+magic::techrebuild@tcltk/wrapper.tcl	replaced	palette::tests (bindings_match_toolbar_tcl, groups_by_plane_with_vias); tk_usage tcltk/wrapper.tcl replaced; checklist wrapper.tcl.md (85/85)	Layers panel rebuilt on tech load / lock / unlock
+magic::setscrollvalues@tcltk/wrapper.tcl	replaced	input::tests::trackpad_deltas_become_ticks; replay	no Tk scroll bars: trackpad / wheel and arrow keys scroll (scroll command)
+magic::scrollupdate@tcltk/wrapper.tcl	replaced	input::tests::trackpad_deltas_become_ticks	no Tk scroll bars (see setscrollvalues)
+magic::scrollview@tcltk/wrapper.tcl	replaced	input::tests::trackpad_deltas_become_ticks	no Tk scroll bars (see setscrollvalues)
+magic::setscroll@tcltk/wrapper.tcl	replaced	input::tests::trackpad_deltas_become_ticks	no Tk scroll bars (see setscrollvalues)
+magic::dragscroll@tcltk/wrapper.tcl	replaced	input::tests::trackpad_deltas_become_ticks	no Tk scroll bars: trackpad drag scrolls
+magic::makescrollbar@tcltk/wrapper.tcl	replaced	input::tests::trackpad_deltas_become_ticks	no Tk scroll bars (see setscrollvalues)
+magic::saveallandquit@tcltk/wrapper.tcl	replaced	tk_usage tcltk/wrapper.tcl replaced; checklist wrapper.tcl.md (85/85)	File ▸ Save All and Quit: writeall force, then quit
+magic::openwrapper@tcltk/wrapper.tcl	replaced	replay g8_windows	Window ▸ New / Clone: openwindow in its own native window
+magic::closewrapper@tcltk/wrapper.tcl	replaced	replay g8_windows	Window ▸ Close / the window's close button: closewindow
+magic::addcommandentry@tcltk/wrapper.tcl	replaced	checklist console.md	native console window (P5-5)
+magic::deletecommandentry@tcltk/wrapper.tcl	replaced	checklist console.md	native console window (P5-5)
+magic::render3d@tcltk/wrapper.tcl	n/a		3D view needs OpenGL; Options ▸ 3D Display is disabled

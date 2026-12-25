@@ -1,0 +1,184 @@
+key	status	evidence	note
+CMW:pushbutton	verified	probes:CMW/pushbutton	colour window (specialopen color + setpoint); colour commands fail identically: the null display has no colour map
+CMW:color	verified	probes:CMW/color	colour window (specialopen color + setpoint); colour commands fail identically: the null display has no colour map
+CMW:load	verified	probes:CMW/load	colour window (specialopen color + setpoint); colour commands fail identically: the null display has no colour map
+CMW:save	verified	probes:CMW/save	colour window (specialopen color + setpoint); colour commands fail identically: the null display has no colour map
+NM:add	verified	probes:NM/add	netlist window (specialopen netlist + setpoint), tut7b netlist
+NM:cleanup	verified	probes:NM/cleanup	netlist window (specialopen netlist + setpoint), tut7b netlist
+NM:cull	verified	probes:NM/cull	netlist window (specialopen netlist + setpoint), tut7b netlist
+NM:dnet	verified	probes:NM/dnet	netlist window (specialopen netlist + setpoint), tut7b netlist
+NM:dterm	verified	probes:NM/dterm	netlist window (specialopen netlist + setpoint), tut7b netlist
+NM:extract	verified	probes:NM/extract	netlist window (specialopen netlist + setpoint), tut7b netlist
+NM:find	verified	probes:NM/find	netlist window (specialopen netlist + setpoint), tut7b netlist
+NM:flush	verified	probes:NM/flush	netlist window (specialopen netlist + setpoint), tut7b netlist
+NM:joinnets	verified	probes:NM/joinnets	netlist window (specialopen netlist + setpoint), tut7b netlist
+NM:netlist	verified	probes:NM/netlist	netlist window (specialopen netlist + setpoint), tut7b netlist
+NM:pushbutton	verified	probes:NM/pushbutton	netlist window (specialopen netlist + setpoint), tut7b netlist
+NM:print	verified	probes:NM/print	netlist window (specialopen netlist + setpoint), tut7b netlist
+NM:ripup	verified	probes:NM/ripup	netlist window (specialopen netlist + setpoint), tut7b netlist
+NM:savenetlist	verified	probes:NM/savenetlist	netlist window (specialopen netlist + setpoint), tut7b netlist
+NM:shownet	verified	probes:NM/shownet	netlist window (specialopen netlist + setpoint), tut7b netlist
+NM:showterms	verified	probes:NM/showterms	netlist window (specialopen netlist + setpoint), tut7b netlist
+NM:trace	verified	probes:NM/trace	netlist window (specialopen netlist + setpoint), tut7b netlist
+NM:verify	verified	probes:NM/verify	netlist window (specialopen netlist + setpoint), tut7b netlist
+NM:writeall	verified	probes:NM/writeall	netlist window (specialopen netlist + setpoint), tut7b netlist
+DBW:*coord	verified	probes:DBW/*coord	debug command: smoke probe
+DBW:*extract	verified	probes:DBW/*extract	debug command: smoke probe; segfault fixed by patches/0006
+DBW:*plow	verified	probes:DBW/*plow	debug command: smoke probe
+DBW:*psearch	verified	probes:DBW/*psearch	debug command: smoke probe
+DBW:*showmem	verified	probes:DBW/*showmem	debug command: smoke probe
+DBW:*showtech	verified	probes:DBW/*showtech	debug command: smoke probe
+DBW:*tilestats	verified	probes:DBW/*tilestats	debug command: smoke probe
+DBW:*tsearch	verified	probes:DBW/*tsearch	debug command: smoke probe
+DBW:*watch	verified	probes:DBW/*watch	debug command: smoke probe
+DBW:addpath	verified	probes:DBW/addpath	2 probes
+DBW:antennacheck	verified	probes:DBW/antennacheck	4 probes
+DBW:archive	verified	probes:DBW/archive	4 probes
+DBW:array	verified	probes:DBW/array	6 probes; array values are printed, not returned (C behaviour)
+DBW:box	gui-verified	probes:DBW/box test:crates/rmg-driver/tests/driver.rs (P5-8 press = setpoint); replay g1_box_paint (left/right click), g11_statusbar (checklist gui_checklist.md, 2026-12-24)	19 probes incl. setpoint.tcl (cursor forms with a pointer, identical to C); mouse buttons Button1/3, Shift_Button1/3 run them; manual GUI check: gui_checklist.md G1
+DBW:cellname	verified	probes:DBW/cellname	5 probes
+DBW:clockwise	verified	probes:DBW/clockwise	2 probes
+DBW:contact	verified	probes:DBW/contact	2 probes
+DBW:copy	gui-verified	probes:DBW/copy test:crates/rmg-driver/tests/driver.rs (P5-8 press = setpoint); replay g2_copy_move_stretch (c to the pointer) (checklist gui_checklist.md, 2026-12-24)	no-argument form to the pointer: setpoint.tcl identical to C; key 'c' in the window = same result (driver test); manual GUI check: gui_checklist.md G2
+DBW:corner	verified	probes:DBW/corner	2 probes
+DBW:crash	verified	probes:DBW/crash	2 probes; recovery file name masked
+DBW:crosshair	gui-verified	probes:DBW/crosshair ; replay g12_navigation (screenshot g12_crosshair, checked 2026-12-24) (checklist gui_checklist.md, 2026-12-24)	2 probes
+DBW:delete	verified	probes:DBW/delete	2 probes
+DBW:down	verified	probes:DBW/down	2 probes
+DBW:drc	verified	probes:DBW/drc	9 probes; list/listall modifiers (not in table); per-cell order is pointer-hash order, sorted in probes
+DBW:drop	verified	probes:DBW/drop	2 probes
+DBW:dump	verified	probes:DBW/dump	2 probes
+DBW:edit	verified	probes:DBW/edit	2 probes
+DBW:element	verified	probes:DBW/element	5 probes
+DBW:erase	gui-verified	probes:DBW/erase test:crates/rmg-driver/tests/driver.rs (P5-8 press = setpoint); replay g1_box_paint (Shift+middle erases) (checklist gui_checklist.md, 2026-12-24)	erase cursor with a pointer: setpoint.tcl identical to C; Shift_Button2 = same (driver test); manual: gui_checklist.md G1
+DBW:expand	verified	probes:DBW/expand	4 probes
+DBW:ext	verified	probes:DBW/ext probes:DBW/extract	alias of extract
+DBW:extract	verified	probes:DBW/extract	8 probes
+DBW:extresist	verified	probes:DBW/extresist	7 probes; doc options (threshold, mindelay, ... fasthenry); C table only on/off
+DBW:feedback	verified	probes:DBW/feedback	4 probes
+DBW:fill	verified	probes:DBW/fill	2 probes
+DBW:findbox	gui-verified	probes:DBW/findbox ; replay g12_navigation (B key) (checklist gui_checklist.md, 2026-12-24)	2 probes
+DBW:findlabel	verified	probes:DBW/findlabel	3 probes; -glob from doc
+DBW:flatten	verified	probes:DBW/flatten	4 probes; all 7 doc options
+DBW:flush	verified	probes:DBW/flush	3 probes
+DBW:get	verified	probes:DBW/get probes:DBW/getcell	alias of getcell
+DBW:getcell	verified	probes:DBW/getcell	4 probes; reference points (usage/doc), orientations (C)
+DBW:goto	verified	probes:DBW/goto	2 probes
+DBW:grid	verified	probes:DBW/grid	4 probes
+DBW:id	verified	probes:DBW/id	2 probes
+DBW:identify	verified	probes:DBW/identify	2 probes
+DBW:instance	verified	probes:DBW/instance	4 probes
+DBW:label	verified	probes:DBW/label	4 probes; Tcl rendered-label form from doc
+DBW:load	verified	probes:DBW/load	6 probes; doc-only 'scaled n d'; -nowindow crash fixed by patches/0004
+DBW:locking	verified	probes:DBW/locking	2 probes
+DBW:move	gui-verified	probes:DBW/move test:crates/rmg-driver/tests/driver.rs (P5-8 press = setpoint); replay g2_copy_move_stretch (m to the pointer) (checklist gui_checklist.md, 2026-12-24)	no-argument form to the pointer: setpoint.tcl identical to C; key 'm' in the window = same result (driver test); manual GUI check: gui_checklist.md G2
+DBW:netlist	verified	probes:DBW/netlist	2 probes
+DBW:orient	verified	probes:DBW/orient	3 probes
+DBW:paint	gui-verified	probes:DBW/paint test:crates/rmg-driver/tests/driver.rs (P5-8 press = setpoint); replay g1_box_paint (middle click paints under the pointer) (checklist gui_checklist.md, 2026-12-24)	paint cursor with a pointer: setpoint.tcl identical to C; Button2 = same (driver test); manual: gui_checklist.md G1
+DBW:path	verified	probes:DBW/path	4 probes
+DBW:plow	verified	probes:DBW/plow	6 probes
+DBW:port	verified	probes:DBW/port	6 probes; all 18 C-table options
+DBW:polygon	verified	probes:DBW/polygon	2 probes
+DBW:property	verified	probes:DBW/property	4 probes
+DBW:rotate	verified	probes:DBW/rotate	2 probes
+DBW:random	verified	probes:DBW/random	2 probes
+DBW:save	verified	probes:DBW/save	3 probes
+DBW:scalegrid	verified	probes:DBW/scalegrid	2 probes
+DBW:see	verified	probes:DBW/see	2 probes
+DBW:select	gui-verified	probes:DBW/select ; replay g2_copy_move_stretch (s), g4_pick (checklist gui_checklist.md, 2026-12-24)	10 probes; all C-table options + doc more/less
+DBW:setlabel	verified	probes:DBW/setlabel	5 probes; use-after-free in mirrored setlabel fixed by patches/0003
+DBW:shell	verified	probes:DBW/shell	2 probes
+DBW:sideways	verified	probes:DBW/sideways	2 probes
+DBW:snap	verified	probes:DBW/snap	3 probes
+DBW:straighten	verified	probes:DBW/straighten	2 probes
+DBW:stretch	gui-verified	probes:DBW/stretch test:crates/rmg-driver/tests/driver.rs (P5-8 press = setpoint); replay g2_copy_move_stretch (M to the pointer) (checklist gui_checklist.md, 2026-12-24)	no-argument form to the pointer: setpoint.tcl identical to C; key 'M' in the window = same result (driver test); manual GUI check: gui_checklist.md G2
+DBW:tech	verified	probes:DBW/tech	6 probes
+DBW:tool	verified	probes:DBW/tool	2 probes
+DBW:unexpand	verified	probes:DBW/unexpand	3 probes
+DBW:units	verified	probes:DBW/units	4 probes
+DBW:upsidedown	verified	probes:DBW/upsidedown	2 probes
+DBW:what	verified	probes:DBW/what	3 probes
+DBW:wire	verified	probes:DBW/wire	5 probes
+DBW:writeall	verified	probes:DBW/writeall	4 probes
+DBW:xload	verified	probes:DBW/xload	2 probes
+DBW:xor	verified	probes:DBW/xor	3 probes
+DBW:cif	verified	probes:DBW/cif	7 probes; ostyle/istyle from doc
+DBW:calma	verified	probes:DBW/calma probes:DBW/gds	alias of gds (same C function CmdCalma): 2 alias probes + the gds probes
+DBW:gds	verified	probes:DBW/gds	10 probes; every C-table setting queried, set and written; .gds.gz name writes plain GDS unless 'gds compress' is set (C behaviour)
+DBW:splitpaint	verified	probes:DBW/splitpaint	2 probes
+DBW:spliterase	verified	probes:DBW/spliterase	2 probes
+DBW:exttosim	verified	probes:DBW/exttosim probes:DBW/ext2sim	alias of ext2sim
+DBW:ext2sim	verified	probes:DBW/ext2sim	6 probes
+DBW:exttospice	verified	probes:DBW/exttospice probes:DBW/ext2spice	alias of ext2spice
+DBW:ext2spice	verified	probes:DBW/ext2spice	9 probes; all formats, merge modes, hierarchy/lvs
+DBW:history	n/a	probes:DBW/history	not compiled in the Tcl build (needs readline, disabled); C Tcl build identical: 'invalid command name' (probe)
+DBW:makesw	n/a	probes:DBW/makesw	not compiled (obsolete LP apparatus, #ifdef not set); C identical (probe)
+DBW:sgraph	n/a	probes:DBW/sgraph	not compiled (#ifdef not set); C identical (probe)
+DBW:getnode	verified	probes:DBW/getnode	3 probes; doc options abort/alias/globals/fast
+DBW:rsim	n/a	probes:DBW/rsim	not compiled in the Tcl build: configure leaves out RSIM_MODULE with Tcl (IRSIM is its own Tcl package); C identical (probe)
+DBW:simcmd	n/a	probes:DBW/simcmd	not compiled in the Tcl build: configure leaves out RSIM_MODULE with Tcl (IRSIM is its own Tcl package); C identical (probe)
+DBW:startrsim	n/a	probes:DBW/startrsim	not compiled in the Tcl build: configure leaves out RSIM_MODULE with Tcl (IRSIM is its own Tcl package); C identical (probe)
+DBW:plot	verified	probes:DBW/plot	7 probes; svg needs Cairo (absent in both builds: same error); versatec spool file name masked
+DBW:lef	verified	probes:DBW/lef	6 probes; all doc switches; registered twice (CmdAutoLef loader + CmdLef)
+DBW:def	verified	probes:DBW/def	5 probes; same C function as lef
+DBW:*garoute	verified	probes:DBW/*garoute	debug command: smoke probe
+DBW:*groute	verified	probes:DBW/*groute	debug command: smoke probe
+DBW:*iroute	verified	probes:DBW/*iroute	debug command: smoke probe
+DBW:*mzroute	verified	probes:DBW/*mzroute	debug command: smoke probe
+DBW:*seeflags	verified	probes:DBW/*seeflags	debug command: smoke probe
+DBW:channels	verified	probes:DBW/channels	2 probes
+DBW:garoute	verified	probes:DBW/garoute	5 probes; channel types NORMAL/HRIVER/VRIVER
+DBW:iroute	verified	probes:DBW/iroute	6 probes; route -slabel/-dlabel/-dbox/-drect/-dselection from doc
+DBW:route	verified	probes:DBW/route	7 probes on tut7b (router tutorial, .net netlist)
+wind:*bypass	verified	probes:wind/*bypass	debug command: smoke probe
+wind:*crash	verified	probes:wind/*crash	debug command: smoke probe
+wind:*files	verified	probes:wind/*files	debug command: smoke probe
+wind:*grstats	verified	probes:wind/*grstats	debug command: smoke probe
+wind:*pause	verified	probes:wind/*pause	debug command: smoke probe
+wind:*winddebug	verified	probes:wind/*winddebug	debug command: smoke probe
+wind:*winddump	verified	probes:wind/*winddump	debug command: smoke probe
+wind:center	gui-verified	probes:wind/center ; replay g12_navigation (center on the pointer) (checklist gui_checklist.md, 2026-12-24)	2 probes
+wind:closewindow	verified	probes:wind/closewindow	2 probes
+wind:cursor	gui-verified	probes:wind/cursor ; replay g11_statusbar (pointer position = cursor microns) (checklist gui_checklist.md, 2026-12-24)	2 probes
+wind:grow	verified	probes:wind/grow	2 probes
+wind:help	verified	probes:wind/help	1 probes
+wind:imacro	verified	probes:wind/imacro	2 probes
+wind:logcommands	verified	probes:wind/logcommands	2 probes
+wind:macro	verified	probes:wind/macro	3 probes
+wind:openwindow	verified	probes:wind/openwindow	2 probes
+wind:over	verified	probes:wind/over	1 probes
+wind:pushbutton	verified	probes:wind/pushbutton	2 probes
+wind:redo	verified	probes:wind/redo	3 probes
+wind:redraw	verified	probes:wind/redraw	1 probes
+wind:reset	verified	probes:wind/reset	1 probes
+wind:scroll	gui-verified	probes:wind/scroll ; replay g12_navigation (arrow keys, wheel) (checklist gui_checklist.md, 2026-12-24)	2 probes
+wind:setpoint	gui-verified	probes:wind/setpoint ; driver test P5-8 (a press = the setpoint form); replay `at` steps (checklist gui_checklist.md, 2026-12-24)	2 probes
+wind:sleep	verified	probes:wind/sleep	2 probes
+wind:specialopen	verified	probes:wind/specialopen	2 probes
+wind:quit	verified	probes:wind/quit	1 probes
+wind:underneath	verified	probes:wind/underneath	1 probes
+wind:undo	verified	probes:wind/undo	5 probes; print/enable/disable from doc, on/off from C
+wind:version	verified	probes:wind/version	1 probes
+wind:view	verified	probes:wind/view	2 probes
+wind:windowborder	verified	probes:wind/windowborder	1 probes
+wind:windowcaption	verified	probes:wind/windowcaption	1 probes
+wind:windowscrollbars	gui-verified	probes:wind/windowscrollbars ; replay g12_navigation (new window: shot g12_scrollbars_window, checked 2026-12-24) (checklist gui_checklist.md, 2026-12-24)	1 probes
+wind:windowpositions	verified	probes:wind/windowpositions	1 probe; 'windowpositions <file>' crash fixed by patches/0005
+wind:xview	verified	probes:wind/xview	1 probes
+wind:zoom	gui-verified	probes:wind/zoom ; replay g12_navigation (z / Z, Cmd+wheel) (checklist gui_checklist.md, 2026-12-24)	2 probes
+wind:windownames	verified	probes:wind/windownames	1 probes
+wind:echo	verified	probes:wind/echo	1 probes
+wind:send	verified	probes:wind/send	2 probes
+wind:source	verified	probes:wind/source	1 probes
+W3D:view	n/a	probes:W3D/view	3-D window not compiled (needs OpenGL), in C Magic and rmagic alike: 'specialopen wind3d' is not a valid type and the W3D-only commands do not exist (probe W3D/view)
+W3D:scroll	n/a	probes:W3D/view	3-D window not compiled (needs OpenGL), in C Magic and rmagic alike: 'specialopen wind3d' is not a valid type and the W3D-only commands do not exist (probe W3D/view)
+W3D:zoom	n/a	probes:W3D/view	3-D window not compiled (needs OpenGL), in C Magic and rmagic alike: 'specialopen wind3d' is not a valid type and the W3D-only commands do not exist (probe W3D/view)
+W3D:refresh	n/a	probes:W3D/view	3-D window not compiled (needs OpenGL), in C Magic and rmagic alike: 'specialopen wind3d' is not a valid type and the W3D-only commands do not exist (probe W3D/view)
+W3D:cif	n/a	probes:W3D/view	3-D window not compiled (needs OpenGL), in C Magic and rmagic alike: 'specialopen wind3d' is not a valid type and the W3D-only commands do not exist (probe W3D/view)
+W3D:level	n/a	probes:W3D/view	3-D window not compiled (needs OpenGL), in C Magic and rmagic alike: 'specialopen wind3d' is not a valid type and the W3D-only commands do not exist (probe W3D/view)
+W3D:defaults	n/a	probes:W3D/view	3-D window not compiled (needs OpenGL), in C Magic and rmagic alike: 'specialopen wind3d' is not a valid type and the W3D-only commands do not exist (probe W3D/view)
+W3D:closewindow	n/a	probes:W3D/view	3-D window not compiled (needs OpenGL), in C Magic and rmagic alike: 'specialopen wind3d' is not a valid type and the W3D-only commands do not exist (probe W3D/view)
+W3D:render	n/a	probes:W3D/view	3-D window not compiled (needs OpenGL), in C Magic and rmagic alike: 'specialopen wind3d' is not a valid type and the W3D-only commands do not exist (probe W3D/view)
+W3D:see	n/a	probes:W3D/view	3-D window not compiled (needs OpenGL), in C Magic and rmagic alike: 'specialopen wind3d' is not a valid type and the W3D-only commands do not exist (probe W3D/view)
+W3D:cutbox	n/a	probes:W3D/view	3-D window not compiled (needs OpenGL), in C Magic and rmagic alike: 'specialopen wind3d' is not a valid type and the W3D-only commands do not exist (probe W3D/view)
+W3D:help	n/a	probes:W3D/view	3-D window not compiled (needs OpenGL), in C Magic and rmagic alike: 'specialopen wind3d' is not a valid type and the W3D-only commands do not exist (probe W3D/view)

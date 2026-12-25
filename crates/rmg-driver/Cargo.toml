@@ -1,0 +1,17 @@
+[package]
+name = "rmg-driver"
+description = "Rust graphics driver for Magic (implements Magic's gr*Ptr hooks into pixel buffers)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+
+[dependencies]
+rmg-sys = { workspace = true, features = ["tcl"] }
+
+[dev-dependencies]
+rmg-core.workspace = true
+
+[lints]
+workspace = true

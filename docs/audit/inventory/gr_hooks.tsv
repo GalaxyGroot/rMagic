@@ -1,0 +1,46 @@
+hook	header	grNull	grTCairo	grTOGL
+GrInitPtr	graphics.h	NullInit	GrTCairoInit	GrTOGLInit
+GrClosePtr	graphics.h	nullDoNothing	GrTCairoClose	GrTOGLClose
+GrTextSizePtr	graphics.h	NullTextSize	GrTCairoTextSize	GrTOGLTextSize
+GrLockPtr	graphics.h	grSimpleLock	GrTCairoLock	GrTOGLLock
+GrUnlockPtr	graphics.h	grSimpleUnlock	GrTCairoUnlock	GrTOGLUnlock
+GrDrawGlyphPtr	graphics.h		GrTCairoDrawGlyph	GrTOGLDrawGlyph
+GrBitBltPtr	graphics.h	NullBitBlt	GrTCairoBitBlt	GrTOGLBitBlt
+GrReadPixelPtr	graphics.h	nullReturnZero	GrTCairoReadPixel	GrTOGLReadPixel
+GrFlushPtr	graphics.h	nullDoNothing	GrTCairoFlush	GrTOGLFlush
+GrEnableTabletPtr	graphics.h	nullDoNothing	GrTCairoEnableTablet	GrTOGLEnableTablet
+GrDisableTabletPtr	graphics.h	nullDoNothing	GrTCairoDisableTablet	GrTOGLDisableTablet
+GrSetCursorPtr	graphics.h		GrTCairoSetCursor	GrTOGLSetCursor
+GrSetCMapPtr	graphics.h	nullDoNothing	GrTCairoSetCMap	GrTOGLSetCMap
+GrCreateWindowPtr	graphics.h	NULL	GrTCairoCreate	GrTOGLCreate
+GrDeleteWindowPtr	graphics.h		GrTCairoDelete	GrTOGLDelete
+GrDamagedPtr	graphics.h	nullDoNothing		
+GrUpdateIconPtr	graphics.h		GrTCairoIconUpdate	GrTOGLIconUpdate
+GrEventPendingPtr	graphics.h		GrTCairoEventPending	GrTOGLEventPending
+GrConfigureWindowPtr	graphics.h		GrTCairoConfigure	GrTOGLConfigure
+GrOverWindowPtr	graphics.h		GrTCairoRaise	GrTOGLRaise
+GrUnderWindowPtr	graphics.h		GrTCairoLower	GrTOGLLower
+GrWindowIdPtr	graphics.h		GrTCairoWindowId	GrTOGLWindowId
+GrWindowNamePtr	graphics.h	NULL	GrTkWindowName	GrTkWindowName
+GrGetCursorPosPtr	graphics.h		grtcairoGetCursorPos	grtoglGetCursorPos
+GrGetCursorRootPosPtr	graphics.h		grtcairoGetCursorRootPos	grtoglGetCursorRootPos
+GrGetBackingStorePtr	graphics.h		grtcairoGetBackingStore	grtoglGetBackingStore
+GrScrollBackingStorePtr	graphics.h		grtcairoScrollBackingStore	grtoglScrollBackingStore
+GrPutBackingStorePtr	graphics.h		grtcairoPutBackingStore	grtoglPutBackingStore
+GrCreateBackingStorePtr	graphics.h		grtcairoCreateBackingStore	grtoglCreateBackingStore
+GrFreeBackingStorePtr	graphics.h		grtcairoFreeBackingStore	grtoglFreeBackingStore
+GrStopPtr	graphics.h			
+GrResumePtr	graphics.h			
+grPutTextPtr	graphicsInt.h		grtcairoPutText	grtoglPutText
+grFontTextPtr	graphicsInt.h		grtcairoFontText	grtoglFontText
+grSetSPatternPtr	graphicsInt.h		grtcairoSetSPattern	grtoglSetSPattern
+grDefineCursorPtr	graphicsInt.h		grTkDefineCursor	grTkDefineCursor
+grFreeCursorPtr	graphicsInt.h		grTkFreeCursors	grTkFreeCursors
+grDrawGridPtr	graphicsInt.h		grtcairoDrawGrid	grtoglDrawGrid
+grDrawLinePtr	graphicsInt.h		grtcairoDrawLine	grtoglDrawLine
+grSetWMandCPtr	graphicsInt.h		grtcairoSetWMandC	grtoglSetWMandC
+grFillRectPtr	graphicsInt.h		grtcairoFillRect	grtoglFillRect
+grSetStipplePtr	graphicsInt.h		grtcairoSetStipple	grtoglSetStipple
+grSetLineStylePtr	graphicsInt.h		grtcairoSetLineStyle	grtoglSetLineStyle
+grSetCharSizePtr	graphicsInt.h		grtcairoSetCharSize	grtoglSetCharSize
+grFillPolygonPtr	graphicsInt.h		grtcairoFillPolygon	grtoglFillPolygon

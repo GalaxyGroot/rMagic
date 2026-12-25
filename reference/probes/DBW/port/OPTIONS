@@ -1,0 +1,6 @@
+make|makeall|remove	c	make.tcl	
+name|index|class|use|shape	c	attrs.tcl	
+equivalent|exists|connections	c	query.tcl	
+first|next|last|renumber	c	order.tcl	
+check|help	c	check.tcl	
+errors	c	errors.tcl	

@@ -1,0 +1,12 @@
+magic
+tech scmos
+timestamp 1798072276
+<< checkpaint >>
+rect -14 -14 84 44
+<< metal1 >>
+rect 0 0 70 30
+<< properties >>
+string gencell mytype
+string library toolkit
+string parameters w 7 l 3 nf 1
+<< end >>

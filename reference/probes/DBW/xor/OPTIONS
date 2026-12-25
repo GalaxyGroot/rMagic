@@ -1,0 +1,3 @@
+destname	usage,doc,c	xor.tcl	
+-nolabels -nosubcircuits -novendor (doc)	doc	opts.tcl	
+errors	c	errors.tcl	

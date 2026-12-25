@@ -1,0 +1,21 @@
+Patch: 0004-load-nowindow-null-window
+Why: `load <cell> -nowindow` calls DBWloadWindow(NULL, ...); the function checks for a
+  NULL window everywhere except where it looks for an empty (UNNAMED) cell to delete,
+  which dereferences window->w_surfaceID: segfault. Fix: treat a NULL window like a
+  window without a cell there.
+Affects: commands:DBW:load (-nowindow)
+Test: reference/probes/DBW/load/flags1.tcl
+Upstreamable: yes
+Approved: user, 2026-12-23 (U5: fix C crashes)
+
+--- a/dbwind/DBWprocs.c	2026-12-23 15:34:14
++++ b/dbwind/DBWprocs.c	2026-12-23 15:34:14
+@@ -321,7 +321,7 @@
+     /* The (UNNAMED) cell generally gets in the way, so delete it if	*/
+     /* any new cell is loaded and (UNNAMED) has no contents.		*/
+ 
+-    if (window->w_surfaceID == (ClientData)NULL)
++    if ((window == NULL) || (window->w_surfaceID == (ClientData)NULL))
+ 	deleteDef = NULL;
+     else
+     {

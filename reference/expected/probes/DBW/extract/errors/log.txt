@@ -1,0 +1,64 @@
+exit: 0
+
+Magic 8.3 revision 717 - Compiled on Wed Dec 23 16:23:03 PST 2026.
+Starting magic under Tcl interpreter
+Using the terminal as the console.
+Using NULL graphics device.
+Input style lambda=1.0(gen): scaleFactor=100, multiplier=1
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+The following types are not handled by extraction and will be treated as non-electrical types:
+    bccdiffusion substrateopen glass 
+Processing system .magicrc file
+Switching to WIRING tool.
+Switching to NETLIST tool.
+Switching to PICK tool.
+Switching to BOX tool.
+Loading "<TMP>/probe.tcl" from command line.
+Cell tut11a read from current working directory
+== {extract bogus} -> 0 {}
+where option is one of:
+  adjust			compensate R and C hierarchically
+  all			all options
+  capacitance		extract substrate capacitance
+  corners [value]	extract corner fringe capacitance,
+			optionally setting the model scale factor
+  coupling		extract coupling capacitance
+  extresist		extract resistance
+  length			compute driver-receiver pathlengths
+  local			put all generated files in the current directory
+  lumped			estimate lumped resistance
+  labelcheck		check for connections through sticky labels
+  aliases		output all net name aliases
+  unique	 [notopports]	ensure unique node names during extraction
+  resistance		extract resistance (same as "do extresist")
+  fringehalo		distribute fringe capacitance over a halo
+== {extract do bogus} -> 0 {}
+== {extract halo abc} -> 0 {}
+The current style is "lambda=1.0(scna20_orb)".
+The extraction styles are: lambda=1.0(scna20_orb), lambdaSp=1.0(scpe20_orb), lambda=0.8(scna16_ami), lambda=0.6(orb_scne12), lambda=0.6(hp), lambda=0.5, check_nwell, check_pwell, check_psubstr, check_nsubstr.
+== {extract style nosuchstyle} -> 0 {}
+== dump box values -> 0 {}
+== dump cellname list self -> 0 tut11a
+== dump lsort [cellname list allcells] -> 0 {(UNNAMED) tut11a tut11b tut11c}
+== dump cellname list window -> 0 tut11a
+== dump what -list -> 0 {{} {} {}}
+== dump drc list count total -> 0 0
+== dump windownames -> 0 0
+Writing 'tut11a'
+Writing 'tut11b'
+Cell tut11b read from current working directory
+Writing 'tut11c'
+Cell tut11c read from current working directory
+Writing 'tut11d'
+Cell tut11d read from current working directory
+== dump writeall force -> 0 {}
+"bogus" isn't a valid extract option.  Type "extract help" for a list of valid options.
+Usage: extract do option
+   or  extract no option
+Coordinate value cannot be parsed:  assuming 0
+"nosuchstyle" is not one of the extraction styles Magic knows.
+Box tool must be present

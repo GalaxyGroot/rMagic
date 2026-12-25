@@ -1,0 +1,48 @@
+exit: 0
+
+Magic 8.3 revision 717 - Compiled on Wed Dec 23 16:23:03 PST 2026.
+Starting magic under Tcl interpreter
+Using the terminal as the console.
+Using NULL graphics device.
+Input style lambda=1.0(gen): scaleFactor=100, multiplier=1
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+The following types are not handled by extraction and will be treated as non-electrical types:
+    bccdiffusion substrateopen glass 
+Processing system .magicrc file
+Switching to WIRING tool.
+Switching to NETLIST tool.
+Switching to PICK tool.
+Switching to BOX tool.
+Loading "<TMP>/probe.tcl" from command line.
+Cell tut11a read from current working directory
+== {select top cell} -> 0 {Topmost cell in the window}
+Cell tut11b read from current working directory
+Cell tut11d read from current working directory
+Cell tut11c read from current working directory
+== {drc check} -> 0 {}
+== {drc catchup} -> 0 after#2
+== {lsort [drc list count]} -> 0 {{tut11a 20}}
+== {drc list count total} -> 0 20
+== {lsort [drc listall count]} -> 0 {{tut11a 20} {tut11b 5} {tut11c 5} {tut11d 2}}
+== {drc list why} -> 0 {{P-Well width must be at least 10 (MOSIS rule #1.1)} {Diffusion must overhang transistor by at least 3 (MOSIS rule #3.4)}}
+== {drc listall why} -> 0 {{P-Well width must be at least 10 (MOSIS rule #1.1)} {{-2 -55 -1 -53} {51 -55 52 -53} {106 -55 107 -53} {-2 -45 0 -43} {50 -45 52 -43} {106 -45 108 -43} {-1 -45 0 -43} {50 -45 51 -43} {107 -45 108 -43} {159 -55 160 -53} {158 -45 160 -43} {158 -45 159 -43}} {Diffusion must overhang transistor by at least 3 (MOSIS rule #3.4)} {{6 -33 7 -32} {6 -34 7 -33} {17 -34 18 -32} {32 -34 33 -32} {43 -34 44 -32} {-16 -40 -14 -39} {64 -40 66 -39} {92 -40 94 -39} {114 -33 115 -32} {114 -34 115 -33} {125 -34 126 -32} {140 -34 141 -32} {151 -34 152 -32} {172 -40 174 -39}}}
+== {drc list style} -> 0 default
+== {drc listall find} -> 0 {{Diffusion must overhang transistor by at least 3 (MOSIS rule #3.4)}}
+== {drc list} -> 0 {{Diffusion must overhang transistor by at least 3 (MOSIS rule #3.4)}}
+== dump box values -> 0 {32 -34 33 -32}
+== dump cellname list self -> 0 tut11a
+== dump lsort [cellname list allcells] -> 0 {(UNNAMED) tut11a tut11b tut11c tut11d}
+== dump cellname list window -> 0 tut11a
+== dump what -list -> 0 {{} {} {{{Topmost cell in the window} tut11a}}}
+== dump drc list count total -> 0 20
+== dump windownames -> 0 0
+Writing 'tut11a'
+Writing 'tut11b'
+Writing 'tut11c'
+Writing 'tut11d'
+== dump writeall force -> 0 {}
+No option given in ":drc" command.

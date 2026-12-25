@@ -1,0 +1,59 @@
+exit: 0
+
+Magic 8.3 revision 717 - Compiled on Wed Dec 23 16:23:03 PST 2026.
+Starting magic under Tcl interpreter
+Using the terminal as the console.
+Using NULL graphics device.
+Input style lambda=1.0(gen): scaleFactor=100, multiplier=1
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+The following types are not handled by extraction and will be treated as non-electrical types:
+    bccdiffusion substrateopen glass 
+Processing system .magicrc file
+Switching to WIRING tool.
+Switching to NETLIST tool.
+Switching to PICK tool.
+Switching to BOX tool.
+Loading "<TMP>/probe.tcl" from command line.
+Cell tut11a read from current working directory
+The current style is "lambda=1.0(scna20_orb)".
+== {extract style} -> 0 {}
+Extract commands have the form "extract option",
+where option is one of:
+  all			extract root cell and all its children
+  cell name		extract selected cell into file "name"
+  do [option]		enable extractor option
+  halo [value]		print or set the sidewall halo distance
+  help			print this help information
+  length [option]	control pathlength extraction information
+  no [option]		disable extractor option
+  parents		extract selected cell and all its parents
+  path [path]		if set, extract into the indicated path
+  showparents		show all parents of selected cell
+  stepsize [value]	print or set the extraction step size
+  style [stylename]	set current extraction parameter style
+  unique [option]	generate unique names when different nodes
+			have the same name
+  warn [ [no] option]	enable/disable reporting of non-serious errors
+If no option is given, the root cell and all its
+children are extracted incrementally.
+== {extract help} -> 0 {}
+== dump box values -> 0 {}
+== dump cellname list self -> 0 tut11a
+== dump lsort [cellname list allcells] -> 0 {(UNNAMED) tut11a tut11b tut11c}
+== dump cellname list window -> 0 tut11a
+== dump what -list -> 0 {{} {} {}}
+== dump drc list count total -> 0 0
+== dump windownames -> 0 0
+Writing 'tut11a'
+Writing 'tut11b'
+Cell tut11b read from current working directory
+Writing 'tut11c'
+Cell tut11c read from current working directory
+Writing 'tut11d'
+Cell tut11d read from current working directory
+== dump writeall force -> 0 {}
+Box tool must be present

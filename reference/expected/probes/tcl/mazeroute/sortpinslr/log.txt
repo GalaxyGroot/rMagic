@@ -1,0 +1,45 @@
+exit: 0
+
+Magic 8.3 revision 717 - Compiled on Wed Dec 23 16:23:03 PST 2026.
+Starting magic under Tcl interpreter
+Using the terminal as the console.
+Using NULL graphics device.
+Input style lambda=1.0(gen): scaleFactor=100, multiplier=1
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+The following types are not handled by extraction and will be treated as non-electrical types:
+    bccdiffusion substrateopen glass 
+Processing system .magicrc file
+Switching to WIRING tool.
+Switching to NETLIST tool.
+Switching to PICK tool.
+Switching to BOX tool.
+Loading "<TMP>/probe.tcl" from command line.
+Cell tut7b read from current working directory
+== {::sortpinslr {p1 0 0} {p2 5 5}} -> 0 -1
+== {::sortpinslr {p1 9 9} {p2 1 1}} -> 0 -1
+== dump box values -> 0 {}
+== dump cellname list self -> 0 tut7b
+== dump lsort [cellname list allcells] -> 0 {(UNNAMED) tut7b tut7c}
+== dump cellname list window -> 0 tut7b
+== dump what -list -> 0 {{} {} {}}
+== dump drc list count total -> 0 0
+== dump windownames -> 0 0
+Writing 'tut7b'
+Writing 'tut7c'
+Cell tut7c read from current working directory
+Processing timestamp mismatches.
+Timestamp mismatches found in these cells: tut7c.
+== dump writeall force -> 0 {}
+Couldn't find label p1 0 0
+Box tool must be present
+Couldn't find label p2 5 5
+Box tool must be present
+Couldn't find label p1 9 9
+Box tool must be present
+Couldn't find label p2 1 1
+Box tool must be present
+Box tool must be present

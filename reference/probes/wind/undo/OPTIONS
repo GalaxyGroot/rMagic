@@ -1,0 +1,5 @@
+(no option)	usage,doc	undo.tcl	
+count	usage,doc,c	count.tcl	
+print [count]	doc	print.tcl	
+enable|disable (on|off)	doc,c	enable.tcl	
+errors	c	errors.tcl	

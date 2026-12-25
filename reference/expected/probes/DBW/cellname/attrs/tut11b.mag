@@ -1,0 +1,10 @@
+magic
+tech scmos
+timestamp 1798072265
+use tut11d  tut11d_0
+timestamp 552706284
+transform 1 0 0 0 1 0
+box -17 -60 137 0
+<< properties >>
+string myp 3
+<< end >>

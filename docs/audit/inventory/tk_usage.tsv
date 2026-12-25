@@ -1,0 +1,1129 @@
+where	tk_words	line
+tcltk/bsitools.tcl:9	menubutton	menubutton ${framename}.titlebar.mbuttons.${toolname} \
+tcltk/bsitools.tcl:15	menu	menu ${framename}.titlebar.mbuttons.${toolname}.toolmenu -tearoff 0
+tcltk/bsitools.tcl:16	pack	pack ${framename}.titlebar.mbuttons.${toolname} -side left
+tcltk/cellmgr.tcl:37	place	place {$winname getcell $rootdef}
+tcltk/cellmgr.tcl:55	place	place {$winname getcell $celldef}
+tcltk/cellmgr.tcl:88	toplevel	toplevel ${mgrpath}
+tcltk/cellmgr.tcl:89	wm	wm withdraw ${mgrpath}
+tcltk/cellmgr.tcl:90	frame	frame ${mgrpath}.actionbar
+tcltk/cellmgr.tcl:91	frame	frame ${mgrpath}.box
+tcltk/cellmgr.tcl:92	frame	frame ${mgrpath}.target
+tcltk/cellmgr.tcl:94	ttk::treeview	ttk::treeview ${mgrpath}.box.view -show tree -selectmode browse \
+tcltk/cellmgr.tcl:98	scrollbar	scrollbar ${mgrpath}.box.vert -orient vertical -command "${mgrpath}.box.view yview"
+tcltk/cellmgr.tcl:100	pack	pack ${mgrpath}.actionbar -side top -fill x
+tcltk/cellmgr.tcl:101	pack	pack ${mgrpath}.box.view -side left -fill both -expand true
+tcltk/cellmgr.tcl:102	pack	pack ${mgrpath}.box.vert -side right -fill y
+tcltk/cellmgr.tcl:103	pack	pack ${mgrpath}.box -side top -fill both -expand true
+tcltk/cellmgr.tcl:104	pack	pack ${mgrpath}.target -side top -fill x
+tcltk/cellmgr.tcl:106	button	button ${mgrpath}.actionbar.done -text "Zoom" -command {magic::instcallback zoom}
+tcltk/cellmgr.tcl:107	button	button ${mgrpath}.actionbar.edit -text "Edit" -command {magic::instcallback edit}
+tcltk/cellmgr.tcl:108	button	button ${mgrpath}.actionbar.load -text "Load" -command {magic::instcallback load}
+tcltk/cellmgr.tcl:109	button	button ${mgrpath}.actionbar.expand -text "Expand" -command \
+tcltk/cellmgr.tcl:111	button	button ${mgrpath}.actionbar.place -text "Place" -command \
+tcltk/cellmgr.tcl:113	button	button ${mgrpath}.actionbar.refresh -text "Refresh" -command \
+tcltk/cellmgr.tcl:116	pack	pack ${mgrpath}.actionbar.load -side left
+tcltk/cellmgr.tcl:117	pack	pack ${mgrpath}.actionbar.edit -side left
+tcltk/cellmgr.tcl:118	pack	pack ${mgrpath}.actionbar.expand -side left
+tcltk/cellmgr.tcl:119	pack	pack ${mgrpath}.actionbar.place -side left
+tcltk/cellmgr.tcl:120	pack	pack ${mgrpath}.actionbar.refresh -side left
+tcltk/cellmgr.tcl:121	pack	pack ${mgrpath}.actionbar.done -side right
+tcltk/cellmgr.tcl:123	label	label ${mgrpath}.target.name -text "Target window:"
+tcltk/cellmgr.tcl:124	menubutton	menubutton ${mgrpath}.target.list -text "default" \
+tcltk/cellmgr.tcl:127	pack	pack ${mgrpath}.target.name -side left -padx 2
+tcltk/cellmgr.tcl:128	pack	pack ${mgrpath}.target.list -side left
+tcltk/cellmgr.tcl:133	wm	wm protocol ${mgrpath} WM_DELETE_WINDOW  "set Opts(cellmgr) 0 ; \
+tcltk/cellmgr.tcl:134	wm	wm withdraw ${mgrpath}"
+tcltk/cellmgr.tcl:140	bind	bind .cellmgr <<TreeviewOpen>> {
+tcltk/cellmgr.tcl:149	bind	bind .cellmgr <<TreeviewClose>> {
+tcltk/cellmgr.tcl:299	wm	if {[wm state .cellmgr] == "normal"} { .cellmgr.box.view see $item }
+tcltk/console.tcl:9	wm	wm geometry . 120x16+150-50
+tcltk/console.tcl:43	wm	slave alias magic::consolegeometry wm geometry .
+tcltk/console.tcl:51	wm	wm protocol . WM_DELETE_WINDOW {tkcon slave slave magic::quit}
+tcltk/drcmgr.tcl:70	toplevel	toplevel ${mgrpath}
+tcltk/drcmgr.tcl:71	wm	wm withdraw ${mgrpath}
+tcltk/drcmgr.tcl:72	frame	frame ${mgrpath}.actionbar
+tcltk/drcmgr.tcl:73	frame	frame ${mgrpath}.box
+tcltk/drcmgr.tcl:74	frame	frame ${mgrpath}.target
+tcltk/drcmgr.tcl:76	ttk::treeview	ttk::treeview ${mgrpath}.box.view -selectmode browse \
+tcltk/drcmgr.tcl:80	scrollbar	scrollbar ${mgrpath}.box.vert -orient vertical -command "${mgrpath}.box.view yview"
+tcltk/drcmgr.tcl:86	grid	grid columnconfigure ${mgrpath}.box 0 -weight 1 -minsize 500
+tcltk/drcmgr.tcl:87	grid	grid columnconfigure ${mgrpath}.box 1 -weight 0
+tcltk/drcmgr.tcl:88	grid	grid rowconfigure ${mgrpath}.box 0 -weight 1
+tcltk/drcmgr.tcl:89	grid	grid ${mgrpath}.box.view -row 0 -column 0 -sticky news
+tcltk/drcmgr.tcl:90	grid	grid ${mgrpath}.box.vert -row 0 -column 1 -sticky news
+tcltk/drcmgr.tcl:92	grid	grid rowconfigure ${mgrpath} 0 -weight 0
+tcltk/drcmgr.tcl:93	grid	grid rowconfigure ${mgrpath} 1 -weight 1
+tcltk/drcmgr.tcl:94	grid	grid rowconfigure ${mgrpath} 2 -weight 0
+tcltk/drcmgr.tcl:95	grid	grid columnconfigure ${mgrpath} 0 -weight 1
+tcltk/drcmgr.tcl:96	grid	grid ${mgrpath}.actionbar -row 0 -column 0 -sticky news
+tcltk/drcmgr.tcl:97	grid	grid ${mgrpath}.box -row 1 -column 0 -sticky news
+tcltk/drcmgr.tcl:98	grid	grid ${mgrpath}.target -row 2 -column 0 -sticky news
+tcltk/drcmgr.tcl:100	button	button ${mgrpath}.actionbar.update -text "Update" \
+tcltk/drcmgr.tcl:102	button	button ${mgrpath}.actionbar.last -text "Last" -command {magic::drccallback last}
+tcltk/drcmgr.tcl:103	button	button ${mgrpath}.actionbar.next -text "Next" -command {magic::drccallback next}
+tcltk/drcmgr.tcl:104	button	button ${mgrpath}.actionbar.save -text "Save" -command {magic::drc_save_report}
+tcltk/drcmgr.tcl:105	button	button ${mgrpath}.actionbar.zoom  -text "Zoom" -command {magic::drccallback zoom}
+tcltk/drcmgr.tcl:107	pack	pack ${mgrpath}.actionbar.update -side left
+tcltk/drcmgr.tcl:108	pack	pack ${mgrpath}.actionbar.last -side left
+tcltk/drcmgr.tcl:109	pack	pack ${mgrpath}.actionbar.next -side left
+tcltk/drcmgr.tcl:110	pack	pack ${mgrpath}.actionbar.save -side left
+tcltk/drcmgr.tcl:111	pack	pack ${mgrpath}.actionbar.zoom -side right
+tcltk/drcmgr.tcl:113	label	label ${mgrpath}.target.name -text "Target window:"
+tcltk/drcmgr.tcl:114	menubutton	menubutton ${mgrpath}.target.list -text "default" \
+tcltk/drcmgr.tcl:117	pack	pack ${mgrpath}.target.name -side left -padx 2
+tcltk/drcmgr.tcl:118	pack	pack ${mgrpath}.target.list -side left
+tcltk/drcmgr.tcl:121	wm	wm protocol ${mgrpath} WM_DELETE_WINDOW  "set Opts(drcmgr) 0 ; \
+tcltk/drcmgr.tcl:122	wm	wm withdraw ${mgrpath}"
+tcltk/drcmgr.tcl:128	bind	bind .drcmgr <<TreeviewOpen>> {
+tcltk/drcmgr.tcl:136	bind	bind .drcmgr <<TreeviewClose>> {
+tcltk/drcmgr.tcl:211	scale	set oscale [cif scale out]
+tcltk/libmgr.tcl:38	place	place {$winname getcell $celldef child 0 0}
+tcltk/libmgr.tcl:55	toplevel	toplevel ${mgrpath}
+tcltk/libmgr.tcl:56	wm	wm withdraw ${mgrpath}
+tcltk/libmgr.tcl:57	frame	frame ${mgrpath}.actionbar
+tcltk/libmgr.tcl:58	frame	frame ${mgrpath}.box
+tcltk/libmgr.tcl:59	frame	frame ${mgrpath}.target
+tcltk/libmgr.tcl:61	ttk::treeview	ttk::treeview ${mgrpath}.box.view -selectmode browse \
+tcltk/libmgr.tcl:65	scrollbar	scrollbar ${mgrpath}.box.vert -orient vertical -command "${mgrpath}.box.view yview"
+tcltk/libmgr.tcl:71	grid	grid columnconfigure ${mgrpath}.box 0 -weight 1 -minsize 500
+tcltk/libmgr.tcl:72	grid	grid columnconfigure ${mgrpath}.box 1 -weight 0
+tcltk/libmgr.tcl:73	grid	grid rowconfigure ${mgrpath}.box 0 -weight 1
+tcltk/libmgr.tcl:74	grid	grid ${mgrpath}.box.view -row 0 -column 0 -sticky news
+tcltk/libmgr.tcl:75	grid	grid ${mgrpath}.box.vert -row 0 -column 1 -sticky news
+tcltk/libmgr.tcl:77	grid	grid rowconfigure ${mgrpath} 0 -weight 0
+tcltk/libmgr.tcl:78	grid	grid rowconfigure ${mgrpath} 1 -weight 1
+tcltk/libmgr.tcl:79	grid	grid rowconfigure ${mgrpath} 2 -weight 0
+tcltk/libmgr.tcl:80	grid	grid columnconfigure ${mgrpath} 0 -weight 1
+tcltk/libmgr.tcl:81	grid	grid ${mgrpath}.actionbar -row 0 -column 0 -sticky news
+tcltk/libmgr.tcl:82	grid	grid ${mgrpath}.box -row 1 -column 0 -sticky news
+tcltk/libmgr.tcl:83	grid	grid ${mgrpath}.target -row 2 -column 0 -sticky news
+tcltk/libmgr.tcl:85	button	button ${mgrpath}.actionbar.load  -text "Load" -command {magic::libcallback load}
+tcltk/libmgr.tcl:86	button	button ${mgrpath}.actionbar.place -text "Place" -command {magic::libcallback place}
+tcltk/libmgr.tcl:87	button	button ${mgrpath}.actionbar.pick  -text "Pick" -command {magic::libcallback pick}
+tcltk/libmgr.tcl:88	button	button ${mgrpath}.actionbar.refresh -text "Refresh" \
+tcltk/libmgr.tcl:90	checkbutton	checkbutton ${mgrpath}.actionbar.filter -text "Filter" -variable filtered \
+tcltk/libmgr.tcl:93	pack	pack ${mgrpath}.actionbar.load -side left
+tcltk/libmgr.tcl:94	pack	pack ${mgrpath}.actionbar.place -side left
+tcltk/libmgr.tcl:95	pack	pack ${mgrpath}.actionbar.pick -side left
+tcltk/libmgr.tcl:96	pack	pack ${mgrpath}.actionbar.refresh -side left
+tcltk/libmgr.tcl:97	pack	pack ${mgrpath}.actionbar.filter -side right
+tcltk/libmgr.tcl:99	label	label ${mgrpath}.target.name -text "Target window:"
+tcltk/libmgr.tcl:100	menubutton	menubutton ${mgrpath}.target.list -text "default" \
+tcltk/libmgr.tcl:103	pack	pack ${mgrpath}.target.name -side left -padx 2
+tcltk/libmgr.tcl:104	pack	pack ${mgrpath}.target.list -side left
+tcltk/libmgr.tcl:109	wm	wm protocol ${mgrpath} WM_DELETE_WINDOW  "set Opts(libmgr) 0 ; \
+tcltk/libmgr.tcl:110	wm	wm withdraw ${mgrpath}"
+tcltk/libmgr.tcl:116	bind	bind .libmgr <<TreeviewOpen>> {
+tcltk/libmgr.tcl:125	bind	bind .libmgr <<TreeviewClose>> {
+tcltk/magic.tcl.in:328	label	if {[lsearch [info commands] tcl_label] < 0} {catch {rename label tcl_label}}
+tcltk/magic.tcl.in:329	grid	if {[lsearch [info commands] tcl_grid] < 0} {catch {rename grid tcl_grid}}
+tcltk/magic.tcl.in:341	wm	if {![catch {set toptitle [wm title .]}]} {
+tcltk/magic.tcl.in:343	wm	wm withdraw .
+tcltk/magic.tcl.in:346	wm	wm withdraw .
+tcltk/magic.tcl.in:380	entry	puts stdout "Handling file entry $cellname extension $fext"
+tcltk/magic.tcl.in:402	entry	puts stdout "Handling compressed entry $cellname extension $fext"
+tcltk/magic.tcl.in:419	entry	puts stdout "handling file entry $cellname extension $fext"
+tcltk/mazeroute.tcl:51	toplevel	toplevel .mazehelper
+tcltk/mazeroute.tcl:52	wm	wm protocol .mazehelper WM_DELETE_WINDOW {destroy .mazehelper}
+tcltk/mazeroute.tcl:54	frame	frame .mazehelper.mazemenu
+tcltk/mazeroute.tcl:55	frame	frame .mazehelper.unrouted
+tcltk/mazeroute.tcl:56	frame	frame .mazehelper.transfer
+tcltk/mazeroute.tcl:57	frame	frame .mazehelper.routed
+tcltk/mazeroute.tcl:59	pack	pack .mazehelper.mazemenu -side top -anchor w
+tcltk/mazeroute.tcl:61	button	button .mazehelper.mazemenu.load -text "Load" -command {loadnetlist}
+tcltk/mazeroute.tcl:62	label	label .mazehelper.mazemenu.netlist -text "(no netlist loaded)"
+tcltk/mazeroute.tcl:63	button	button .mazehelper.mazemenu.fence -text "Fence" -command {buildfence}
+tcltk/mazeroute.tcl:64	button	button .mazehelper.mazemenu.sort -text "Sort" -command {sortnets}
+tcltk/mazeroute.tcl:65	button	button .mazehelper.mazemenu.params -text "Params" -command {genmazeparams}
+tcltk/mazeroute.tcl:67	pack	pack .mazehelper.mazemenu.load -side left
+tcltk/mazeroute.tcl:68	pack	pack .mazehelper.mazemenu.netlist -side left -fill x -expand true
+tcltk/mazeroute.tcl:69	pack	pack .mazehelper.mazemenu.fence -side left
+tcltk/mazeroute.tcl:70	pack	pack .mazehelper.mazemenu.sort -side left
+tcltk/mazeroute.tcl:71	pack	pack .mazehelper.mazemenu.params -side left
+tcltk/mazeroute.tcl:73	label	label .mazehelper.unrouted.title -text "Unrouted:"
+tcltk/mazeroute.tcl:74	listbox	listbox .mazehelper.unrouted.contents -background white -selectmode extended
+tcltk/mazeroute.tcl:76	label	label .mazehelper.routed.title -text "Routed:"
+tcltk/mazeroute.tcl:77	listbox	listbox .mazehelper.routed.contents -background white -selectmode extended
+tcltk/mazeroute.tcl:79	button	button .mazehelper.transfer.ripup -text "<--" -command {ripupnet}
+tcltk/mazeroute.tcl:80	button	button .mazehelper.transfer.route -text "-->" -command {routenet}
+tcltk/mazeroute.tcl:82	pack	pack .mazehelper.transfer.ripup -side top
+tcltk/mazeroute.tcl:83	pack	pack .mazehelper.transfer.route -side top
+tcltk/mazeroute.tcl:85	pack	pack .mazehelper.unrouted.title -side top
+tcltk/mazeroute.tcl:86	pack	pack .mazehelper.unrouted.contents -side top -fill both -expand true
+tcltk/mazeroute.tcl:88	pack	pack .mazehelper.routed.title -side top
+tcltk/mazeroute.tcl:89	pack	pack .mazehelper.routed.contents -side top -fill both -expand true
+tcltk/mazeroute.tcl:91	pack	pack .mazehelper.unrouted -side left -fill both -expand true
+tcltk/mazeroute.tcl:92	pack	pack .mazehelper.transfer -side left
+tcltk/mazeroute.tcl:93	pack	pack .mazehelper.routed -side left -fill both -expand true
+tcltk/mazeroute.tcl:106	toplevel	toplevel .mazeparams
+tcltk/mazeroute.tcl:107	wm	wm protocol .mazeparams WM_DELETE_WINDOW {destroy .mazeparams}
+tcltk/mazeroute.tcl:116	label	label .mazeparams.t1 -text "Layer"
+tcltk/mazeroute.tcl:117	label	label .mazeparams.t2 -text "Active"
+tcltk/mazeroute.tcl:118	label	label .mazeparams.t3 -text "Width"
+tcltk/mazeroute.tcl:119	label	label .mazeparams.t4 -text "Horizontal Cost"
+tcltk/mazeroute.tcl:120	label	label .mazeparams.t5 -text "Vertical Cost"
+tcltk/mazeroute.tcl:121	label	label .mazeparams.t6 -text "Jog Cost"
+tcltk/mazeroute.tcl:122	label	label .mazeparams.t7 -text "Hint Cost"
+tcltk/mazeroute.tcl:123	label	label .mazeparams.t8 -text "Overroute Cost"
+tcltk/mazeroute.tcl:126	label	label .mazeparams.r${k}0 -text [lindex $layer 0]
+tcltk/mazeroute.tcl:129	entry	entry .mazeparams.r${k}${j} -text [lindex $contact $j]
+tcltk/mazeroute.tcl:133	label	label .mazeparams.t1 -text "Contact"
+tcltk/mazeroute.tcl:134	label	label .mazeparams.t2 -text "Active"
+tcltk/mazeroute.tcl:135	label	label .mazeparams.t3 -text "Size"
+tcltk/mazeroute.tcl:136	label	label .mazeparams.t4 -text "Cost"
+tcltk/mazeroute.tcl:139	label	label .mazeparams.r${k}0 -text [lindex $contact 0]
+tcltk/mazeroute.tcl:142	entry	entry .mazeparams.r${k}${j} -text [lindex $contact $j]
+tcltk/mazeroute.tcl:155	tk_getOpenFile	set netfile [ tk_getOpenFile -filetypes \
+tcltk/mazeroute.tcl:416	tk_getOpenFile	set netfile [ tk_getOpenFile -filetypes \
+tcltk/mazeroute.tcl:451	tk_getOpenFile	set netfile [ tk_getOpenFile -filetypes \
+tcltk/mazeroute.tcl:590	label	foreach label $sellabels {
+tcltk/mazeroute.tcl:608	entry	foreach entry $newlabellist {
+tcltk/mazeroute.tcl:611	entry	puts stderr "ERROR:  Net entry $entry in layout is not in the netlist!"
+tcltk/mazeroute.tcl:616	entry	foreach entry $newrlist {
+tcltk/mazeroute.tcl:619	entry	puts stderr "ERROR:  Net entry $entry in netlist is not in the layout!"
+tcltk/reorderLayers.tcl:15	winfo	foreach child [winfo children .reorder] {
+tcltk/reorderLayers.tcl:16	destroy	destroy $child
+tcltk/reorderLayers.tcl:36	wm	wm title .reorder "Reorder layers"
+tcltk/reorderLayers.tcl:39	frame	frame .reorder.frame -borderwidth 1
+tcltk/reorderLayers.tcl:40	grid	grid .reorder.frame -pady 10 -padx 10
+tcltk/reorderLayers.tcl:45	label	label .reorder.frame.search_label -text "Search layer: "
+tcltk/reorderLayers.tcl:46	entry	entry .reorder.frame.entry -textvariable search_var -width 30
+tcltk/reorderLayers.tcl:49	label	label .reorder.frame.toolbar_search_label -text "Preset toolbar: "
+tcltk/reorderLayers.tcl:50	ttk::combobox	ttk::combobox .reorder.frame.toolbar_preset_menu -textvariable selected_toolbar
+tcltk/reorderLayers.tcl:54	ttk::treeview	ttk::treeview .reorder.frame.tree -columns {layer order} -show headings
+tcltk/reorderLayers.tcl:62	button	button .reorder.frame.move_layer_button -width 10 -text "Move layer"
+tcltk/reorderLayers.tcl:63	button	button .reorder.frame.group_layer_button -width 10 -text "Group selected"
+tcltk/reorderLayers.tcl:64	button	button .reorder.frame.delete_layer_button -width 10 -text "Delete layer"
+tcltk/reorderLayers.tcl:67	button	button .reorder.frame.button_confirm -width 10 -text "Confirm"
+tcltk/reorderLayers.tcl:68	button	button .reorder.frame.button_save -width 10 -text "Save"
+tcltk/reorderLayers.tcl:69	button	button .reorder.frame.button_load -width 10 -text "Load"
+tcltk/reorderLayers.tcl:72	grid	grid .reorder.frame.search_label -row 0 -column 0 -sticky e -columnspan 1
+tcltk/reorderLayers.tcl:73	grid	grid .reorder.frame.entry -row 0 -column 1 -sticky we -columnspan 2
+tcltk/reorderLayers.tcl:74	grid	grid .reorder.frame.tree -pady 5 -row 1 -column 0 -columnspan 3 -rowspan 3 -sticky we
+tcltk/reorderLayers.tcl:75	grid	grid .reorder.frame.move_layer_button -padx 5 -pady 5 -row 1 -column 3 -sticky sn
+tcltk/reorderLayers.tcl:76	grid	grid .reorder.frame.delete_layer_button -padx 5 -pady 5 -row 2 -column 3 -sticky sn
+tcltk/reorderLayers.tcl:77	grid	grid .reorder.frame.group_layer_button -padx 5 -pady 5 -row 3 -column 3 -sticky sn
+tcltk/reorderLayers.tcl:78	grid	grid .reorder.frame.toolbar_search_label  -row 4 -column 0 \
+tcltk/reorderLayers.tcl:80	grid	grid .reorder.frame.toolbar_preset_menu  -row 4 -column 1 \
+tcltk/reorderLayers.tcl:82	grid	grid .reorder.frame.button_confirm -pady 5 -padx 10 -row 5 -column 0 \
+tcltk/reorderLayers.tcl:84	grid	grid .reorder.frame.button_save -pady 5 -padx 10 -row 5 -column 1 \
+tcltk/reorderLayers.tcl:86	grid	grid .reorder.frame.button_load -pady 5 -padx 10 -row 5 -column 2 \
+tcltk/reorderLayers.tcl:97	bind	bind .reorder.frame <Destroy> {set search_var ""}
+tcltk/reorderLayers.tcl:100	bind	bind .reorder.frame.entry <KeyRelease> [list updateTreeview $all_layers_array]
+tcltk/reorderLayers.tcl:107	bind	bind .reorder.frame.move_layer_button <Button-1> {
+tcltk/reorderLayers.tcl:112	bind	bind .reorder.frame.delete_layer_button <Button-1> {
+tcltk/reorderLayers.tcl:136	bind	bind .reorder.frame.group_layer_button <Button-1> {
+tcltk/reorderLayers.tcl:142	bind	bind .reorder.frame.button_confirm <Button-1> [list apply {{framename} {
+tcltk/reorderLayers.tcl:147	bind	bind .reorder.frame.button_load <Button-1> [list apply {{framename} {
+tcltk/reorderLayers.tcl:156	tk_messageBox	after 5 [ list tk_messageBox -icon error -title "Error" \
+tcltk/reorderLayers.tcl:172	bind	bind .reorder.frame.button_save <Button-1> {
+tcltk/reorderLayers.tcl:205	listbox	set listbox .reorder.frame.listbox
+tcltk/reorderLayers.tcl:284	listbox	proc handleInput {entry listbox selectedLayer selectedIndex} {
+tcltk/reorderLayers.tcl:293	destroy	destroy .inputWindow
+tcltk/techbuilder.tcl:8	toplevel	toplevel .techwizard
+tcltk/techbuilder.tcl:14	frame	frame .techwizard.parts.layers
+tcltk/techbuilder.tcl:15	frame	frame .techwizard.parts.drc
+tcltk/techbuilder.tcl:20	frame	frame .techwizard.parts.layers.funcs
+tcltk/techbuilder.tcl:21	label	label .techwizard.parts.layers.funcs.prompt -text "Add:"
+tcltk/techbuilder.tcl:22	label	label .techwizard.parts.layers.funcs.prompt2 -text "Plane:"
+tcltk/techbuilder.tcl:23	entry	entry .techwizard.parts.layers.funcs.lname
+tcltk/techbuilder.tcl:24	menubutton	menubutton .techwizard.parts.layers.funcs.planes -text "(choose one)" \
+tcltk/techbuilder.tcl:26	pack	pack .techwizard.parts.layers.funcs.prompt -side left -padx 5
+tcltk/techbuilder.tcl:27	pack	pack .techwizard.parts.layers.funcs.lname -side left -expand true -fill x
+tcltk/techbuilder.tcl:28	pack	pack .techwizard.parts.layers.funcs.prompt2 -side left -padx 5
+tcltk/techbuilder.tcl:29	pack	pack .techwizard.parts.layers.funcs.planes -side left -pady 5
+tcltk/techbuilder.tcl:31	pack	pack .techwizard.parts.layers.layout -side top -expand true -fill both
+tcltk/techbuilder.tcl:32	pack	pack .techwizard.parts.layers.funcs -side top -fill x
+tcltk/techbuilder.tcl:34	frame	frame .techwizard.parts.drc.funcs
+tcltk/techbuilder.tcl:35	button	button .techwizard.parts.drc.funcs.last -text "Last"
+tcltk/techbuilder.tcl:36	button	button .techwizard.parts.drc.funcs.next -text "Next"
+tcltk/techbuilder.tcl:37	pack	pack .techwizard.parts.drc.funcs.last -side left
+tcltk/techbuilder.tcl:38	pack	pack .techwizard.parts.drc.funcs.next -side left
+tcltk/techbuilder.tcl:39	pack	pack .techwizard.parts.drc.layout -side top -expand true -fill both
+tcltk/techbuilder.tcl:40	pack	pack .techwizard.parts.drc.funcs -side top -fill x
+tcltk/techbuilder.tcl:42	frame	frame .techwizard.parts.tech
+tcltk/techbuilder.tcl:43	frame	frame .techwizard.parts.tech.tinfo
+tcltk/techbuilder.tcl:44	label	label .techwizard.parts.tech.tinfo.tname -text "Technology name:" \
+tcltk/techbuilder.tcl:46	entry	entry .techwizard.parts.tech.tinfo.tentry -width 50
+tcltk/techbuilder.tcl:47	bind	bind .techwizard.parts.tech.tinfo.tentry <Return> { \
+tcltk/techbuilder.tcl:50	pack	pack forget .techwizard.parts.tech.tinfo.tentry; \
+tcltk/techbuilder.tcl:52	button	button .techwizard.parts.tech.tinfo.tset -text "[magic::tech name]" \
+tcltk/techbuilder.tcl:56	pack	pack .techwizard.parts.tech.tinfo.tentry -side left -expand true; \
+tcltk/techbuilder.tcl:58	pack	pack .techwizard.parts.tech.tinfo.tname -side left
+tcltk/techbuilder.tcl:59	pack	pack .techwizard.parts.tech.tinfo.tset -side left
+tcltk/techbuilder.tcl:60	pack	pack .techwizard.parts.tech.tinfo -side top
+tcltk/techbuilder.tcl:62	frame	frame .techwizard.parts.planes
+tcltk/techbuilder.tcl:66	entry	entry .techwizard.parts.planes.e$i -width 50
+tcltk/techbuilder.tcl:67	bind	bind .techwizard.parts.planes.e$i <Return> \
+tcltk/techbuilder.tcl:71	button	button .techwizard.parts.planes.p$i -text "$i" \
+tcltk/techbuilder.tcl:112	pack	pack .techwizard.parts -fill both -expand true
+tcltk/techbuilder.tcl:113	wm	wm geometry .techwizard 800x500
+tcltk/texthelper.tcl:15	toplevel	toplevel ${mgrpath}
+tcltk/texthelper.tcl:16	wm	wm withdraw ${mgrpath}
+tcltk/texthelper.tcl:18	frame	frame ${mgrpath}.title
+tcltk/texthelper.tcl:19	frame	frame ${mgrpath}.text
+tcltk/texthelper.tcl:20	frame	frame ${mgrpath}.font
+tcltk/texthelper.tcl:21	frame	frame ${mgrpath}.size
+tcltk/texthelper.tcl:22	frame	frame ${mgrpath}.just
+tcltk/texthelper.tcl:23	frame	frame ${mgrpath}.rotate
+tcltk/texthelper.tcl:24	frame	frame ${mgrpath}.offset
+tcltk/texthelper.tcl:25	frame	frame ${mgrpath}.layer
+tcltk/texthelper.tcl:26	frame	frame ${mgrpath}.port
+tcltk/texthelper.tcl:28	frame	frame ${mgrpath}.buttonbar
+tcltk/texthelper.tcl:30	label	label ${mgrpath}.title.tlab -text "New label: "
+tcltk/texthelper.tcl:32	label	label ${mgrpath}.text.tlab -text "Text string: "
+tcltk/texthelper.tcl:33	label	label ${mgrpath}.font.tlab -text "Font: "
+tcltk/texthelper.tcl:34	label	label ${mgrpath}.size.tlab -text "Size (um): "
+tcltk/texthelper.tcl:35	label	label ${mgrpath}.just.tlab -text "Justification: "
+tcltk/texthelper.tcl:36	label	label ${mgrpath}.rotate.tlab -text "Rotation: "
+tcltk/texthelper.tcl:37	label	label ${mgrpath}.offset.tlab -text "Offset from reference: "
+tcltk/texthelper.tcl:38	label	label ${mgrpath}.layer.tlab -text "Attach to layer: "
+tcltk/texthelper.tcl:39	label	label ${mgrpath}.port.tlab -text "Port: "
+tcltk/texthelper.tcl:41	entry	entry ${mgrpath}.text.tent -background white
+tcltk/texthelper.tcl:42	entry	entry ${mgrpath}.size.tent -background white
+tcltk/texthelper.tcl:43	entry	entry ${mgrpath}.rotate.tent -background white
+tcltk/texthelper.tcl:44	entry	entry ${mgrpath}.offset.tent -background white
+tcltk/texthelper.tcl:45	entry	entry ${mgrpath}.layer.tent -background white
+tcltk/texthelper.tcl:46	entry	entry ${mgrpath}.port.tent -background white
+tcltk/texthelper.tcl:51	checkbutton	checkbutton ${mgrpath}.layer.btn1 -text "default" -variable typedflt \
+tcltk/texthelper.tcl:54	pack	pack ${mgrpath}.layer.tent -side left -fill x -expand true; \
+tcltk/texthelper.tcl:55	pack	pack ${mgrpath}.layer.btn2 -side left}}]
+tcltk/texthelper.tcl:56	checkbutton	checkbutton ${mgrpath}.layer.btn2 -text "sticky" -variable typesticky
+tcltk/texthelper.tcl:57	checkbutton	checkbutton ${mgrpath}.port.btn -text "enable" -variable typeport \
+tcltk/texthelper.tcl:61	pack	pack ${mgrpath}.port.tent \
+tcltk/texthelper.tcl:62	pack	-side left -fill x -expand true } else { pack forget \
+tcltk/texthelper.tcl:65	menu,menubutton	menubutton ${mgrpath}.just.btn -text "default" -menu ${mgrpath}.just.btn.menu
+tcltk/texthelper.tcl:66	menu,menubutton	menubutton ${mgrpath}.font.btn -text "default" -menu ${mgrpath}.font.btn.menu
+tcltk/texthelper.tcl:68	button	button ${mgrpath}.buttonbar.cancel -text "Cancel" -command "wm withdraw ${mgrpath}"
+tcltk/texthelper.tcl:69	button	button ${mgrpath}.buttonbar.apply -text "Apply"
+tcltk/texthelper.tcl:70	button	button ${mgrpath}.buttonbar.okay -text "Okay"
+tcltk/texthelper.tcl:72	pack	pack ${mgrpath}.title.tlab
+tcltk/texthelper.tcl:73	pack	pack ${mgrpath}.text.tlab -side left
+tcltk/texthelper.tcl:74	pack	pack ${mgrpath}.text.tent -side right -fill x -expand true
+tcltk/texthelper.tcl:75	pack	pack ${mgrpath}.font.tlab -side left
+tcltk/texthelper.tcl:76	pack	pack ${mgrpath}.font.btn -side left
+tcltk/texthelper.tcl:77	pack	pack ${mgrpath}.size.tlab -side left
+tcltk/texthelper.tcl:78	pack	pack ${mgrpath}.size.tent -side right -fill x -expand true
+tcltk/texthelper.tcl:79	pack	pack ${mgrpath}.just.tlab -side left
+tcltk/texthelper.tcl:80	pack	pack ${mgrpath}.just.btn -side left
+tcltk/texthelper.tcl:81	pack	pack ${mgrpath}.rotate.tlab -side left
+tcltk/texthelper.tcl:82	pack	pack ${mgrpath}.rotate.tent -side right -fill x -expand true
+tcltk/texthelper.tcl:83	pack	pack ${mgrpath}.offset.tlab -side left
+tcltk/texthelper.tcl:84	pack	pack ${mgrpath}.offset.tent -side right -fill x -expand true
+tcltk/texthelper.tcl:85	pack	pack ${mgrpath}.layer.tlab -side left
+tcltk/texthelper.tcl:86	pack	pack ${mgrpath}.layer.btn1 -side left
+tcltk/texthelper.tcl:87	pack	pack ${mgrpath}.layer.btn2 -side left
+tcltk/texthelper.tcl:88	pack	pack ${mgrpath}.port.tlab -side left
+tcltk/texthelper.tcl:89	pack	pack ${mgrpath}.port.btn -side left
+tcltk/texthelper.tcl:91	pack	pack ${mgrpath}.buttonbar.apply -side left
+tcltk/texthelper.tcl:92	pack	pack ${mgrpath}.buttonbar.okay -side left
+tcltk/texthelper.tcl:93	pack	pack ${mgrpath}.buttonbar.cancel -side right
+tcltk/texthelper.tcl:95	pack	pack ${mgrpath}.title -side top
+tcltk/texthelper.tcl:96	pack	pack ${mgrpath}.text -side top -anchor w -expand true
+tcltk/texthelper.tcl:97	pack	pack ${mgrpath}.font -side top -anchor w
+tcltk/texthelper.tcl:98	pack	pack ${mgrpath}.size -side top -anchor w -expand true
+tcltk/texthelper.tcl:99	pack	pack ${mgrpath}.just -side top -anchor w
+tcltk/texthelper.tcl:100	pack	pack ${mgrpath}.rotate -side top -anchor w -expand true
+tcltk/texthelper.tcl:101	pack	pack ${mgrpath}.offset -side top -anchor w -expand true
+tcltk/texthelper.tcl:102	pack	pack ${mgrpath}.layer -side top -anchor w -expand true
+tcltk/texthelper.tcl:103	pack	pack ${mgrpath}.port -side top -anchor w -expand true
+tcltk/texthelper.tcl:104	pack	pack ${mgrpath}.buttonbar -side bottom -fill x -expand true
+tcltk/texthelper.tcl:108	menu	menu ${mgrpath}.just.btn.menu -tearoff 0
+tcltk/texthelper.tcl:109	menu	menu ${mgrpath}.font.btn.menu -tearoff 0
+tcltk/texthelper.tcl:189	pack	pack .texthelper.port.tent -side left -fill x -expand true
+tcltk/texthelper.tcl:193	pack	pack forget .texthelper.port.tent
+tcltk/texthelper.tcl:199	pack	pack forget .texthelper.layer.tent
+tcltk/texthelper.tcl:202	pack	pack forget .texthelper.layer.btn2
+tcltk/texthelper.tcl:203	pack	pack .texthelper.layer.tent -side left -fill x -expand true
+tcltk/texthelper.tcl:204	pack	pack .texthelper.layer.btn2 -side left
+tcltk/texthelper.tcl:301	label	if {$ltext == ""} return ;# don't generate null label strings!
+tcltk/texthelper.tcl:304	label	label $ltext $ljust
+tcltk/texthelper.tcl:314	label	label $ltext $lfont ${lsize}um $lrot [join $loff]
+tcltk/texthelper.tcl:316	label	label $ltext $lfont ${lsize}um $lrot [join $loff] $ljust
+tcltk/texthelper.tcl:321	label	label $ltext $lfont ${lsize}um $lrot [join $loff] center $ltype
+tcltk/texthelper.tcl:323	label	label $ltext $lfont ${lsize}um $lrot [join $loff] $ljust $ltype
+tcltk/texthelper.tcl:351	wm	if {[catch {set tstate [wm state .texthelper]}]} {
+tcltk/texthelper.tcl:407	wm	"magic::make_new_label ; wm withdraw .texthelper"
+tcltk/texthelper.tcl:417	wm	"magic::change_label ; wm withdraw .texthelper"
+tcltk/tkcon.tcl:219	winfo	if {$PRIV(root) == "." && [llength [winfo children .]]} {
+tcltk/tkcon.tcl:534	toplevel	if {[string match . $root]} { set w {} } else { set w [toplevel $root] }
+tcltk/tkcon.tcl:536	wm	wm withdraw $root
+tcltk/tkcon.tcl:537	wm	wm protocol $root WM_DELETE_WINDOW exit
+tcltk/tkcon.tcl:571	frame	set PRIV(menubar) [frame $w.mbar -relief raised -bd 1]
+tcltk/tkcon.tcl:574	scrollbar	set PRIV(scrolly) [scrollbar $w.sy -takefocus 0 -bd 1 \
+tcltk/tkcon.tcl:583	pack	pack $w.sy -side $OPT(scrollypos) -fill y
+tcltk/tkcon.tcl:584	pack	pack $con -fill both -expand 1
+tcltk/tkcon.tcl:586	frame	set PRIV(statusbar) [set sbar [frame $w.sbar]]
+tcltk/tkcon.tcl:587	label	label $sbar.attach -relief sunken -bd 1 -anchor w \
+tcltk/tkcon.tcl:589	label	label $sbar.mode -relief sunken -bd 1 -anchor w  \
+tcltk/tkcon.tcl:591	label	label $sbar.cursor -relief sunken -bd 1 -anchor w -width 6 \
+tcltk/tkcon.tcl:593	grid	grid $sbar.attach $sbar.mode $sbar.cursor -sticky news -padx 1
+tcltk/tkcon.tcl:594	grid	grid columnconfigure $sbar 0 -weight 1
+tcltk/tkcon.tcl:595	grid	grid columnconfigure $sbar 1 -weight 1
+tcltk/tkcon.tcl:596	grid	grid columnconfigure $sbar 2 -weight 0
+tcltk/tkcon.tcl:599	pack	pack $sbar -side bottom -fill x -before $::tkcon::PRIV(scrolly)
+tcltk/tkcon.tcl:611	wm	wm title $root "tkcon $PRIV(version) $title"
+tcltk/tkcon.tcl:612	bind	bind $con <Configure> {
+tcltk/tkcon.tcl:613	toplevel,winfo,wm	scan [wm geometry [winfo toplevel %W]] "%%dx%%d" \
+tcltk/tkcon.tcl:616	wm	if {$PRIV(showOnStartup)} { wm deiconify $root }
+tcltk/tkcon.tcl:736	bind	$w tag bind $tag <Enter> \
+tcltk/tkcon.tcl:738	bind	$w tag bind $tag <Leave> \
+tcltk/tkcon.tcl:740	bind	$w tag bind $tag <ButtonRelease-1> \
+tcltk/tkcon.tcl:788	winfo	if {[lsearch -exact [winfo interps] $PRIV(app)]<0} {
+tcltk/tkcon.tcl:797	winfo	if {$code && [lsearch -exact [winfo interps] $PRIV(app)]<0} {
+tcltk/tkcon.tcl:801	tk_dialog	[tk_dialog $PRIV(base).dead "Dead Attachment" \
+tcltk/tkcon.tcl:884	tk_dialog	[tk_dialog $PRIV(base).dead "Dead Attachment" \
+tcltk/tkcon.tcl:1056	winfo	if {[winfo exists $w]} {
+tcltk/tkcon.tcl:1057	wm	wm deiconify $w
+tcltk/tkcon.tcl:1059	tk_patchLevel	global tk_patchLevel tcl_patchLevel tcl_version
+tcltk/tkcon.tcl:1060	toplevel	toplevel $w
+tcltk/tkcon.tcl:1061	wm	wm title $w "About tkcon v$PRIV(version)"
+tcltk/tkcon.tcl:1062	button,wm	button $w.b -text Dismiss -command [list wm withdraw $w]
+tcltk/tkcon.tcl:1067	pack	pack $w.b -fill x -side bottom
+tcltk/tkcon.tcl:1068	pack	pack $w.text -fill both -side left -expand 1
+tcltk/tkcon.tcl:1092	label	label $w.label -text "Menus not available in plugin mode"
+tcltk/tkcon.tcl:1093	pack	pack $w.label
+tcltk/tkcon.tcl:1096	menu	menu $w.context -tearoff 0 -disabledforeground $COLOR(disabled)
+tcltk/tkcon.tcl:1113	menu	foreach m [list [menu $w.file -disabledforeground $COLOR(disabled)] \
+tcltk/tkcon.tcl:1114	menu	[menu $w.pop.file -disabledforeground $COLOR(disabled)]] {
+tcltk/tkcon.tcl:1123	menu	menu $s -disabledforeground $COLOR(disabled) -tearoff 0
+tcltk/tkcon.tcl:1138	menu	foreach m [list [menu $w.console -disabledfore $COLOR(disabled)] \
+tcltk/tkcon.tcl:1139	menu	[menu $w.pop.console -disabledfore $COLOR(disabled)]] {
+tcltk/tkcon.tcl:1157	menu	set sub [menu $m.attach -disabledforeground $COLOR(disabled)]
+tcltk/tkcon.tcl:1165	menu	menu $sub.apps -disabledforeground $COLOR(disabled) \
+tcltk/tkcon.tcl:1170	menu	menu $sub.name -disabledforeground $COLOR(disabled) -tearoff 0 \
+tcltk/tkcon.tcl:1179	menu	menu $sub.sock -disabledforeground $COLOR(disabled) -tearoff 0 \
+tcltk/tkcon.tcl:1187	menu	menu $sub.disp -disabledforeground $COLOR(disabled) \
+tcltk/tkcon.tcl:1196	menu	foreach m [list [menu $w.edit] [menu $w.pop.edit]] {
+tcltk/tkcon.tcl:1211	menu	menu $m -disabledforeground $COLOR(disabled) \
+tcltk/tkcon.tcl:1217	menu	foreach m [list [menu $w.prefs] [menu $w.pop.prefs]] {
+tcltk/tkcon.tcl:1240	pack	pack $::tkcon::PRIV(statusbar) -side bottom -fill x \
+tcltk/tkcon.tcl:1242	pack	} else { pack forget $::tkcon::PRIV(statusbar) }
+tcltk/tkcon.tcl:1248	menu	set m [menu $m.scroll -tearoff 0]
+tcltk/tkcon.tcl:1251	pack	-command { pack config $::tkcon::PRIV(scrolly) -side left }
+tcltk/tkcon.tcl:1254	pack	-command { pack config $::tkcon::PRIV(scrolly) -side right }
+tcltk/tkcon.tcl:1260	menu	menu $m -disabledforeground $COLOR(disabled) \
+tcltk/tkcon.tcl:1266	menu	foreach m [list [menu $w.help] [menu $w.pop.help]] {
+tcltk/tkcon.tcl:1281	winfo	if {![winfo exists $m]} return
+tcltk/tkcon.tcl:1307	winfo	if {![winfo exists $w]} return
+tcltk/tkcon.tcl:1329	winfo	if {![winfo exists $m]} {
+tcltk/tkcon.tcl:1330	menu	menu $m -tearoff no -disabledforeground $COLOR(disabled) \
+tcltk/tkcon.tcl:1416	winfo	foreach i [lsort [lremove [winfo interps] [array names tknames]]] {
+tcltk/tkcon.tcl:1524	toplevel	toplevel $f
+tcltk/tkcon.tcl:1525	listbox	listbox $f.names -width 30 -height 15 -selectmode single \
+tcltk/tkcon.tcl:1528	scrollbar	scrollbar $f.scrollv -command [list $f.names yview]
+tcltk/tkcon.tcl:1529	scrollbar	scrollbar $f.scrollh -command [list $f.names xview] -orient horizontal
+tcltk/tkcon.tcl:1530	frame	frame $f.buttons
+tcltk/tkcon.tcl:1531	button,destroy	button $f.cancel -text "Cancel" -command [list destroy $f]
+tcltk/tkcon.tcl:1533	grid	grid $f.names $f.scrollv -sticky nesw
+tcltk/tkcon.tcl:1534	grid	grid $f.scrollh -sticky ew
+tcltk/tkcon.tcl:1535	grid	grid $f.buttons -sticky nesw
+tcltk/tkcon.tcl:1536	grid	grid $f.cancel -in $f.buttons -pady 6
+tcltk/tkcon.tcl:1538	grid	grid columnconfigure $f 0 -weight 1
+tcltk/tkcon.tcl:1539	grid	grid rowconfigure $f  0 -weight 1
+tcltk/tkcon.tcl:1549	bind	bind $f.names <Double-1> {
+tcltk/tkcon.tcl:1553	destroy,toplevel,winfo	destroy [winfo toplevel %W]
+tcltk/tkcon.tcl:1581	tk_messageBox	tk_messageBox -title "Xhost secured" -message "Xhost secured" -icon info
+tcltk/tkcon.tcl:1592	winfo	if {![winfo exists $base]} {
+tcltk/tkcon.tcl:1593	toplevel	toplevel $base
+tcltk/tkcon.tcl:1594	wm	wm withdraw $base
+tcltk/tkcon.tcl:1595	wm	wm title $base "tkcon Find"
+tcltk/tkcon.tcl:1597	frame,pack	pack [frame $base.f] -fill x -expand 1
+tcltk/tkcon.tcl:1598	label	label $base.f.l -text "Find:"
+tcltk/tkcon.tcl:1599	entry	entry $base.f.e -textvariable ::tkcon::PRIV(find)
+tcltk/tkcon.tcl:1600	frame,pack	pack [frame $base.opt] -fill x
+tcltk/tkcon.tcl:1601	checkbutton	checkbutton $base.opt.c -text "Case Sensitive" \
+tcltk/tkcon.tcl:1603	checkbutton	checkbutton $base.opt.r -text "Use Regexp" -variable ::tkcon::PRIV(find,reg)
+tcltk/tkcon.tcl:1604	pack	pack $base.f.l -side left
+tcltk/tkcon.tcl:1605	pack	pack $base.f.e $base.opt.c $base.opt.r -side left -fill both -expand 1
+tcltk/tkcon.tcl:1606	frame,pack	pack [frame $base.sep -bd 2 -relief sunken -height 4] -fill x
+tcltk/tkcon.tcl:1607	frame,pack	pack [frame $base.btn] -fill both
+tcltk/tkcon.tcl:1608	button	button $base.btn.fnd -text "Find" -width 6
+tcltk/tkcon.tcl:1609	button	button $base.btn.clr -text "Clear" -width 6
+tcltk/tkcon.tcl:1610	button	button $base.btn.dis -text "Dismiss" -width 6
+tcltk/tkcon.tcl:1611	pack,winfo	eval pack [winfo children $base.btn] -padx 4 -pady 2 \
+tcltk/tkcon.tcl:1616	bind	bind $base.f.e <Return> [list $base.btn.fnd invoke]
+tcltk/tkcon.tcl:1617	bind	bind $base.f.e <Escape> [list $base.btn.dis invoke]
+tcltk/tkcon.tcl:1627	wm	wm withdraw [list $base]
+tcltk/tkcon.tcl:1634	wm	if {[string compare normal [wm state $base]]} {
+tcltk/tkcon.tcl:1635	wm	wm deiconify $base
+tcltk/tkcon.tcl:1727	winfo	} elseif {[lsearch -exact [winfo interps] $name] > -1} {
+tcltk/tkcon.tcl:1842	winfo	if {![winfo exists $t]} {
+tcltk/tkcon.tcl:1843	toplevel	toplevel $t
+tcltk/tkcon.tcl:1844	wm	wm withdraw $t
+tcltk/tkcon.tcl:1845	wm	wm title $t "tkcon Create Socket"
+tcltk/tkcon.tcl:1846	label	label $t.lhost -text "Host: "
+tcltk/tkcon.tcl:1847	entry	entry $t.host -width 20
+tcltk/tkcon.tcl:1848	label	label $t.lport -text "Port: "
+tcltk/tkcon.tcl:1849	entry	entry $t.port -width 4
+tcltk/tkcon.tcl:1850	button	button $t.ok -text "OK" -command {set ::tkcon::PRIV(grab) 1}
+tcltk/tkcon.tcl:1851	bind,focus	bind $t.host <Return> [list focus $t.port]
+tcltk/tkcon.tcl:1852	bind,focus	bind $t.port <Return> [list focus $t.ok]
+tcltk/tkcon.tcl:1853	bind	bind $t.ok   <Return> [list $t.ok invoke]
+tcltk/tkcon.tcl:1854	grid	grid $t.lhost $t.host $t.lport $t.port -sticky ew
+tcltk/tkcon.tcl:1855	grid	grid $t.ok - - -  -sticky ew
+tcltk/tkcon.tcl:1856	grid	grid columnconfig $t 1 -weight 1
+tcltk/tkcon.tcl:1857	grid	grid rowconfigure $t 1 -weight 1
+tcltk/tkcon.tcl:1858	wm	wm transient $t $PRIV(root)
+tcltk/tkcon.tcl:1859	winfo,wm	wm geometry $t +[expr {([winfo screenwidth $t]-[winfo \
+tcltk/tkcon.tcl:1860	winfo	reqwidth $t]) / 2}]+[expr {([winfo \
+tcltk/tkcon.tcl:1861	winfo	screenheight $t]-[winfo reqheight $t]) / 2}]
+tcltk/tkcon.tcl:1865	wm	wm deiconify $t
+tcltk/tkcon.tcl:1871	wm	wm withdraw $t
+tcltk/tkcon.tcl:1878	tk_messageBox	tk_messageBox -title "Socket Connection Error" \
+tcltk/tkcon.tcl:1916	tk_dialog	set type [tk_dialog $PRIV(base).savetype "Save Type" \
+tcltk/tkcon.tcl:2045	tk_dialog	if {[tk_dialog $PRIV(base).destroyme {Quit tkcon?} \
+tcltk/tkcon.tcl:2126	winfo	return [list $DISP($disp) [winfo interps -displayof $DISP($disp)]]
+tcltk/tkcon.tcl:2136	winfo	if {![winfo exists $t]} {
+tcltk/tkcon.tcl:2137	toplevel	toplevel $t
+tcltk/tkcon.tcl:2138	wm	wm withdraw $t
+tcltk/tkcon.tcl:2139	wm	wm title $t "tkcon Attach to Display"
+tcltk/tkcon.tcl:2140	label	label $t.gets -text "New Display: "
+tcltk/tkcon.tcl:2141	entry	entry $t.data -width 32
+tcltk/tkcon.tcl:2142	button	button $t.ok -text "OK" -command {set ::tkcon::PRIV(grab) 1}
+tcltk/tkcon.tcl:2143	bind	bind $t.data <Return> [list $t.ok invoke]
+tcltk/tkcon.tcl:2144	bind	bind $t.ok   <Return> [list $t.ok invoke]
+tcltk/tkcon.tcl:2145	grid	grid $t.gets $t.data -sticky ew
+tcltk/tkcon.tcl:2146	grid	grid $t.ok   -  -sticky ew
+tcltk/tkcon.tcl:2147	grid	grid columnconfig $t 1 -weight 1
+tcltk/tkcon.tcl:2148	grid	grid rowconfigure $t 1 -weight 1
+tcltk/tkcon.tcl:2149	wm	wm transient $t $PRIV(root)
+tcltk/tkcon.tcl:2150	winfo,wm	wm geometry $t +[expr {([winfo screenwidth $t]-[winfo \
+tcltk/tkcon.tcl:2151	winfo	reqwidth $t]) / 2}]+[expr {([winfo \
+tcltk/tkcon.tcl:2152	winfo	screenheight $t]-[winfo reqheight $t]) / 2}]
+tcltk/tkcon.tcl:2155	wm	wm deiconify $t
+tcltk/tkcon.tcl:2161	wm	wm withdraw $t
+tcltk/tkcon.tcl:2166	destroy	destroy $dt
+tcltk/tkcon.tcl:2168	toplevel	toplevel $dt -screen $disp
+tcltk/tkcon.tcl:2169	winfo	set interps [winfo interps -displayof $dt]
+tcltk/tkcon.tcl:2181	tk_messageBox	tk_messageBox -title "Display Connection Error" \
+tcltk/tkcon.tcl:2187	destroy	destroy $dt
+tcltk/tkcon.tcl:2191	wm	wm withdraw $dt
+tcltk/tkcon.tcl:2192	bind	bind $dt <Destroy> [subst {catch {unset ::tkcon::DISP($disp)}}]
+tcltk/tkcon.tcl:2193	tk_messageBox	tk_messageBox -title "$disp Connection" \
+tcltk/tkcon.tcl:2215	tk_dialog	[tk_dialog $PRIV(base).warning "Overwrite Previous State?" \
+tcltk/tkcon.tcl:2237	winfo	if {[winfo exists $w]} {
+tcltk/tkcon.tcl:2241	toplevel	toplevel $w
+tcltk/tkcon.tcl:2242	frame	frame $w.btn
+tcltk/tkcon.tcl:2243	scrollbar	scrollbar $w.sy -takefocus 0 -bd 1 -command [list $w.text yview]
+tcltk/tkcon.tcl:2249	pack	pack $w.btn -side bottom -fill x
+tcltk/tkcon.tcl:2250	pack	pack $w.sy -side right -fill y
+tcltk/tkcon.tcl:2251	pack	pack $w.text -fill both -expand 1
+tcltk/tkcon.tcl:2252	button	button $w.btn.close -text "Dismiss" -width 11 \
+tcltk/tkcon.tcl:2253	destroy	-command [list destroy $w]
+tcltk/tkcon.tcl:2254	button	button $w.btn.check  -text "Recheckpoint" -width 11
+tcltk/tkcon.tcl:2255	button	button $w.btn.revert -text "Revert" -width 11
+tcltk/tkcon.tcl:2256	button	button $w.btn.expand -text "Verbose" -width 11
+tcltk/tkcon.tcl:2257	button	button $w.btn.update -text "Update" -width 11
+tcltk/tkcon.tcl:2258	pack	pack $w.btn.check $w.btn.revert $w.btn.expand $w.btn.update \
+tcltk/tkcon.tcl:2262	wm	wm title $w "Compare State: $type [list $app]"
+tcltk/tkcon.tcl:2314	tk_dialog	if {![tk_dialog $PRIV(base).warning "Revert State?" \
+tcltk/tkcon.tcl:2468	bind	$w tag bind $tag <Enter> [list $w tag configure $tag -underline 1]
+tcltk/tkcon.tcl:2469	bind	$w tag bind $tag <Leave> [list $w tag configure $tag -underline 0]
+tcltk/tkcon.tcl:2470	bind	$w tag bind $tag <ButtonRelease-1> "if {!\$::tk::Priv(mouseMoved)} \
+tcltk/tkcon.tcl:2497	bind	$w tag bind $tag <Enter> [list $w tag configure $tag -underline 1]
+tcltk/tkcon.tcl:2498	bind	$w tag bind $tag <Leave> [list $w tag configure $tag -underline 0]
+tcltk/tkcon.tcl:2499	bind	$w tag bind $tag <ButtonRelease-1> "if {!\$::tk::Priv(mouseMoved)} \
+tcltk/tkcon.tcl:2552	bind	set old [bind TkConsole <<TkCon_Eval>>]
+tcltk/tkcon.tcl:2553	bind	bind TkConsole <<TkCon_Eval>> { set ::tkcon::PRIV(wait) 0 }
+tcltk/tkcon.tcl:2567	bind	bind TkConsole <<TkCon_Eval>> $old
+tcltk/tkcon.tcl:2577	bind	set old [bind TkConsole <<TkCon_Eval>>]
+tcltk/tkcon.tcl:2578	bind	bind TkConsole <<TkCon_Eval>> { set ::tkcon::PRIV(wait) 0 }
+tcltk/tkcon.tcl:2593	bind	bind TkConsole <<TkCon_Eval>> $old
+tcltk/tkcon.tcl:2603	winfo	if {![winfo exists $t]} {
+tcltk/tkcon.tcl:2604	toplevel	toplevel $t
+tcltk/tkcon.tcl:2605	wm	wm withdraw $t
+tcltk/tkcon.tcl:2606	wm	wm title $t "tkcon gets stdin request"
+tcltk/tkcon.tcl:2607	label	label $t.gets -text "\"gets stdin\" request:"
+tcltk/tkcon.tcl:2611	scrollbar	scrollbar $t.sx -orient h -takefocus 0 -highlightthick 0 \
+tcltk/tkcon.tcl:2613	scrollbar	scrollbar $t.sy -orient v -takefocus 0 -highlightthick 0 \
+tcltk/tkcon.tcl:2615	button	button $t.ok -text "OK" -command {set ::tkcon::PRIV(grab) 1}
+tcltk/tkcon.tcl:2616	bind	bind $t.ok <Return> { %W invoke }
+tcltk/tkcon.tcl:2617	grid	grid $t.gets -  -sticky ew
+tcltk/tkcon.tcl:2618	grid	grid $t.data $t.sy -sticky news
+tcltk/tkcon.tcl:2619	grid	grid $t.sx  -sticky ew
+tcltk/tkcon.tcl:2620	grid	grid $t.ok   -  -sticky ew
+tcltk/tkcon.tcl:2621	grid	grid columnconfig $t 0 -weight 1
+tcltk/tkcon.tcl:2622	grid	grid rowconfig    $t 1 -weight 1
+tcltk/tkcon.tcl:2623	wm	wm transient $t $::tkcon::PRIV(root)
+tcltk/tkcon.tcl:2624	winfo,wm	wm geometry $t +[expr {([winfo screenwidth $t]-[winfo \
+tcltk/tkcon.tcl:2625	winfo	reqwidth $t]) / 2}]+[expr {([winfo \
+tcltk/tkcon.tcl:2626	winfo	screenheight $t]-[winfo reqheight $t]) / 2}]
+tcltk/tkcon.tcl:2629	wm	wm deiconify $t
+tcltk/tkcon.tcl:2635	wm	wm withdraw $t
+tcltk/tkcon.tcl:2662	winfo	[winfo exists $::tkcon::PRIV(console)]} {
+tcltk/tkcon.tcl:2673	wm	wm withdraw $::tkcon::PRIV(root)
+tcltk/tkcon.tcl:2685	wm	wm iconify $::tkcon::PRIV(root)
+tcltk/tkcon.tcl:2735	wm	wm deiconify $::tkcon::PRIV(root)
+tcltk/tkcon.tcl:2742	wm	return [wm title $::tkcon::PRIV(root) [join $args]]
+tcltk/tkcon.tcl:2744	wm	return [wm title $::tkcon::PRIV(root)]
+tcltk/tkcon.tcl:2775	destroy	[join [lsort [list attach close console destroy \
+tcltk/tkcon.tcl:2958	winfo	while {[winfo exists $w[incr i]]} {}
+tcltk/tkcon.tcl:2960	toplevel	toplevel $w
+tcltk/tkcon.tcl:2961	wm	wm withdraw $w
+tcltk/tkcon.tcl:2963	wm	wm title $w "tkcon Edit: [string range $word 0 9]..."
+tcltk/tkcon.tcl:2965	wm	wm title $w "tkcon Edit: $word"
+tcltk/tkcon.tcl:2975	scrollbar	scrollbar $w.sx -orient h -takefocus 0 -bd 1 \
+tcltk/tkcon.tcl:2977	scrollbar	scrollbar $w.sy -orient v -takefocus 0 -bd 1 \
+tcltk/tkcon.tcl:2980	menu	set menu [menu $w.mbar]
+tcltk/tkcon.tcl:2985	menu	set m [menu [::tkcon::MenuButton $menu File file]]
+tcltk/tkcon.tcl:2992	destroy	-command [list destroy $w]
+tcltk/tkcon.tcl:2993	bind,destroy	bind $w <Control-w>   [list destroy $w]
+tcltk/tkcon.tcl:2994	bind,destroy	bind $w <$::tkcon::PRIV(meta)-w> [list destroy $w]
+tcltk/tkcon.tcl:2999	menu	set m [menu [::tkcon::MenuButton $menu Edit edit]]
+tcltk/tkcon.tcl:3001	tk_textCut	-command [list tk_textCut $text]
+tcltk/tkcon.tcl:3003	tk_textCopy	-command [list tk_textCopy $text]
+tcltk/tkcon.tcl:3005	tk_textPaste	-command [list tk_textPaste $text]
+tcltk/tkcon.tcl:3012	menu	set m [menu [::tkcon::MenuButton $menu "Send To..." send]]
+tcltk/tkcon.tcl:3023	grid	grid $w.text - $w.sy -sticky news
+tcltk/tkcon.tcl:3024	grid	grid $w.sx - -sticky ew
+tcltk/tkcon.tcl:3025	grid	grid columnconfigure $w 0 -weight 1
+tcltk/tkcon.tcl:3026	grid	grid columnconfigure $w 1 -weight 1
+tcltk/tkcon.tcl:3027	grid	grid rowconfigure $w 0 -weight 1
+tcltk/tkcon.tcl:3059	wm	wm deiconify $w
+tcltk/tkcon.tcl:3277	winfo	if {[winfo exists $w]} {
+tcltk/tkcon.tcl:3283	winfo	append res "\#\# [winfo class $w]\
+tcltk/tkcon.tcl:3752	winfo	if {[llength [info commands winfo]] && [winfo exists $str]} {
+tcltk/tkcon.tcl:4125	bell,bind,button	lappend tkcmds bell bind bindtags button \
+tcltk/tkcon.tcl:4126	canvas,checkbutton,clipboard,destroy	canvas checkbutton clipboard destroy \
+tcltk/tkcon.tcl:4127	entry,event,focus,font,frame,grab,grid,image	entry event focus font frame grab grid image \
+tcltk/tkcon.tcl:4128	label,listbox,lower,menu,menubutton	label listbox lower menu menubutton message \
+tcltk/tkcon.tcl:4129	option,pack,place,radiobutton,raise	option pack place radiobutton raise \
+tcltk/tkcon.tcl:4130	scale,scrollbar,selection,spinbox	scale scrollbar selection send spinbox \
+tcltk/tkcon.tcl:4131	text,tk,tkwait,toplevel,winfo,wm	text tk tkwait toplevel winfo wm
+tcltk/tkcon.tcl:4133	tk_messageBox	[tkcon master tk_messageBox -icon question -parent . \
+tcltk/tkcon.tcl:4149	tk_version	global tcl_platform tk_version
+tcltk/tkcon.tcl:4177	bind	foreach ev [bind Text] { bind TkConsole $ev [bind Text $ev] }
+tcltk/tkcon.tcl:4179	bind	bind TkConsole <Control-Key-o> {}
+tcltk/tkcon.tcl:4183	bind	bind TkConsole <<NextLine>> {}
+tcltk/tkcon.tcl:4184	bind	bind TkConsole <<PrevLine>> {}
+tcltk/tkcon.tcl:4223	bind	bind TkConsole $key {}
+tcltk/tkcon.tcl:4227	bind	bind $PRIV(root) <<TkCon_Exit>> exit
+tcltk/tkcon.tcl:4228	bind	bind $PRIV(root) <<TkCon_New>> { ::tkcon::New }
+tcltk/tkcon.tcl:4229	bind	bind $PRIV(root) <<TkCon_Close>> { ::tkcon::Destroy }
+tcltk/tkcon.tcl:4230	bind	bind $PRIV(root) <<TkCon_About>> { ::tkcon::About }
+tcltk/tkcon.tcl:4231	bind	bind $PRIV(root) <<TkCon_Help>> { ::tkcon::Help }
+tcltk/tkcon.tcl:4232	bind	bind $PRIV(root) <<TkCon_Find>> { ::tkcon::FindBox $::tkcon::PRIV(console) }
+tcltk/tkcon.tcl:4233	bind	bind $PRIV(root) <<TkCon_Slave>> {
+tcltk/tkcon.tcl:4237	bind	bind $PRIV(root) <<TkCon_Master>> {
+tcltk/tkcon.tcl:4245	bind	bind $PRIV(root) <<TkCon_Main>> {
+tcltk/tkcon.tcl:4249	bind	bind $PRIV(root) <<TkCon_Popup>> {
+tcltk/tkcon.tcl:4255	bind	foreach ev [bind $PRIV(root)] {
+tcltk/tkcon.tcl:4256	bind	bind TkConsolePost $ev {
+tcltk/tkcon.tcl:4273	bind	bind TkConsole <$copy> {::tkcon::Copy %W}
+tcltk/tkcon.tcl:4274	bind	bind TkConsole <$cut> {::tkcon::Cut %W}
+tcltk/tkcon.tcl:4275	bind	bind TkConsole <$paste> {::tkcon::Paste %W}
+tcltk/tkcon.tcl:4324	bind	bind TkConsole <Insert> {
+tcltk/tkcon.tcl:4328	bind	bind TkConsole <Triple-1> {+
+tcltk/tkcon.tcl:4339	bind	bind TkConsole <<TkCon_ExpandFile>> {
+tcltk/tkcon.tcl:4343	bind	bind TkConsole <<TkCon_ExpandProc>> {
+tcltk/tkcon.tcl:4346	bind	bind TkConsole <<TkCon_ExpandVar>> {
+tcltk/tkcon.tcl:4349	bind	bind TkConsole <<TkCon_Expand>> {
+tcltk/tkcon.tcl:4352	bind	bind TkConsole <<TkCon_Tab>> {
+tcltk/tkcon.tcl:4357	bind	bind TkConsole <<TkCon_Newline>> {
+tcltk/tkcon.tcl:4362	bind	bind TkConsole <<TkCon_Eval>> {
+tcltk/tkcon.tcl:4365	bind	bind TkConsole <Delete> {
+tcltk/tkcon.tcl:4374	bind	bind TkConsole <BackSpace> {
+tcltk/tkcon.tcl:4383	bind	bind TkConsole <Control-h> [bind TkConsole <BackSpace>]
+tcltk/tkcon.tcl:4385	bind	bind TkConsole <KeyPress> {
+tcltk/tkcon.tcl:4389	bind	bind TkConsole <Control-a> {
+tcltk/tkcon.tcl:4396	bind	bind TkConsole <Key-Home> [bind TkConsole <Control-a>]
+tcltk/tkcon.tcl:4397	bind	bind TkConsole <Control-d> {
+tcltk/tkcon.tcl:4401	bind	bind TkConsole <Control-k> {
+tcltk/tkcon.tcl:4409	bind	bind TkConsole <<TkCon_Clear>> {
+tcltk/tkcon.tcl:4415	bind	bind TkConsole <<TkCon_Previous>> {
+tcltk/tkcon.tcl:4422	bind	bind TkConsole <<TkCon_Next>> {
+tcltk/tkcon.tcl:4429	bind	bind TkConsole <<TkCon_NextImmediate>>  { ::tkcon::Event 1 }
+tcltk/tkcon.tcl:4430	bind	bind TkConsole <<TkCon_PreviousImmediate>> { ::tkcon::Event -1 }
+tcltk/tkcon.tcl:4431	bind	bind TkConsole <<TkCon_PreviousSearch>> {
+tcltk/tkcon.tcl:4434	bind	bind TkConsole <<TkCon_NextSearch>>     {
+tcltk/tkcon.tcl:4437	bind	bind TkConsole <<TkCon_Transpose>> {
+tcltk/tkcon.tcl:4441	bind	bind TkConsole <<TkCon_ClearLine>> {
+tcltk/tkcon.tcl:4445	bind	bind TkConsole <<TkCon_SaveCommand>> {
+tcltk/tkcon.tcl:4461	bind	bind TkConsole <$PRIV(meta)-d> {
+tcltk/tkcon.tcl:4466	bind	bind TkConsole <$PRIV(meta)-BackSpace> {
+tcltk/tkcon.tcl:4471	bind	bind TkConsole <$PRIV(meta)-Delete> {
+tcltk/tkcon.tcl:4476	bind	bind TkConsole <ButtonRelease-2> {
+tcltk/tkcon.tcl:4497	bind	bind TkConsolePost <Key-parenright> {
+tcltk/tkcon.tcl:4504	bind	bind TkConsolePost <Key-bracketright> {
+tcltk/tkcon.tcl:4511	bind	bind TkConsolePost <Key-braceright> {
+tcltk/tkcon.tcl:4518	bind	bind TkConsolePost <Key-quotedbl> {
+tcltk/tkcon.tcl:4526	bind	bind TkConsolePost <KeyPress> {
+tcltk/tkcon.tcl:4533	bind	bind TkConsolePost <Button-1> {
+tcltk/tkcon.tcl:4536	bind	bind TkConsolePost <B1-Motion> {
+tcltk/tkcon.tcl:4549	winfo	if {[string compare $w [winfo containing $X $Y]]} {
+tcltk/tkcon.tcl:4550	tk_popup	tk_popup $PRIV(popup) $X $Y
+tcltk/tkcon.tcl:4553	winfo	set x [expr {$X-[winfo rootx $w]}]
+tcltk/tkcon.tcl:4554	winfo	set y [expr {$Y-[winfo rooty $w]}]
+tcltk/tkcon.tcl:4595	tk_popup	tk_popup $PRIV(popup) $X $Y
+tcltk/tkcon.tcl:4614	tk_popup	tk_popup $PRIV(context) $X $Y
+tcltk/tkcon.tcl:4972	toplevel	proc toplevel {name args} {
+tcltk/tkcon.tcl:4973	frame	eval frame $name $args
+tcltk/tkcon.tcl:4974	pack	pack $name
+tcltk/tkcon.tcl:4994	tk_library,tk_patchLevel,tk_version	global tk_version tk_patchLevel tk_library auto_path
+tcltk/tkcon.tcl:4998	canvas,checkbutton,entry,frame,label	foreach command {button canvas checkbutton entry frame label
+tcltk/tkcon.tcl:4999	listbox,radiobutton,scale,scrollbar,spinbox,text	listbox message radiobutton scale scrollbar spinbox text toplevel} {
+tcltk/tkcon.tcl:5003	destroy,grid,place	foreach command {pack place grid destroy winfo} {
+tcltk/tkcon.tcl:5009	frame	frame .${i}_dot -width 300 -height 300 -relief raised
+tcltk/tkcon.tcl:5010	pack	pack .${i}_dot -side left
+tcltk/tkcon.tcl:5012	bind	$i alias bind ::tkcon::SafeBind $i
+tcltk/tkcon.tcl:5015	tk_library,tk_patchLevel	foreach var {tk_version tk_patchLevel tk_library auto_path} {
+tcltk/tkcon.tcl:5208	toplevel	set dlg [toplevel .auth]
+tcltk/tkcon.tcl:5209	wm	wm title $dlg "Authenticating Proxy Configuration"
+tcltk/tkcon.tcl:5210	frame	set f1 [frame ${dlg}.f1]
+tcltk/tkcon.tcl:5211	frame	set f2 [frame ${dlg}.f2]
+tcltk/tkcon.tcl:5212	button	button $f2.b -text "OK" -command "destroy $dlg"
+tcltk/tkcon.tcl:5213	pack	pack $f2.b -side right
+tcltk/tkcon.tcl:5214	label	label $f1.l2 -text "Username"
+tcltk/tkcon.tcl:5215	label	label $f1.l3 -text "Password"
+tcltk/tkcon.tcl:5216	entry	entry $f1.e2 -textvariable "[namespace current]::conf_userid"
+tcltk/tkcon.tcl:5217	entry	entry $f1.e3 -textvariable "[namespace current]::conf_passwd" -show *
+tcltk/tkcon.tcl:5218	grid	grid $f1.l2 -column 0 -row 0 -sticky e
+tcltk/tkcon.tcl:5219	grid	grid $f1.l3 -column 0 -row 1 -sticky e
+tcltk/tkcon.tcl:5220	grid	grid $f1.e2 -column 1 -row 0 -sticky news
+tcltk/tkcon.tcl:5221	grid	grid $f1.e3 -column 1 -row 1 -sticky news
+tcltk/tkcon.tcl:5222	grid	grid columnconfigure $f1 1 -weight 1
+tcltk/tkcon.tcl:5223	pack	pack $f2 -side bottom -fill x
+tcltk/tkcon.tcl:5224	pack	pack $f1 -side top -anchor n -fill both -expand 1
+tcltk/tkcon.tcl:5225	tkwait	tkwait window $dlg
+tcltk/tkcon.tcl:5246	tk_getSaveFile	set file [tk_getSaveFile -title "Save Latest tkcon to ..." \
+tcltk/tkcon.tcl:5271	tk_messageBox	} elseif {[tk_messageBox -type yesno -icon info -parent $PRIV(root) \
+tcltk/tkcon.tcl:5319	winfo	![winfo exists $::tkcon::PRIV(root)]} {
+tcltk/tkshell.tcl:24	frame	frame $f
+tcltk/tkshell.tcl:27	scrollbar	scrollbar $f.yscroll -orient vertical \
+tcltk/tkshell.tcl:29	grid	grid $f.text $f.yscroll -sticky news
+tcltk/tkshell.tcl:30	grid	grid rowconfigure $f 0 -weight 1
+tcltk/tkshell.tcl:31	grid	grid columnconfigure $f 0 -weight 1
+tcltk/tkshell.tcl:88	bind	bind $t <Return> "tkshell::EvalTypein $t $prefix $prompt; break"
+tcltk/tkshell.tcl:89	bind	bind $t <BackSpace> {
+tcltk/tkshell.tcl:98	bind	bind $t <Up> {
+tcltk/tkshell.tcl:102	bind	bind $t <Down> {
+tcltk/tkshell.tcl:107	bind	bind $t <Key> {
+tcltk/toolbar.tcl:13	toplevel,winfo	set topname [winfo toplevel $framename]
+tcltk/toolbar.tcl:24	winfo	set alltools [winfo children ${framename}.toolbar]
+tcltk/toolbar.tcl:25	destroy	foreach i $alltools { destroy $i }
+tcltk/toolbar.tcl:44	winfo	if {![winfo exists ${framename}.toolbar.canvas]} {
+tcltk/toolbar.tcl:45	canvas	canvas ${framename}.toolbar.canvas
+tcltk/toolbar.tcl:47	grid	grid ${framename}.toolbar.canvas -row 0 -column 0 -sticky "news"
+tcltk/toolbar.tcl:51	frame	frame ${framename}.toolbar.canvas.frame
+tcltk/toolbar.tcl:84	bind	bind ${framename}.toolbar.canvas <Button-4> [subst { ${framename}.toolbar.canvas \
+tcltk/toolbar.tcl:86	bind	bind ${framename}.toolbar.canvas <Button-5> [subst { ${framename}.toolbar.canvas \
+tcltk/toolbar.tcl:90	scrollbar	scrollbar ${framename}.toolbar.vscroll -orient "vertical" \
+tcltk/toolbar.tcl:93	grid	grid ${framename}.toolbar.vscroll -row 0 -column 1 -sticky "nws"
+tcltk/toolbar.tcl:100	bind	bind ${framename} <Configure> "updateCanvasScrollRegion ${framename}"
+tcltk/toolbar.tcl:111	frame	frame ${framename}.toolbar.canvas.frame.f$layername
+tcltk/toolbar.tcl:113	grid	grid $layer_frame -row $i -column 0 -sticky "news"
+tcltk/toolbar.tcl:118	label	label $toolbar_label -text $layername
+tcltk/toolbar.tcl:119	grid	grid $toolbar_label -row $i -column 1 -sticky "w"
+tcltk/toolbar.tcl:128	button	button $toolbar_button -image pale_$layername
+tcltk/toolbar.tcl:131	bind	bind $layer_frame <KeyPress-u> \
+tcltk/toolbar.tcl:133	grid	grid forget $toolbar_button ; \
+tcltk/toolbar.tcl:134	grid	grid ${layer_frame}.b -row $i -column 0 -sticky w"
+tcltk/toolbar.tcl:139	winfo	set childrenList [winfo children $layer_frame]
+tcltk/toolbar.tcl:145	bind	bind $child <ButtonPress-1> "$win see $layername"
+tcltk/toolbar.tcl:146	bind	bind $child <ButtonPress-3> "$win see no $layername"
+tcltk/toolbar.tcl:149	bind	bind $child <Button-4> \
+tcltk/toolbar.tcl:151	bind	bind $child <Button-5> \
+tcltk/toolbar.tcl:156	bind	bind $toolbar_label <Enter> "$toolbar_label configure -background yellow"
+tcltk/toolbar.tcl:158	bind	bind $layer_frame <Enter> \
+tcltk/toolbar.tcl:166	button	button $toolbar_button -image img_$layername
+tcltk/toolbar.tcl:169	bind	bind $layer_frame <KeyPress-p> "$win paint $layername"
+tcltk/toolbar.tcl:170	bind	bind $layer_frame <KeyPress-s> "$win select more area $layername"
+tcltk/toolbar.tcl:171	bind	bind $layer_frame <KeyPress-S> "$win select less area $layername"
+tcltk/toolbar.tcl:172	bind	bind $layer_frame <KeyPress-e> "$win erase $layername"
+tcltk/toolbar.tcl:174	bind	bind $layer_frame <KeyPress-l> \
+tcltk/toolbar.tcl:177	grid	grid forget $toolbar_button ; \
+tcltk/toolbar.tcl:178	grid	grid ${layer_frame}.p -row $i -column 0 -sticky w"
+tcltk/toolbar.tcl:183	winfo	set childrenList [winfo children $layer_frame]
+tcltk/toolbar.tcl:189	bind	bind $child <ButtonPress-1> "$win see $layername"
+tcltk/toolbar.tcl:190	bind	bind $child <ButtonPress-2> "$win paint $layername"
+tcltk/toolbar.tcl:191	bind	bind $child <Shift-ButtonPress-2> "$win erase $layername"
+tcltk/toolbar.tcl:192	bind	bind $child <ButtonPress-3> "$win see no $layername"
+tcltk/toolbar.tcl:195	bind	bind $child <Button-4> \
+tcltk/toolbar.tcl:197	bind	bind $child <Button-5> \
+tcltk/toolbar.tcl:202	bind	bind $toolbar_label <Enter> "$toolbar_label configure -background yellow"
+tcltk/toolbar.tcl:204	bind	bind $layer_frame <Enter> \
+tcltk/toolbar.tcl:211	grid	grid $toolbar_button -row $i -column 0 -sticky "w"
+tcltk/toolbar.tcl:214	bind	bind $layer_frame <Leave> \
+tcltk/toolbar.tcl:218	bind	bind $layer_frame <Button-4> \
+tcltk/toolbar.tcl:220	bind	bind $layer_frame <Button-5> \
+tcltk/toolbar.tcl:225	bind	bind $toolbar_label <Leave> "$toolbar_label configure -background $bgColor"
+tcltk/toolbar.tcl:237	winfo	set winheight [expr [winfo height ${framename}] \
+tcltk/toolbar.tcl:238	winfo	- [winfo height ${framename}.titlebar]]
+tcltk/toolkit.tcl:66	menubutton	menubutton ${framename}.titlebar.mbuttons.${library} \
+tcltk/toolkit.tcl:72	menu	menu ${framename}.titlebar.mbuttons.${library}.toolmenu -tearoff 0
+tcltk/toolkit.tcl:73	pack	pack ${framename}.titlebar.mbuttons.${library} -side left
+tcltk/toolkit.tcl:177	label	label $pinname FreeSans 1 0 0 0 c $layer
+tcltk/toolkit.tcl:261	label	erase label
+tcltk/toolkit.tcl:268	scale	set posy [expr {round(3 / [cif scale out])}]
+tcltk/toolkit.tcl:821	grid	set slist [grid slaves .params.body.area.edits]
+tcltk/toolkit.tcl:842	wm	if {[catch {set state [wm state .params]}]} {return}
+tcltk/toolkit.tcl:843	grid	set slist [grid slaves .params.body.area.edits]
+tcltk/toolkit.tcl:929	destroy	destroy .params"}
+tcltk/toolkit.tcl:982	destroy	destroy .params"}
+tcltk/toolkit.tcl:1015	destroy	destroy .params"}
+tcltk/toolkit.tcl:1297	grid	set numrows [lindex [grid size .params.body.area.edits] 1]
+tcltk/toolkit.tcl:1298	label	label .params.body.area.edits.${pname}_lab -text $ptext
+tcltk/toolkit.tcl:1299	entry	entry .params.body.area.edits.${pname}_ent -background white -textvariable magic::${pname}_val
+tcltk/toolkit.tcl:1300	grid	grid .params.body.area.edits.${pname}_lab -row $numrows -column 0 \
+tcltk/toolkit.tcl:1302	grid	grid .params.body.area.edits.${pname}_ent -row $numrows -column 1 \
+tcltk/toolkit.tcl:1317	winfo	set wlist [winfo children .params.body.area.edits]
+tcltk/toolkit.tcl:1358	winfo	set clist [winfo children .params.body.area.edits]
+tcltk/toolkit.tcl:1362	bind	set oldbind [bind .params.body.area.edits.${pname}_ent <Return>]
+tcltk/toolkit.tcl:1365	bind	bind .params.body.area.edits.${pname}_ent <Return> $newbind
+tcltk/toolkit.tcl:1366	bind	set oldbind [bind .params.body.area.edits.${pname}_ent <FocusOut>]
+tcltk/toolkit.tcl:1369	bind	bind .params.body.area.edits.${pname}_ent <FocusOut> $newbind
+tcltk/toolkit.tcl:1426	grid	set numrows [lindex [grid size .params.body.area.edits] 1]
+tcltk/toolkit.tcl:1427	label	label .params.body.area.edits.${pname}_lab -text $ptext
+tcltk/toolkit.tcl:1428	checkbutton	checkbutton .params.body.area.edits.${pname}_chk -variable magic::${pname}_val
+tcltk/toolkit.tcl:1429	grid	grid .params.body.area.edits.${pname}_lab -row $numrows -column 0 -sticky ens
+tcltk/toolkit.tcl:1430	grid	grid .params.body.area.edits.${pname}_chk -row $numrows -column 1 -sticky wns
+tcltk/toolkit.tcl:1449	grid	set numrows [lindex [grid size .params.body.area.edits] 1]
+tcltk/toolkit.tcl:1450	label	label .params.body.area.edits.${pname}_lab -text $ptext
+tcltk/toolkit.tcl:1451	label	label .params.body.area.edits.${pname}_txt -text $value \
+tcltk/toolkit.tcl:1453	grid	grid .params.body.area.edits.${pname}_lab -row $numrows -column 0 -sticky ens
+tcltk/toolkit.tcl:1454	grid	grid .params.body.area.edits.${pname}_txt -row $numrows -column 1 -sticky wns
+tcltk/toolkit.tcl:1471	grid	set numrows [lindex [grid size .params.body.area.edits] 1]
+tcltk/toolkit.tcl:1472	label	label .params.body.area.edits.${pname}_lab -text $ptext
+tcltk/toolkit.tcl:1473	menu,menubutton	menubutton .params.body.area.edits.${pname}_sel -menu .params.body.area.edits.${pname}_sel.menu \
+tcltk/toolkit.tcl:1475	grid	grid .params.body.area.edits.${pname}_lab -row $numrows -column 0 -sticky ens
+tcltk/toolkit.tcl:1476	grid	grid .params.body.area.edits.${pname}_sel -row $numrows -column 1 -sticky wns
+tcltk/toolkit.tcl:1477	menu	menu .params.body.area.edits.${pname}_sel.menu -tearoff 0
+tcltk/toolkit.tcl:1502	grid	set numrows [lindex [grid size .params.body.area.edits] 1]
+tcltk/toolkit.tcl:1503	label	label .params.body.area.edits.${pname}_lab -text $ptext
+tcltk/toolkit.tcl:1504	menu,menubutton	menubutton .params.body.area.edits.${pname}_sel -menu .params.body.area.edits.${pname}_sel.menu \
+tcltk/toolkit.tcl:1506	grid	grid .params.body.area.edits.${pname}_lab -row $numrows -column 0 -sticky ens
+tcltk/toolkit.tcl:1507	grid	grid .params.body.area.edits.${pname}_sel -row $numrows -column 1 -sticky wns
+tcltk/toolkit.tcl:1508	menu	menu .params.body.area.edits.${pname}_sel.menu -tearoff 0
+tcltk/toolkit.tcl:1543	wm	if {![catch {set state [wm state .params]}]} {
+tcltk/toolkit.tcl:1544	wm	if {[wm state .params] == "normal"} {
+tcltk/toolkit.tcl:1598	wm	if {![catch {set state [wm state .params]}]} {
+tcltk/toolkit.tcl:1672	winfo	foreach child [winfo children .params.body.area.edits] {
+tcltk/toolkit.tcl:1673	destroy	destroy $child
+tcltk/toolkit.tcl:1675	winfo	foreach child [winfo children .params.buttons] {
+tcltk/toolkit.tcl:1676	destroy	destroy $child
+tcltk/toolkit.tcl:1679	frame	frame .params.title
+tcltk/toolkit.tcl:1680	label	label .params.title.lab1 -text "${ttext}:"
+tcltk/toolkit.tcl:1681	label	label .params.title.lab2 -foreground blue -text "$gencell_type"
+tcltk/toolkit.tcl:1682	label	label .params.title.lab3 -text "Library:"
+tcltk/toolkit.tcl:1683	label	label .params.title.lab4 -foreground blue -text "$library"
+tcltk/toolkit.tcl:1684	label	label .params.title.clab -text "Cellname:"
+tcltk/toolkit.tcl:1685	label	label .params.title.glab -foreground blue -text "$gname"
+tcltk/toolkit.tcl:1686	label	label .params.title.ilab -text "Instance:"
+tcltk/toolkit.tcl:1687	entry	entry .params.title.ient -foreground brown -background white
+tcltk/toolkit.tcl:1689	ttk::separator	ttk::separator .params.sep
+tcltk/toolkit.tcl:1690	frame	frame .params.body
+tcltk/toolkit.tcl:1691	canvas	canvas .params.body.area
+tcltk/toolkit.tcl:1692	scrollbar	scrollbar .params.body.sb -command {.params.body.area yview}
+tcltk/toolkit.tcl:1693	frame	frame .params.buttons
+tcltk/toolkit.tcl:1695	grid	grid .params.title.lab1 -padx 5 -row 0 -column 0
+tcltk/toolkit.tcl:1696	grid	grid .params.title.lab2 -padx 5 -row 0 -column 1 -sticky w
+tcltk/toolkit.tcl:1697	grid	grid .params.title.lab3 -padx 5 -row 0 -column 2
+tcltk/toolkit.tcl:1698	grid	grid .params.title.lab4 -padx 5 -row 0 -column 3 -sticky w
+tcltk/toolkit.tcl:1700	grid	grid .params.title.clab -padx 5 -row 1 -column 0
+tcltk/toolkit.tcl:1701	grid	grid .params.title.glab -padx 5 -row 1 -column 1 -sticky w
+tcltk/toolkit.tcl:1702	grid	grid .params.title.ilab -padx 5 -row 1 -column 2
+tcltk/toolkit.tcl:1703	grid	grid .params.title.ient -padx 5 -row 1 -column 3 -sticky ew
+tcltk/toolkit.tcl:1704	grid	grid columnconfigure .params.title 3 -weight 1
+tcltk/toolkit.tcl:1706	grid	grid .params.body.area -row 0 -column 0 -sticky nsew
+tcltk/toolkit.tcl:1707	grid	grid .params.body.sb -row 0 -column 1 -sticky ns
+tcltk/toolkit.tcl:1708	grid	grid columnconfigure .params.body 0 -weight 1
+tcltk/toolkit.tcl:1709	grid	grid columnconfigure .params.body 1 -weight 0
+tcltk/toolkit.tcl:1710	grid	grid rowconfigure .params.body 0 -weight 1
+tcltk/toolkit.tcl:1712	grid	grid .params.title -row 0 -column 0 -sticky nsew
+tcltk/toolkit.tcl:1713	grid	grid .params.sep -row 1 -column 0 -sticky nsew
+tcltk/toolkit.tcl:1714	grid	grid .params.body -row 2 -column 0 -sticky nsew
+tcltk/toolkit.tcl:1715	grid	grid .params.buttons -row 3 -column 0 -sticky nsew
+tcltk/toolkit.tcl:1717	grid	grid rowconfigure .params 0 -weight 0
+tcltk/toolkit.tcl:1718	grid	grid rowconfigure .params 1 -weight 0
+tcltk/toolkit.tcl:1719	grid	grid rowconfigure .params 2 -weight 1
+tcltk/toolkit.tcl:1720	grid	grid rowconfigure .params 3 -weight 0
+tcltk/toolkit.tcl:1721	grid	grid columnconfigure .params 0 -weight 1
+tcltk/toolkit.tcl:1723	frame	frame .params.body.area.edits
+tcltk/toolkit.tcl:1728	bind	bind .params <Configure> updateParamsScrollRegion
+tcltk/toolkit.tcl:1731	bind	bind .params.body.area <Button-4> {.params.body.area yview scroll -1 units}
+tcltk/toolkit.tcl:1732	bind	bind .params.body.area <Button-5> {.params.body.area yview scroll +1 units}
+tcltk/toolkit.tcl:1736	button	button .params.buttons.apply -text "Create" -command \
+tcltk/toolkit.tcl:1740	button	button .params.buttons.okay -text "Create and Close" -command \
+tcltk/toolkit.tcl:1744	destroy	destroy .params}]
+tcltk/toolkit.tcl:1747	button	button .params.buttons.apply -text "Apply" -command \
+tcltk/toolkit.tcl:1749	button	button .params.buttons.okay -text "Okay" -command \
+tcltk/toolkit.tcl:1751	destroy	destroy .params"
+tcltk/toolkit.tcl:1753	button	button .params.buttons.reset -text "Reset" -command \
+tcltk/toolkit.tcl:1755	button	button .params.buttons.close -text "Close" -command {destroy .params}
+tcltk/toolkit.tcl:1757	pack	pack .params.buttons.apply -padx 5 -ipadx 5 -ipady 2 -side left
+tcltk/toolkit.tcl:1758	pack	pack .params.buttons.okay  -padx 5 -ipadx 5 -ipady 2 -side left
+tcltk/toolkit.tcl:1759	pack	pack .params.buttons.close -padx 5 -ipadx 5 -ipady 2 -side right
+tcltk/toolkit.tcl:1760	pack	pack .params.buttons.reset -padx 5 -ipadx 5 -ipady 2 -side right
+tcltk/toolkit_rev0.tcl:33	menubutton	menubutton ${framename}.titlebar.mbuttons.toolkit \
+tcltk/toolkit_rev0.tcl:39	menu	menu ${framename}.titlebar.mbuttons.toolkit.toolmenu -tearoff 0
+tcltk/toolkit_rev0.tcl:40	pack	pack ${framename}.titlebar.mbuttons.toolkit -side left
+tcltk/toolkit_rev0.tcl:93	grid	set slist [grid slaves .params.edits]
+tcltk/toolkit_rev0.tcl:110	grid	set slist [grid slaves .params.edits]
+tcltk/toolkit_rev0.tcl:210	grid	set numrows [lindex [grid size .params.edits] 0]
+tcltk/toolkit_rev0.tcl:211	label	label .params.edits.${pname}_lab -text $ptext
+tcltk/toolkit_rev0.tcl:212	entry	entry .params.edits.${pname}_ent -background white
+tcltk/toolkit_rev0.tcl:213	grid	grid .params.edits.${pname}_lab -row $numrows -column 0
+tcltk/toolkit_rev0.tcl:214	grid	grid .params.edits.${pname}_ent -row $numrows -column 1
+tcltk/toolkit_rev0.tcl:262	toplevel	toplevel .params
+tcltk/toolkit_rev0.tcl:263	label	label .params.title -text "$ttext $gname"
+tcltk/toolkit_rev0.tcl:264	frame	frame .params.edits
+tcltk/toolkit_rev0.tcl:265	frame	frame .params.buttons
+tcltk/toolkit_rev0.tcl:266	pack	pack .params.title
+tcltk/toolkit_rev0.tcl:267	pack	pack .params.edits
+tcltk/toolkit_rev0.tcl:268	pack	pack .params.buttons
+tcltk/toolkit_rev0.tcl:270	button	button .params.buttons.apply \
+tcltk/toolkit_rev0.tcl:274	button	button .params.buttons.close -text "Close" -command {destroy .params}
+tcltk/toolkit_rev0.tcl:276	pack	pack .params.buttons.apply -padx 10 -side left
+tcltk/toolkit_rev0.tcl:277	pack	pack .params.buttons.close -padx 10 -side right
+tcltk/tools.tcl:19	toplevel,winfo	set framename [winfo toplevel $window]
+tcltk/tools.tcl:35	toplevel,winfo	set framename [winfo toplevel $window]
+tcltk/tools.tcl:275	winfo	set menutop [winfo children ${framename}.titlebar.mbuttons]
+tcltk/tools.tcl:277	winfo	set menuw [lindex [winfo children $menub] 0]
+tcltk/tools.tcl:433	scale	set scale [cif scale out]
+tcltk/tools.tcl:601	bind	set Opts(motion) [bind ${window} <Motion>]
+tcltk/tools.tcl:602	bind	bind ${window} <Motion> [subst {$Opts(motion); *bypass wire show}]
+tcltk/tools.tcl:614	bind	set Opts(motion) [bind ${window} <Motion>]
+tcltk/tools.tcl:615	bind	bind ${window} <Motion> [subst {$Opts(motion); *bypass wire show}]
+tcltk/tools.tcl:626	bind	bind ${window} <Motion> {}
+tcltk/tools.tcl:628	bind	bind ${window} <Motion> "$Opts(motion)"
+tcltk/tools.tcl:661	bind	set Opts(motion) [bind ${window} <Motion>]
+tcltk/tools.tcl:662	bind	bind ${window} <Motion> [subst {$Opts(motion); set p \[cursor internal\]; \
+tcltk/tools.tcl:670	bind	bind ${window} <Motion> {}
+tcltk/tools.tcl:672	bind	bind ${window} <Motion> "$Opts(motion)"
+tcltk/tools.tcl:686	bind	bind ${window} <Motion> {}
+tcltk/tools.tcl:688	bind	bind ${window} <Motion> "$Opts(motion)"
+tcltk/wrapper.tcl:13	tk_version	global tk_version
+tcltk/wrapper.tcl:20	tk_version	if {[catch {set tk_version $::tk_version}]} {return}
+tcltk/wrapper.tcl:72	tk_getOpenFile	cif { set Layoutfilename [ tk_getOpenFile -filetypes \
+tcltk/wrapper.tcl:87	tk_getOpenFile	gds { set Layoutfilename [ tk_getOpenFile -filetypes \
+tcltk/wrapper.tcl:110	tk_getOpenFile	magic { set Layoutfilename [ tk_getOpenFile -filetypes \
+tcltk/wrapper.tcl:117	tk_getOpenFile	getcell { set Layoutfilename [ tk_getOpenFile -filetypes \
+tcltk/wrapper.tcl:144	tk_getSaveFile	cif { set Layoutfilename [ tk_getSaveFile -filetypes \
+tcltk/wrapper.tcl:150	tk_getSaveFile	gds { set Layoutfilename [ tk_getSaveFile -filetypes \
+tcltk/wrapper.tcl:160	tk_getSaveFile	set Layoutfilename [ tk_getSaveFile -filetypes \
+tcltk/wrapper.tcl:188	winfo	foreach child [winfo children .dialog] {
+tcltk/wrapper.tcl:189	destroy	destroy $child
+tcltk/wrapper.tcl:193	frame	frame .dialog.titlebar
+tcltk/wrapper.tcl:194	frame	frame .dialog.text
+tcltk/wrapper.tcl:195	frame	frame .dialog.bbar
+tcltk/wrapper.tcl:199	label	label .dialog.titlebar.title -text "Create new cell" -foreground blue
+tcltk/wrapper.tcl:200	button	button .dialog.bbar.okay -text "Okay" -command {load $Opts(cell_name); \
+tcltk/wrapper.tcl:205	label	label .dialog.titlebar.title -text "Save cell as..." -foreground blue
+tcltk/wrapper.tcl:206	button	button .dialog.bbar.okay -text "Okay" -command {save $Opts(cell_name); \
+tcltk/wrapper.tcl:211	pack	pack .dialog.titlebar.title
+tcltk/wrapper.tcl:213	label	label .dialog.text.tlabel -text "Cell name:" -foreground brown
+tcltk/wrapper.tcl:214	entry	entry .dialog.text.tentry -background white -textvariable Opts(cell_name)
+tcltk/wrapper.tcl:216	pack	pack .dialog.text.tlabel -side left
+tcltk/wrapper.tcl:217	pack	pack .dialog.text.tentry -side left
+tcltk/wrapper.tcl:219	button	button .dialog.bbar.cancel -text "Cancel" -command "lower .dialog"
+tcltk/wrapper.tcl:221	pack	pack .dialog.bbar.okay -side left
+tcltk/wrapper.tcl:222	pack	pack .dialog.bbar.cancel -side right
+tcltk/wrapper.tcl:224	pack	pack .dialog.titlebar -side top -ipadx 2 -ipady 2
+tcltk/wrapper.tcl:225	pack	pack .dialog.text -side top -fill both -expand true
+tcltk/wrapper.tcl:226	pack	pack .dialog.bbar -side top -fill x -ipadx 5
+tcltk/wrapper.tcl:228	bind	bind .dialog.text.tentry <Return> {.dialog.bbar.okay invoke}
+tcltk/wrapper.tcl:249	winfo	set framename [winfo parent $lwin]
+tcltk/wrapper.tcl:273	menu	menu .winmenu -tearoff 0
+tcltk/wrapper.tcl:280	scale	set lambdaout [expr {[magic::cif scale output] * $tscale}]
+tcltk/wrapper.tcl:306	toplevel	toplevel $mgrpath
+tcltk/wrapper.tcl:307	wm	wm withdraw $mgrpath
+tcltk/wrapper.tcl:309	frame	frame ${mgrpath}.title
+tcltk/wrapper.tcl:310	label	label ${mgrpath}.title.tlab -text "Technology: "
+tcltk/wrapper.tcl:311	menubutton	menubutton ${mgrpath}.title.tname -text "(none)" -foreground red3 \
+tcltk/wrapper.tcl:313	label	label ${mgrpath}.title.tvers -text "" -foreground blue
+tcltk/wrapper.tcl:314	label	label ${mgrpath}.subtitle -text "" -foreground sienna4
+tcltk/wrapper.tcl:316	frame	frame ${mgrpath}.lambda0
+tcltk/wrapper.tcl:317	label	label ${mgrpath}.lambda0.llab -text "Microns per lambda (CIF): "
+tcltk/wrapper.tcl:318	label	label ${mgrpath}.lambda0.lval -text "1" -foreground blue
+tcltk/wrapper.tcl:320	frame	frame ${mgrpath}.lambda1
+tcltk/wrapper.tcl:321	label	label ${mgrpath}.lambda1.llab -text "Internal units per lambda: "
+tcltk/wrapper.tcl:322	entry	entry ${mgrpath}.lambda1.lval0 -foreground red3 -background white -width 3
+tcltk/wrapper.tcl:323	label	label ${mgrpath}.lambda1.ldiv -text " / "
+tcltk/wrapper.tcl:324	entry	entry ${mgrpath}.lambda1.lval1 -foreground red3 -background white -width 3
+tcltk/wrapper.tcl:326	frame	frame ${mgrpath}.cif0
+tcltk/wrapper.tcl:327	label	label ${mgrpath}.cif0.llab -text "CIF input style: "
+tcltk/wrapper.tcl:328	menubutton	menubutton ${mgrpath}.cif0.lstyle -text "" -foreground blue \
+tcltk/wrapper.tcl:330	label	label ${mgrpath}.cif0.llab2 -text " Microns/lambda="
+tcltk/wrapper.tcl:331	label	label ${mgrpath}.cif0.llambda -text "" -foreground red3
+tcltk/wrapper.tcl:333	frame	frame ${mgrpath}.cif1
+tcltk/wrapper.tcl:334	label	label ${mgrpath}.cif1.llab -text "CIF output style: "
+tcltk/wrapper.tcl:335	menubutton	menubutton ${mgrpath}.cif1.lstyle -text "" -foreground blue \
+tcltk/wrapper.tcl:337	label	label ${mgrpath}.cif1.llab2 -text " Microns/lambda="
+tcltk/wrapper.tcl:338	label	label ${mgrpath}.cif1.llambda -text "" -foreground red3
+tcltk/wrapper.tcl:340	frame	frame ${mgrpath}.extract
+tcltk/wrapper.tcl:341	label	label ${mgrpath}.extract.llab -text "Extract style: "
+tcltk/wrapper.tcl:342	menubutton	menubutton ${mgrpath}.extract.lstyle -text "" -foreground blue \
+tcltk/wrapper.tcl:345	frame	frame ${mgrpath}.drc
+tcltk/wrapper.tcl:346	label	label ${mgrpath}.drc.llab -text "DRC style: "
+tcltk/wrapper.tcl:347	menubutton	menubutton ${mgrpath}.drc.lstyle -text "" -foreground blue \
+tcltk/wrapper.tcl:350	pack	pack ${mgrpath}.title.tlab -side left
+tcltk/wrapper.tcl:351	pack	pack ${mgrpath}.title.tname -side left
+tcltk/wrapper.tcl:352	pack	pack ${mgrpath}.title.tvers -side left
+tcltk/wrapper.tcl:353	pack	pack ${mgrpath}.lambda0.llab -side left
+tcltk/wrapper.tcl:354	pack	pack ${mgrpath}.lambda0.lval -side left
+tcltk/wrapper.tcl:355	pack	pack ${mgrpath}.lambda1.llab -side left
+tcltk/wrapper.tcl:356	pack	pack ${mgrpath}.lambda1.lval0 -side left
+tcltk/wrapper.tcl:357	pack	pack ${mgrpath}.lambda1.ldiv -side left
+tcltk/wrapper.tcl:358	pack	pack ${mgrpath}.lambda1.lval1 -side left
+tcltk/wrapper.tcl:359	pack	pack ${mgrpath}.cif0.llab -side left
+tcltk/wrapper.tcl:360	pack	pack ${mgrpath}.cif0.lstyle -side left
+tcltk/wrapper.tcl:361	pack	pack ${mgrpath}.cif0.llab2 -side left
+tcltk/wrapper.tcl:362	pack	pack ${mgrpath}.cif0.llambda -side left
+tcltk/wrapper.tcl:363	pack	pack ${mgrpath}.cif1.llab -side left
+tcltk/wrapper.tcl:364	pack	pack ${mgrpath}.cif1.lstyle -side left
+tcltk/wrapper.tcl:365	pack	pack ${mgrpath}.cif1.llab2 -side left
+tcltk/wrapper.tcl:366	pack	pack ${mgrpath}.cif1.llambda -side left
+tcltk/wrapper.tcl:367	pack	pack ${mgrpath}.extract.llab -side left
+tcltk/wrapper.tcl:368	pack	pack ${mgrpath}.extract.lstyle -side left
+tcltk/wrapper.tcl:369	pack	pack ${mgrpath}.drc.llab -side left
+tcltk/wrapper.tcl:370	pack	pack ${mgrpath}.drc.lstyle -side left
+tcltk/wrapper.tcl:372	pack	pack ${mgrpath}.title -side top -fill x
+tcltk/wrapper.tcl:373	pack	pack ${mgrpath}.subtitle -side top -fill x
+tcltk/wrapper.tcl:374	pack	pack ${mgrpath}.lambda0 -side top -fill x
+tcltk/wrapper.tcl:375	pack	pack ${mgrpath}.lambda1 -side top -fill x
+tcltk/wrapper.tcl:376	pack	pack ${mgrpath}.cif0 -side top -fill x
+tcltk/wrapper.tcl:377	pack	pack ${mgrpath}.cif1 -side top -fill x
+tcltk/wrapper.tcl:378	pack	pack ${mgrpath}.extract -side top -fill x
+tcltk/wrapper.tcl:380	bind	bind ${mgrpath}.lambda1.lval0 <Return> magic::techparseunits
+tcltk/wrapper.tcl:381	bind	bind ${mgrpath}.lambda1.lval1 <Return> magic::techparseunits
+tcltk/wrapper.tcl:384	wm	wm protocol ${mgrpath} WM_DELETE_WINDOW  "set Opts(techmgr) 0 ; wm withdraw ${mgrpath}"
+tcltk/wrapper.tcl:427	menu	menu .techmgr.title.tname.menu -tearoff 0
+tcltk/wrapper.tcl:428	menu	menu .techmgr.cif0.lstyle.menu -tearoff 0
+tcltk/wrapper.tcl:429	menu	menu .techmgr.cif1.lstyle.menu -tearoff 0
+tcltk/wrapper.tcl:430	menu	menu .techmgr.extract.lstyle.menu -tearoff 0
+tcltk/wrapper.tcl:431	menu	menu .techmgr.drc.lstyle.menu -tearoff 0
+tcltk/wrapper.tcl:517	scale	set lotext [format "%g" [expr {[magic::cif scale output] * $tscale}]]
+tcltk/wrapper.tcl:520	scale	set litext [format "%g" [expr {[magic::cif scale input] * $tscale}]]
+tcltk/wrapper.tcl:543	winfo	set framename [winfo parent $winpath]
+tcltk/wrapper.tcl:620	winfo	"[expr {3 * [winfo screenwidth .] / 4}]x[expr {3 * [winfo screenheight .] \
+tcltk/wrapper.tcl:660	winfo	set framename [winfo parent $win]
+tcltk/wrapper.tcl:673	winfo	set framename [winfo parent $win]
+tcltk/wrapper.tcl:699	winfo	set framename [winfo parent $win]
+tcltk/wrapper.tcl:747	toplevel,winfo	set topname [winfo toplevel $win]
+tcltk/wrapper.tcl:748	winfo	set framename [winfo parent $win]
+tcltk/wrapper.tcl:836	winfo	set framename [winfo parent $winpath]
+tcltk/wrapper.tcl:861	winfo	set framename [winfo parent ${win}]
+tcltk/wrapper.tcl:870	scrollbar,winfo	set wwidth [winfo width ${framename}.xscroll.bar]  ;# horizontal scrollbar
+tcltk/wrapper.tcl:871	scrollbar,winfo	set wheight [winfo height ${framename}.yscroll.bar]  ;# vertical scrollbar
+tcltk/wrapper.tcl:931	scale	global scale
+tcltk/wrapper.tcl:964	scale	global scale
+tcltk/wrapper.tcl:970	scale	global scale
+tcltk/wrapper.tcl:987	scale	global scale
+tcltk/wrapper.tcl:999	canvas	canvas ${fname}.bar -height $swidth -relief sunken -borderwidth 1
+tcltk/wrapper.tcl:1000	button	button ${fname}.lb -image Glyph(left) -borderwidth 1 \
+tcltk/wrapper.tcl:1002	button	button ${fname}.ub -image Glyph(right) -borderwidth 1 \
+tcltk/wrapper.tcl:1004	pack	pack ${fname}.lb -side left
+tcltk/wrapper.tcl:1005	pack	pack ${fname}.bar -fill $orient -expand true -side left
+tcltk/wrapper.tcl:1006	pack	pack ${fname}.ub -side right
+tcltk/wrapper.tcl:1008	canvas	canvas ${fname}.bar -width $swidth -relief sunken -borderwidth 1
+tcltk/wrapper.tcl:1009	button	button ${fname}.lb -image Glyph(down) -borderwidth 1 \
+tcltk/wrapper.tcl:1011	button	button ${fname}.ub -image Glyph(up) -borderwidth 1 \
+tcltk/wrapper.tcl:1013	pack	pack ${fname}.ub
+tcltk/wrapper.tcl:1014	pack	pack ${fname}.bar -fill $orient -expand true
+tcltk/wrapper.tcl:1015	pack	pack ${fname}.lb
+tcltk/wrapper.tcl:1020	bind	${fname}.bar bind slider <Button-1> "magic::setscroll %W %$orient $orient"
+tcltk/wrapper.tcl:1021	bind	${fname}.bar bind slider <ButtonRelease-1> "magic::scrollview %W $win $orient"
+tcltk/wrapper.tcl:1022	bind	${fname}.bar bind slider <B1-Motion> "magic::dragscroll %W %$orient $orient"
+tcltk/wrapper.tcl:1028	bind	${fname}.bar bind centre <Button-1> "magic::setscroll %W %$orient $orient"
+tcltk/wrapper.tcl:1029	bind	${fname}.bar bind centre <ButtonRelease-1> "magic::scrollview %W $win $orient"
+tcltk/wrapper.tcl:1030	bind	${fname}.bar bind centre <B1-Motion> "magic::dragscroll %W %$orient $orient"
+tcltk/wrapper.tcl:1055	tk_version	global tk_version
+tcltk/wrapper.tcl:1074	toplevel	toplevel $framename
+tcltk/wrapper.tcl:1075	tkwait	tkwait visibility $framename
+tcltk/wrapper.tcl:1096	panedwindow	panedwindow ${framename}.pane -orient vertical -sashrelief groove -sashwidth 6
+tcltk/wrapper.tcl:1098	frame	frame ${framename}.pane.top
+tcltk/wrapper.tcl:1099	frame	frame ${framename}.pane.bot
+tcltk/wrapper.tcl:1108	pack	pack ${framename}.pane -side top -fill both -expand true
+tcltk/wrapper.tcl:1111	frame	frame ${layoutframe}.xscroll -height $swidth
+tcltk/wrapper.tcl:1112	frame	frame ${layoutframe}.yscroll -width $swidth
+tcltk/wrapper.tcl:1117	button	button ${layoutframe}.zb -image Glyph(zoom) -borderwidth 1 -command "${winname} zoom 2"
+tcltk/wrapper.tcl:1120	bind	bind ${layoutframe}.zb <Button-3> "${winname} zoom 0.5"
+tcltk/wrapper.tcl:1121	bind	bind ${layoutframe}.zb <Button-2> "${winname} view"
+tcltk/wrapper.tcl:1123	frame	frame ${layoutframe}.titlebar
+tcltk/wrapper.tcl:1124	label	label ${layoutframe}.titlebar.caption -text "Loaded: none Editing: none Tool: box" \
+tcltk/wrapper.tcl:1126	label	label ${layoutframe}.titlebar.message -text "" -foreground white \
+tcltk/wrapper.tcl:1128	label	label ${layoutframe}.titlebar.pos -text "" -foreground white \
+tcltk/wrapper.tcl:1132	frame	frame ${layoutframe}.titlebar.mbuttons
+tcltk/wrapper.tcl:1135	menubutton	menubutton ${layoutframe}.titlebar.mbuttons.file -text File -relief raised \
+tcltk/wrapper.tcl:1138	menubutton	menubutton ${layoutframe}.titlebar.mbuttons.edit -text Edit -relief raised \
+tcltk/wrapper.tcl:1141	menubutton	menubutton ${layoutframe}.titlebar.mbuttons.cell -text Cell -relief raised \
+tcltk/wrapper.tcl:1144	menubutton	menubutton ${layoutframe}.titlebar.mbuttons.win -text Window -relief raised \
+tcltk/wrapper.tcl:1147	menubutton	menubutton ${layoutframe}.titlebar.mbuttons.layers -text Layers -relief raised \
+tcltk/wrapper.tcl:1150	menubutton	menubutton ${layoutframe}.titlebar.mbuttons.drc -text Drc -relief raised \
+tcltk/wrapper.tcl:1159	menubutton	menubutton ${layoutframe}.titlebar.mbuttons.opts -text Options -relief raised \
+tcltk/wrapper.tcl:1161	pack	pack ${layoutframe}.titlebar.mbuttons.file   -side left
+tcltk/wrapper.tcl:1162	pack	pack ${layoutframe}.titlebar.mbuttons.edit   -side left
+tcltk/wrapper.tcl:1163	pack	pack ${layoutframe}.titlebar.mbuttons.cell   -side left
+tcltk/wrapper.tcl:1164	pack	pack ${layoutframe}.titlebar.mbuttons.win    -side left
+tcltk/wrapper.tcl:1165	pack	pack ${layoutframe}.titlebar.mbuttons.layers -side left
+tcltk/wrapper.tcl:1166	pack	pack ${layoutframe}.titlebar.mbuttons.drc    -side left
+tcltk/wrapper.tcl:1169	pack	pack ${layoutframe}.titlebar.mbuttons.opts    -side left
+tcltk/wrapper.tcl:1172	checkbutton	checkbutton ${layoutframe}.titlebar.drcbutton -text "DRC" -anchor w \
+tcltk/wrapper.tcl:1182	frame	frame ${layoutframe}.toolbar \
+tcltk/wrapper.tcl:1183	winfo	-visual "[winfo visual ${winname}] [winfo depth ${winname}]"
+tcltk/wrapper.tcl:1188	grid	grid ${layoutframe}.titlebar -row 0 -column 0 -columnspan 3 -sticky news
+tcltk/wrapper.tcl:1189	grid	grid ${layoutframe}.yscroll -row 1 -column 0 -sticky ns
+tcltk/wrapper.tcl:1190	grid	grid $winname -row 1 -column 1 -sticky news
+tcltk/wrapper.tcl:1191	grid	grid ${layoutframe}.zb -row 2 -column 0
+tcltk/wrapper.tcl:1192	grid	grid ${layoutframe}.xscroll -row 2 -column 1 -sticky ew
+tcltk/wrapper.tcl:1195	grid	grid rowconfigure ${layoutframe} 1 -weight 1
+tcltk/wrapper.tcl:1196	grid	grid columnconfigure ${layoutframe} 1 -weight 1
+tcltk/wrapper.tcl:1198	grid	grid ${layoutframe}.titlebar.mbuttons -row 0 -column 0 -sticky news
+tcltk/wrapper.tcl:1199	grid	grid ${layoutframe}.titlebar.drcbutton -row 0 -column 1 -sticky news
+tcltk/wrapper.tcl:1200	grid	grid ${layoutframe}.titlebar.caption -row 0 -column 2 -sticky news
+tcltk/wrapper.tcl:1201	grid	grid ${layoutframe}.titlebar.message -row 0 -column 3 -sticky news
+tcltk/wrapper.tcl:1202	grid	grid ${layoutframe}.titlebar.pos -row 0 -column 4 -sticky news
+tcltk/wrapper.tcl:1203	grid	grid columnconfigure ${layoutframe}.titlebar 2 -weight 1
+tcltk/wrapper.tcl:1205	bind	bind $winname <Enter> "focus %W ; set Opts(focus) $framename"
+tcltk/wrapper.tcl:1213	bind	bind ${winname} <Motion> "*bypass setpoint %x %y ${winname}; \
+tcltk/wrapper.tcl:1226	menu	set m [menu ${layoutframe}.titlebar.mbuttons.file.toolmenu -tearoff 0]
+tcltk/wrapper.tcl:1250	menu	set m [menu ${layoutframe}.titlebar.mbuttons.edit.toolmenu -tearoff 0]
+tcltk/wrapper.tcl:1279	raise,wm	wm deiconify .texthelper ; raise .texthelper}]
+tcltk/wrapper.tcl:1284	menu	set m [menu ${layoutframe}.titlebar.mbuttons.cell.toolmenu -tearoff 0]
+tcltk/wrapper.tcl:1309	menu	set m [menu ${layoutframe}.titlebar.mbuttons.win.toolmenu -tearoff 0]
+tcltk/wrapper.tcl:1332	grid	$m add command -label "Report grid units" -command {magic::units grid}
+tcltk/wrapper.tcl:1339	grid	$m add command -label "Set grid 0.05um" -command {magic::grid 0.05um}
+tcltk/wrapper.tcl:1340	grid	$m add command -label "Set grid 0.10um" -command {magic::grid 0.10um}
+tcltk/wrapper.tcl:1341	grid	$m add command -label "Set grid 0.50um" -command {magic::grid 0.50um}
+tcltk/wrapper.tcl:1342	grid	$m add command -label "Set grid 1.00um" -command {magic::grid 1.00um}
+tcltk/wrapper.tcl:1343	grid	$m add command -label "Set grid 5.00um" -command {magic::grid 5.00um}
+tcltk/wrapper.tcl:1344	grid	$m add command -label "Set grid 10.0um" -command {magic::grid 10.0um}
+tcltk/wrapper.tcl:1350	menu	set m [menu ${layoutframe}.titlebar.mbuttons.layers.toolmenu -tearoff 0]
+tcltk/wrapper.tcl:1361	menu	set m [menu ${layoutframe}.titlebar.mbuttons.drc.toolmenu -tearoff 0]
+tcltk/wrapper.tcl:1372	menu	set m [menu ${layoutframe}.titlebar.mbuttons.opts.toolmenu -tearoff 0]
+tcltk/wrapper.tcl:1376	grid	grid ${layoutframe}.toolbar -row 1 -column 2 -rowspan 2 -sticky new ; \
+tcltk/wrapper.tcl:1378	grid	grid forget ${layoutframe}.toolbar } }]
+tcltk/wrapper.tcl:1389	raise,wm	wm deiconify .cellmgr ; raise .cellmgr \
+tcltk/wrapper.tcl:1391	wm	wm withdraw .cellmgr } }]
+tcltk/wrapper.tcl:1399	raise,wm	wm deiconify .libmgr ; raise .libmgr \
+tcltk/wrapper.tcl:1401	wm	wm withdraw .libmgr } }]
+tcltk/wrapper.tcl:1408	raise,wm	wm deiconify .techmgr ; raise .techmgr \
+tcltk/wrapper.tcl:1410	wm	wm withdraw .techmgr } }]
+tcltk/wrapper.tcl:1415	raise,wm	wm deiconify .drcmgr ; raise .drcmgr \
+tcltk/wrapper.tcl:1417	wm	wm withdraw .drcmgr } }]
+tcltk/wrapper.tcl:1436	destroy	destroy .render \
+tcltk/wrapper.tcl:1465	grid	grid ${layoutframe}.toolbar -row 1 -column 2 -rowspan 2 -sticky new
+tcltk/wrapper.tcl:1493	wm	wm protocol ${framename} WM_DELETE_WINDOW "closewrapper ${framename}"
+tcltk/wrapper.tcl:1515	tk_version	global tk_version
+tcltk/wrapper.tcl:1535	destroy	destroy $framename
+tcltk/wrapper.tcl:1543	winfo	if {![winfo exists ${commandframe}.eval]} {
+tcltk/wrapper.tcl:1547	pack	pack ${commandframe}.eval -side top -fill both -expand true
+tcltk/wrapper.tcl:1551	bind	set entercmd [bind ${framename}.pane.top.magic <Enter>]
+tcltk/wrapper.tcl:1555	bind	bind ${commandframe}.eval <Enter> \
+tcltk/wrapper.tcl:1558	bind	bind ${framename}.pane.top.magic <Enter> $bindstr
+tcltk/wrapper.tcl:1569	bind	set bindstr [bind ${framename}.pane.top.magic <Enter>]
+tcltk/wrapper.tcl:1572	bind	bind ${framename}.pane.top.magic <Enter> $bindstr
+tcltk/wrapper.tcl:1592	toplevel	toplevel .render
+tcltk/wrapper.tcl:1593	tkwait	tkwait visibility .render
+tcltk/wrapper.tcl:1597	wm	wm protocol .render WM_DELETE_WINDOW "set Opts(wind3d) 0 ; \
+tcltk/wrapper.tcl:1598	destroy	.render.magic closewindow ; destroy .render"
+tcltk/wrapper.tcl:1600	frame	frame .render.title
+tcltk/wrapper.tcl:1601	pack	pack .render.title -expand true -fill x -side top
+tcltk/wrapper.tcl:1602	checkbutton	checkbutton .render.title.cutbox -text "Cutbox" -variable Opts(cutbox) \
+tcltk/wrapper.tcl:1609	label	label .render.title.msg -text "3D Rendering window  Cell: $cell" \
+tcltk/wrapper.tcl:1611	pack	pack .render.title.cutbox -side left
+tcltk/wrapper.tcl:1612	pack	pack .render.title.msg -side right -fill x -expand true
+tcltk/wrapper.tcl:1613	pack	pack .render.magic -expand true -fill both -side bottom
+tcltk/wrapper.tcl:1614	bind	bind .render.magic <Enter> {focus %W}

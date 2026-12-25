@@ -1,0 +1,46 @@
+exit: 0
+
+Magic 8.3 revision 717 - Compiled on Wed Dec 23 16:23:03 PST 2026.
+Starting magic under Tcl interpreter
+Using the terminal as the console.
+Using NULL graphics device.
+Input style lambda=1.0(gen): scaleFactor=100, multiplier=1
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+The following types are not handled by extraction and will be treated as non-electrical types:
+    bccdiffusion substrateopen glass 
+Processing system .magicrc file
+Switching to WIRING tool.
+Switching to NETLIST tool.
+Switching to PICK tool.
+Switching to BOX tool.
+Loading "<TMP>/probe.tcl" from command line.
+Cell tut11a read from current working directory
+Cell tut11b read from current working directory
+Cell tut11d read from current working directory
+Cell tut11c read from current working directory
+== {flatten -dotoplabels f5} -> 0 {}
+== {flatten -doproperty f6} -> 0 {}
+== {box values -34 -245 0 -200} -> 0 {}
+== {flatten -dobox f7} -> 0 {}
+== {load f7} -> 0 {}
+== {select top cell} -> 0 {Topmost cell in the window}
+== {box values} -> 0 {-34 -245 0 -200}
+== dump box values -> 0 {-34 -245 0 -200}
+== dump cellname list self -> 0 f7
+== dump lsort [cellname list allcells] -> 0 {(UNNAMED) f5 f6 f7 tut11a tut11b tut11c tut11d}
+== dump cellname list window -> 0 f7
+== dump what -list -> 0 {{} {} {{{Topmost cell in the window} f7}}}
+== dump drc list count total -> 0 0
+== dump windownames -> 0 0
+Writing 'tut11a'
+Writing 'tut11b'
+Writing 'tut11c'
+Writing 'tut11d'
+Writing 'f5'
+Writing 'f6'
+Writing 'f7'
+== dump writeall force -> 0 {}

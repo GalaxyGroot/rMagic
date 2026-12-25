@@ -1,0 +1,2 @@
+extract style
+extract help

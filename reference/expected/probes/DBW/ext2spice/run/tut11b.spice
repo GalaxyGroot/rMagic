@@ -1,0 +1,95 @@
+* SPICE3 file created from tut11b.ext - technology: scmos
+
+.option scale=1u
+
+M1000 tut11d_0/a_77_n44# tut11d_0/reset_b tut11d_0/GND tut11d_0/GND nfet w=6 l=2
++  ad=6p pd=8u as=30p ps=22u
+M1001 tut11d_0/GND tut11d_0/A tut11d_0/a_39_n39# tut11d_0/GND nfet w=6 l=2
++  ad=30p pd=22u as=6p ps=8u
+M1002 tut11d_0/a_77_n40# tut11d_0/reset_b tut11d_0/Vdd Vdd pfet w=5 l=2
++  ad=57p pd=36u as=28p ps=16u
+M1003 tut11d_0/a_26_n39# tut11d_0/A_b tut11d_0/GND tut11d_0/GND nfet w=6 l=2
++  ad=9p pd=9u as=18p ps=12u
+M1004 tut11d_0/GND a_n34_n41# tut11d_0/A_b tut11d_0/GND nfet w=6 l=2
++  ad=21p pd=13u as=30p ps=22u
+M1005 tut11d_0/Vdd tut11d_0/a_101_n47# tut11d_0/Q_out Vdd pfet w=12 l=2
++  ad=60p pd=34u as=60p ps=34u
+M1006 tut11d_0/a_31_n39# tut11d_0/B_b tut11d_0/a_26_n23# Vdd pfet w=6 l=2
++  ad=18p pd=12u as=9p ps=9u
+M1007 tut11d_0/Vdd tut11d_0/A tut11d_0/a_39_n23# Vdd pfet w=6 l=2
++  ad=30p pd=22u as=6p ps=8u
+M1008 tut11d_0/Vdd tut11d_0/a_55_n47# tut11d_0/a_77_n40# Vdd pfet w=6 l=2
++  ad=28p pd=16u as=30p ps=22u
+M1009 tut11d_0/a_39_n39# tut11d_0/B_b tut11d_0/a_31_n39# tut11d_0/GND nfet w=6 l=2
++  ad=6p pd=8u as=18p ps=12u
+M1010 tut11d_0/a_26_n23# tut11d_0/A_b tut11d_0/Vdd Vdd pfet w=6 l=2
++  ad=9p pd=9u as=18p ps=12u
+M1011 tut11d_0/a_101_n47# tut11d_0/phi2_b tut11d_0/a_77_n40# Vdd pfet w=6 l=2
++  ad=30p pd=22u as=30p ps=22u
+M1012 tut11d_0/A_b a_n34_n41# tut11d_0/Vdd Vdd pfet w=6 l=2
++  ad=30p pd=22u as=48p ps=30u
+M1013 tut11d_0/Vdd tut11d_0/A_b tut11d_0/A Vdd pfet w=5 l=2
++  ad=25p pd=20u as=25p ps=20u
+M1014 tut11d_0/Q_out tut11d_0/a_101_n47# tut11d_0/GND tut11d_0/GND nfet w=12 l=2
++  ad=60p pd=34u as=60p ps=34u
+M1015 tut11d_0/a_77_n40# tut11d_0/a_55_n47# tut11d_0/a_77_n44# tut11d_0/GND nfet w=6 l=2
++  ad=30p pd=22u as=6p ps=8u
+M1016 tut11d_0/a_39_n23# tut11d_0/Q_out tut11d_0/a_31_n39# Vdd pfet w=6 l=2
++  ad=6p pd=8u as=18p ps=12u
+M1017 tut11d_0/GND tut11d_0/Q_out tut11d_0/B_b tut11d_0/GND nfet w=6 l=2
++  ad=18p pd=12u as=30p ps=22u
+M1018 tut11d_0/a_77_n40# tut11d_0/phi2 tut11d_0/a_101_n47# tut11d_0/GND nfet w=6 l=2
++  ad=30p pd=22u as=30p ps=22u
+M1019 tut11d_0/a_55_n47# tut11d_0/phi1_b tut11d_0/a_31_n39# Vdd pfet w=6 l=2
++  ad=30p pd=22u as=30p ps=22u
+M1020 tut11d_0/a_31_n39# tut11d_0/phi1 tut11d_0/a_55_n47# tut11d_0/GND nfet w=6 l=2
++  ad=30p pd=22u as=30p ps=22u
+M1021 tut11d_0/A tut11d_0/A_b tut11d_0/GND tut11d_0/GND nfet w=6 l=2
++  ad=30p pd=22u as=21p ps=13u
+M1022 tut11d_0/Vdd tut11d_0/Q_out tut11d_0/B_b Vdd pfet w=6 l=2
++  ad=18p pd=12u as=30p ps=22u
+M1023 tut11d_0/a_31_n39# tut11d_0/Q_out tut11d_0/a_26_n39# tut11d_0/GND nfet w=6 l=2
++  ad=18p pd=12u as=9p ps=9u
+M1024 a_n34_n45# a_n40_n60# a_n34_n52# tut11d_0/GND nfet w=6 l=2
++  ad=6p pd=8u as=24p ps=22u
+M1025 tut11d_0/Vdd a_n20_n60# a_n34_n52# Vdd pfet w=6 l=2
++  ad=58p pd=36u as=24p ps=22u
+M1026 a_n34_n41# tut11d_0/Q_out a_n34_n45# tut11d_0/GND nfet w=6 l=2
++  ad=24p pd=22u as=6p ps=8u
+C0 tut11d_0/Vdd tut11d_0/Q_out 2.48f
+C1 tut11d_0/Q_out tut11d_0/a_31_n39# 2.516f
+C2 tut11d_0/Q_out tut11d_0/a_55_n47# 3.167f
+C3 tut11d_0/Q_out tut11d_0/a_77_n40# 2.16f
+C4 tut11d_0/Q_out tut11d_0/GND 8.926f
+C5 a_n34_n41# tut11d_0/GND 7.057f
+C6 tut11d_0/A_b tut11d_0/GND 15.778f
+C7 tut11d_0/B_b tut11d_0/GND 5.826f
+C8 tut11d_0/A tut11d_0/GND 15.163f
+C9 tut11d_0/phi1 tut11d_0/GND 8.966f
+C10 tut11d_0/a_55_n47# tut11d_0/phi1_b 2.22f
+C11 tut11d_0/a_55_n47# tut11d_0/GND 5.868f
+C12 tut11d_0/phi1_b tut11d_0/GND 6.98f
+C13 tut11d_0/reset_b tut11d_0/GND 8.728f
+C14 tut11d_0/phi2 tut11d_0/GND 8.728f
+C15 tut11d_0/a_101_n47# tut11d_0/GND 6.638f
+C16 tut11d_0/phi2_b tut11d_0/GND 6.98f
+C17 a_n40_n60# tut11d_0/GND 6.4f
+C18 a_n20_n60# tut11d_0/GND 6.892f
+C19 a_n34_n52# tut11d_0/GND 6.532f
+C20 a_n20_n60# 0 6.828f **FLOATING
+C21 a_n40_n60# 0 10.176f **FLOATING
+C22 tut11d_0/phi2_b 0 9.684f **FLOATING
+C23 tut11d_0/a_101_n47# 0 7.71f **FLOATING
+C24 tut11d_0/phi2 0 7.936f **FLOATING
+C25 tut11d_0/a_77_n40# 0 5.828f **FLOATING
+C26 tut11d_0/reset_b 0 7.066f **FLOATING
+C27 tut11d_0/phi1_b 0 9.684f **FLOATING
+C28 tut11d_0/a_55_n47# 0 8.29f **FLOATING
+C29 tut11d_0/phi1 0 7.698f **FLOATING
+C30 tut11d_0/a_31_n39# 0 5.123f **FLOATING
+C31 tut11d_0/A 0 4.176f **FLOATING
+C32 tut11d_0/B_b 0 8.518f **FLOATING
+C33 tut11d_0/A_b 0 11.276f **FLOATING
+C34 a_n34_n41# 0 11.661f **FLOATING
+C35 tut11d_0/Q_out 0 36.238f **FLOATING
+C36 tut11d_0/Vdd 0 36.786f **FLOATING

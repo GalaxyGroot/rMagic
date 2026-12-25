@@ -1,0 +1,1838 @@
+// SPDX-License-Identifier: MIT
+//! Native replacements for Magic's Tk manager windows (P5-6), each in its own window as
+//! in Magic: the cell manager (`cellmgr.tcl`), DRC manager (`drcmgr.tcl`), library
+//! manager (`libmgr.tcl`), technology manager (wrapper.tcl `techmanager`), text helper
+//! (`texthelper.tcl`) and the layer reordering dialog (`reorderLayers.tcl`).
+//!
+//! The windows ask Magic the same questions as the Tk scripts and send the same commands
+//! (one function per Tk callback, named after it, so the two can be compared line by
+//! line). Commands are returned to the app, which runs them in the target layout window
+//! (Tk's "Target window: default" = the first layout window).
+
+use std::collections::HashMap;
+use std::path::{Path, PathBuf};
+
+use eframe::egui;
+use rmg_core::Magic;
+
+/// Evaluate `script` (which returns a Tcl list) and return its elements.
+pub fn tcl_list(magic: &Magic, script: &str) -> Vec<String> {
+    magic
+        .eval(&format!("join [{script}] \\n"))
+        .ok()
+        .filter(|r| r.ok())
+        .map(|r| {
+            r.result
+                .lines()
+                .filter(|l| !l.is_empty())
+                .map(String::from)
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
+/// Evaluate `script` and return its result (empty on error).
+pub fn tcl(magic: &Magic, script: &str) -> String {
+    magic
+        .eval(script)
+        .ok()
+        .filter(|r| r.ok())
+        .map(|r| r.result)
+        .unwrap_or_default()
+}
+
+/// Brace-quote a word for Tcl (names from Magic: no unbalanced braces).
+fn q(s: &str) -> String {
+    if !s.is_empty()
+        && s.chars()
+            .all(|c| c.is_ascii_alphanumeric() || "_-./:+=()".contains(c))
+    {
+        s.to_string()
+    } else {
+        format!("{{{s}}}")
+    }
+}
+
+// ---------------------------------------------------------------- cell manager
+
+/// A cell in the cell manager's tree.
+pub struct CellNode {
+    /// cell definition name
+    pub def: String,
+    /// shown name (file tail without .mag)
+    pub label: String,
+    /// instance id (Tk: the first instance of this cell, `cellname list instances`)
+    pub inst: String,
+    children: Option<Vec<CellNode>>,
+    open: bool,
+}
+
+impl CellNode {
+    fn new(def: &str, inst: &str) -> CellNode {
+        let tail = def.rsplit('/').next().unwrap_or(def);
+        CellNode {
+            def: def.to_string(),
+            label: tail.strip_suffix(".mag").unwrap_or(tail).to_string(),
+            inst: inst.to_string(),
+            children: None,
+            open: false,
+        }
+    }
+    /// magic::addlistset: the children of this cell
+    fn load_children(&mut self, magic: &Magic) {
+        if self.children.is_none() {
+            let kids = tcl_list(magic, &format!("cellname list children {}", q(&self.def)));
+            self.children = Some(
+                kids.iter()
+                    .map(|k| {
+                        let inst = tcl_list(magic, &format!("cellname list instances {}", q(k)));
+                        CellNode::new(k, inst.first().map_or("", String::as_str))
+                    })
+                    .collect(),
+            );
+        }
+    }
+}
+
+/// The cell manager (`cellmgr.tcl`).
+#[derive(Default)]
+pub struct CellMgr {
+    /// window shown (Options ▸ Cell Manager)
+    pub show: bool,
+    /// top cells (`cellname list topcells`)
+    pub roots: Vec<CellNode>,
+    /// selected node: indexes from the root
+    pub selected: Vec<usize>,
+    /// the window's cell (shown bold)
+    window_cell: String,
+    /// tree path of the window's cell
+    window_path: Vec<usize>,
+    /// last selected instance followed (mgrselect runs once per change)
+    followed: String,
+}
+
+/// A button of the cell manager.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum CellAction {
+    /// Load
+    Load,
+    /// Edit
+    Edit,
+    /// Expand
+    Expand,
+    /// Place
+    Place,
+    /// Zoom
+    Zoom,
+}
+
+impl CellMgr {
+    /// The selected tree entry's cell (replay checks); empty when none.
+    pub fn selected_def(&self) -> String {
+        let mut level: &[CellNode] = &self.roots;
+        let mut def = String::new();
+        for &i in &self.selected {
+            let Some(n) = level.get(i) else {
+                return String::new();
+            };
+            def = n.def.clone();
+            level = n.children.as_deref().unwrap_or_default();
+        }
+        def
+    }
+
+    /// magic::cellmanager update: rebuild the tree (keeps nothing but the selection path
+    /// to the window's cell, as Tk).
+    pub fn refresh(&mut self, magic: &Magic) {
+        self.roots = tcl_list(magic, "cellname list topcells")
+            .iter()
+            .map(|t| CellNode::new(t, ""))
+            .collect();
+        self.window_cell = tcl(magic, "cellname list window").trim().to_string();
+        // magic::getwindowitem: open the path from a top cell down to the window's cell
+        let mut chain = vec![self.window_cell.clone()];
+        loop {
+            let p = tcl_list(magic, &format!("cellname list parents {}", q(&chain[0])));
+            match p.first() {
+                Some(p) if !chain.contains(p) => chain.insert(0, p.clone()),
+                _ => break,
+            }
+        }
+        self.selected.clear();
+        let mut level = &mut self.roots;
+        for (depth, name) in chain.iter().enumerate() {
+            let Some(i) = level.iter().position(|n| &n.def == name) else {
+                break;
+            };
+            self.selected.push(i);
+            let node = &mut level[i];
+            node.load_children(magic);
+            node.open = depth + 1 < chain.len();
+            level = node.children.get_or_insert_with(Vec::new);
+        }
+        self.window_path = self.selected.clone();
+    }
+
+    /// magic::mgrselect: when one subcell is selected, select its entry in the tree (a
+    /// child of the window's cell) and say so, as the Tk cell manager does.
+    pub fn follow_selection(&mut self, magic: &Magic) {
+        let sel = tcl_list(magic, "lindex [what -list] 2");
+        let key = sel.join(";");
+        if key == self.followed {
+            return;
+        }
+        self.followed = key;
+        let [one] = sel.as_slice() else { return };
+        let mut it = one.split_whitespace();
+        let (Some(inst), Some(def)) = (it.next(), it.next()) else {
+            return;
+        };
+        // the window cell's node
+        let wp = self.window_path.clone();
+        let Some(n) = node_at(&mut self.roots, &wp, magic) else {
+            return;
+        };
+        n.load_children(magic);
+        let Some(kids) = n.children.as_ref() else {
+            return;
+        };
+        let Some(ci) = kids.iter().position(|k| k.def == def) else {
+            return;
+        };
+        n.open = true;
+        let mut path = self.window_path.clone();
+        path.push(ci);
+        let item: Vec<String> = {
+            let mut names = Vec::new();
+            let mut lv = &self.roots;
+            for &i in &path {
+                let Some(n) = lv.get(i) else { break };
+                names.push(n.def.clone());
+                lv = match &n.children {
+                    Some(c) => c,
+                    None => break,
+                };
+            }
+            names
+        };
+        self.selected = path;
+        let _ = magic.eval(&format!(
+            "puts stdout {{Selected cell is {} ({inst} {def})}}",
+            item.join("/")
+        ));
+    }
+
+    fn path_nodes(&self) -> Vec<&CellNode> {
+        let mut out = Vec::new();
+        let mut level = &self.roots;
+        for &i in &self.selected {
+            let Some(n) = level.get(i) else { break };
+            out.push(n);
+            level = match &n.children {
+                Some(c) => c,
+                None => break,
+            };
+        }
+        out
+    }
+
+    /// magic::instcallback: the commands for a button, for the selected path.
+    pub fn instcallback(&self, magic: &Magic, action: CellAction) -> Vec<String> {
+        let nodes = self.path_nodes();
+        let Some(root) = nodes.first() else {
+            return Vec::new();
+        };
+        let def = &nodes[nodes.len() - 1].def;
+        if nodes.len() == 1 {
+            return match action {
+                CellAction::Load => vec![format!("load {}", q(&root.def))],
+                CellAction::Place => vec![format!("getcell {}", q(&root.def))],
+                CellAction::Edit => vec!["select top cell; expand; edit".into()],
+                CellAction::Expand => vec!["select top cell; expand".into()],
+                CellAction::Zoom => vec!["select top cell; view".into()],
+            };
+        }
+        match action {
+            CellAction::Load => vec![format!("load {}", q(def))],
+            CellAction::Place => vec![format!("getcell {}", q(def))],
+            _ => {
+                let mut cmds = Vec::new();
+                let curroot = tcl(magic, "cellname list window").trim().to_string();
+                let rootpos = match nodes.iter().position(|n| n.def == curroot) {
+                    Some(p) => p,
+                    None => {
+                        cmds.push(format!("load {}", q(&root.def)));
+                        0
+                    }
+                };
+                // magic::findinstance: instance ids below the window's root
+                let usepath: Vec<&str> = nodes[rootpos + 1..]
+                    .iter()
+                    .map(|n| n.inst.as_str())
+                    .collect();
+                cmds.push(format!("select cell {}", q(&usepath.join("/"))));
+                cmds.push(
+                    match action {
+                        CellAction::Edit => "expand; edit",
+                        CellAction::Expand => "expand toggle",
+                        _ => "findbox zoom",
+                    }
+                    .into(),
+                );
+                cmds
+            }
+        }
+    }
+
+    /// Draw the window contents; returns commands to run.
+    pub fn ui(&mut self, ui: &mut egui::Ui, magic: &Magic) -> Vec<String> {
+        let mut act = None;
+        let mut refresh = false;
+        ui.horizontal(|ui| {
+            for (label, a) in [
+                ("Load", CellAction::Load),
+                ("Edit", CellAction::Edit),
+                ("Expand", CellAction::Expand),
+                ("Place", CellAction::Place),
+            ] {
+                if ui.button(label).clicked() {
+                    act = Some(a);
+                }
+            }
+            refresh = ui.button("Refresh").clicked();
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                if ui.button("Zoom").clicked() {
+                    act = Some(CellAction::Zoom);
+                }
+            });
+        });
+        ui.separator();
+        let mut new_sel = None;
+        egui::ScrollArea::both()
+            .auto_shrink(ui.is_sizing_pass())
+            .show(ui, |ui| {
+                let sel = self.selected.clone();
+                let wc = self.window_cell.clone();
+                for (i, n) in self.roots.iter_mut().enumerate() {
+                    tree_row(ui, magic, n, vec![i], &sel, &wc, &mut new_sel);
+                }
+            });
+        if let Some(s) = new_sel {
+            self.selected = s;
+        }
+        if refresh {
+            self.refresh(magic);
+        }
+        act.map(|a| self.instcallback(magic, a)).unwrap_or_default()
+    }
+}
+
+/// The node at `path` (indexes from the roots), loading children on the way.
+fn node_at<'a>(
+    level: &'a mut [CellNode],
+    path: &[usize],
+    magic: &Magic,
+) -> Option<&'a mut CellNode> {
+    let (&first, rest) = path.split_first()?;
+    let n = level.get_mut(first)?;
+    if rest.is_empty() {
+        return Some(n);
+    }
+    n.load_children(magic);
+    node_at(n.children.as_mut()?, rest, magic)
+}
+
+fn tree_row(
+    ui: &mut egui::Ui,
+    magic: &Magic,
+    n: &mut CellNode,
+    path: Vec<usize>,
+    sel: &[usize],
+    window_cell: &str,
+    new_sel: &mut Option<Vec<usize>>,
+) {
+    ui.horizontal(|ui| {
+        ui.add_space(16.0 * (path.len() - 1) as f32);
+        let has_kids = n.children.as_ref().is_none_or(|c| !c.is_empty());
+        if has_kids {
+            if ui.small_button(if n.open { "−" } else { "+" }).clicked() {
+                n.open = !n.open;
+                if n.open {
+                    n.load_children(magic); // <<TreeviewOpen>>
+                }
+            }
+        } else {
+            ui.add_space(18.0);
+        }
+        let mut text = egui::RichText::new(&n.label);
+        if n.def == window_cell {
+            text = text.strong();
+        }
+        let r = ui.selectable_label(sel == path.as_slice(), text);
+        if !n.inst.is_empty() {
+            ui.weak(&n.inst);
+        }
+        if r.clicked() {
+            *new_sel = Some(path.clone());
+        }
+    });
+    if n.open {
+        n.load_children(magic);
+        if let Some(kids) = n.children.as_mut() {
+            for (i, k) in kids.iter_mut().enumerate() {
+                let mut p = path.clone();
+                p.push(i);
+                tree_row(ui, magic, k, p, sel, window_cell, new_sel);
+            }
+        }
+    }
+}
+
+// ---------------------------------------------------------------- DRC manager
+
+/// The DRC manager (`drcmgr.tcl`).
+#[derive(Default)]
+pub struct DrcMgr {
+    /// window shown (Options ▸ DRC Manager)
+    pub show: bool,
+    /// rules with their error boxes (internal units), as `drc listall why`
+    pub rules: Vec<(String, Vec<[i64; 4]>)>,
+    open: Vec<bool>,
+    /// selected (rule, error)
+    pub selected: Option<(usize, Option<usize>)>,
+}
+
+impl DrcMgr {
+    /// magic::drcmanager update
+    pub fn refresh(&mut self, magic: &Magic) {
+        let text = tcl(
+            magic,
+            "select top cell; set rmg_r {}; foreach {k v} [drc listall why] { \
+             append rmg_r [string map {\\n { }} $k] \\n; \
+             foreach c $v { append rmg_r \"\\t\" [join $c { }] \\n } }; set rmg_r",
+        );
+        self.rules.clear();
+        for line in text.lines() {
+            if let Some(c) = line.strip_prefix('\t') {
+                let v: Vec<i64> = c
+                    .split_whitespace()
+                    .filter_map(|x| x.parse().ok())
+                    .collect();
+                if let (Some(r), Ok(b)) = (self.rules.last_mut(), <[i64; 4]>::try_from(v)) {
+                    r.1.push(b);
+                }
+            } else if !line.is_empty() {
+                self.rules.push((line.to_string(), Vec::new()));
+            }
+        }
+        self.open = vec![false; self.rules.len()];
+        self.selected = None;
+    }
+
+    /// magic::drccallback zoom: the commands to zoom to error `e` of rule `r`.
+    pub fn zoom(&self, r: usize, e: usize) -> Option<String> {
+        let b = self.rules.get(r)?.1.get(e)?;
+        Some(format!(
+            "set rmg_u [units]; units internal; box values {} {} {} {}; findbox zoom; zoom 2; units {{*}}$rmg_u",
+            b[0], b[1], b[2], b[3]
+        ))
+    }
+
+    /// Draw the window contents; returns commands to run.
+    pub fn ui(&mut self, ui: &mut egui::Ui, magic: &Magic) -> Vec<String> {
+        let mut cmds = Vec::new();
+        let mut step: i64 = 0;
+        let mut zoom = false;
+        ui.horizontal(|ui| {
+            if ui.button("Update").clicked() {
+                self.refresh(magic);
+            }
+            if ui.button("Last").clicked() {
+                step = -1;
+            }
+            if ui.button("Next").clicked() {
+                step = 1;
+            }
+            if ui
+                .button("Save")
+                .on_hover_text("magic::drc_save_report → drc.out")
+                .clicked()
+            {
+                cmds.push("magic::drc_save_report".to_string());
+            }
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                zoom = ui.button("Zoom").clicked();
+            });
+        });
+        // Last / Next: the previous / next error of the same rule, then zoom
+        if step != 0 {
+            if let Some((r, Some(e))) = self.selected {
+                let n = self.rules[r].1.len() as i64;
+                let ne = (e as i64 + step).clamp(0, n - 1) as usize;
+                self.selected = Some((r, Some(ne)));
+                zoom = true;
+            }
+        }
+        if zoom {
+            if let Some((r, Some(e))) = self.selected {
+                cmds.extend(self.zoom(r, e));
+            }
+        }
+        ui.separator();
+        let total: usize = self.rules.iter().map(|r| r.1.len()).sum();
+        ui.label(format!(
+            "DRC Rule — {} rules, {} errors",
+            self.rules.len(),
+            total
+        ));
+        let mut toggle = None;
+        let mut select = None;
+        let mut zoom_to = None;
+        let sel = self.selected;
+        let open = &self.open;
+        egui::ScrollArea::both()
+            .auto_shrink(ui.is_sizing_pass())
+            .show(ui, |ui| {
+                for (ri, (why, boxes)) in self.rules.iter().enumerate() {
+                    let is_open = open.get(ri).copied().unwrap_or(false);
+                    ui.horizontal(|ui| {
+                        if ui.small_button(if is_open { "−" } else { "+" }).clicked() {
+                            toggle = Some(ri);
+                        }
+                        let r = ui.selectable_label(sel == Some((ri, None)), why);
+                        ui.weak(format!("{}", boxes.len()));
+                        if r.clicked() {
+                            select = Some((ri, None));
+                        }
+                    });
+                    if is_open {
+                        for (ei, b) in boxes.iter().enumerate() {
+                            ui.horizontal(|ui| {
+                                ui.add_space(34.0);
+                                let r = ui.selectable_label(
+                                    sel == Some((ri, Some(ei))),
+                                    format!("{} {} {} {}", b[0], b[1], b[2], b[3]),
+                                );
+                                if r.clicked() {
+                                    select = Some((ri, Some(ei)));
+                                }
+                                if r.double_clicked() {
+                                    zoom_to = Some((ri, ei));
+                                }
+                            });
+                        }
+                    }
+                }
+            });
+        if let Some(ri) = toggle {
+            if let Some(o) = self.open.get_mut(ri) {
+                *o = !*o;
+            }
+        }
+        if select.is_some() {
+            self.selected = select;
+        }
+        if let Some((r, e)) = zoom_to {
+            cmds.extend(self.zoom(r, e));
+        }
+        cmds
+    }
+}
+
+// ---------------------------------------------------------------- library manager
+
+/// A directory of the library manager.
+pub struct LibDir {
+    /// directory (as in Magic's path, `$CAD_ROOT` substituted)
+    pub dir: String,
+    /// cells: file name, cell name, technology
+    pub cells: Vec<(String, String, String)>,
+    open: bool,
+}
+
+/// The library manager (`libmgr.tcl`).
+pub struct LibMgr {
+    /// window shown (Options ▸ Library Manager)
+    pub show: bool,
+    /// search path directories and their cells
+    pub dirs: Vec<LibDir>,
+    /// "Filter": only cells of the current technology
+    pub filtered: bool,
+    /// selected (directory, cell)
+    pub selected: Option<(usize, usize)>,
+}
+
+impl Default for LibMgr {
+    fn default() -> LibMgr {
+        LibMgr {
+            show: false,
+            dirs: Vec::new(),
+            filtered: true,
+            selected: None,
+        }
+    }
+}
+
+/// magic::addtolibset: the .mag files of `dir` whose second line is `tech <name>`.
+pub fn lib_cells(dir: &Path, tech: Option<&str>) -> Vec<(String, String, String)> {
+    let mut files: Vec<PathBuf> = std::fs::read_dir(dir)
+        .map(|rd| {
+            rd.flatten()
+                .map(|e| e.path())
+                .filter(|p| p.extension().is_some_and(|x| x == "mag"))
+                .collect()
+        })
+        .unwrap_or_default();
+    files.sort();
+    let mut out = Vec::new();
+    for f in files {
+        let Ok(text) = std::fs::read_to_string(&f) else {
+            continue;
+        };
+        let mut lines = text.lines();
+        if lines.next() != Some("magic") {
+            continue;
+        }
+        let Some(l2) = lines.next() else { continue };
+        let tokens: Vec<&str> = l2.split(' ').collect();
+        if tokens.len() != 2 || tokens[0] != "tech" {
+            continue;
+        }
+        if tech.is_some_and(|t| t != tokens[1]) {
+            continue;
+        }
+        let tail = f
+            .file_name()
+            .unwrap_or_default()
+            .to_string_lossy()
+            .into_owned();
+        let root = f
+            .file_stem()
+            .unwrap_or_default()
+            .to_string_lossy()
+            .into_owned();
+        out.push((tail, root, tokens[1].to_string()));
+    }
+    out
+}
+
+impl LibMgr {
+    /// magic::libmanager update
+    pub fn refresh(&mut self, magic: &Magic) {
+        let tech = tcl(magic, "tech name").trim().to_string();
+        let mut dirs: Vec<String> = tcl_list(magic, "path search");
+        dirs.extend(tcl_list(magic, "lmap rmg_i [path cell] {subst $rmg_i}"));
+        let mut seen = std::collections::HashSet::new();
+        self.dirs = dirs
+            .into_iter()
+            .filter(|d| seen.insert(d.clone()))
+            .enumerate()
+            .map(|(i, d)| LibDir {
+                cells: lib_cells(Path::new(&d), self.filtered.then_some(tech.as_str())),
+                dir: format!("{d}/"),
+                open: i == 0,
+            })
+            .collect();
+        self.selected = None;
+    }
+
+    /// Draw the window contents; returns commands to run.
+    pub fn ui(&mut self, ui: &mut egui::Ui, magic: &Magic) -> Vec<String> {
+        let mut cmds = Vec::new();
+        ui.horizontal(|ui| {
+            let cell = self
+                .selected
+                .and_then(|(d, c)| self.dirs.get(d)?.cells.get(c))
+                .map(|c| c.0.clone());
+            if ui.button("Load").clicked() {
+                if let Some(c) = &cell {
+                    cmds.push(format!("load {}", q(c)));
+                }
+            }
+            if ui.button("Place").clicked() {
+                if let Some(c) = &cell {
+                    cmds.push(format!("getcell {} child 0 0", q(c)));
+                }
+            }
+            // libcallback pick: pick tool, place at 0 0, drag it with the pointer
+            // (magic::startselect binds <Motion>; the middle button drops it)
+            if ui
+                .button("Pick")
+                .on_hover_text("place, then move with the pointer; middle button drops it")
+                .clicked()
+            {
+                if let Some(c) = &cell {
+                    cmds.push(format!(
+                        "magic::tool pick; getcell {} child 0 0; magic::startselect %W pick",
+                        q(c)
+                    ));
+                }
+            }
+            if ui.button("Refresh").clicked() {
+                self.refresh(magic);
+            }
+            if ui.checkbox(&mut self.filtered, "Filter").changed() {
+                self.refresh(magic);
+            }
+        });
+        ui.separator();
+        egui::ScrollArea::both()
+            .auto_shrink(ui.is_sizing_pass())
+            .show(ui, |ui| {
+                ui.horizontal(|ui| {
+                    ui.strong("Cell");
+                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                        ui.strong("Technology");
+                    });
+                });
+                for (di, d) in self.dirs.iter_mut().enumerate() {
+                    if ui
+                        .selectable_label(
+                            false,
+                            format!("{} {}", if d.open { "−" } else { "+" }, d.dir),
+                        )
+                        .clicked()
+                    {
+                        d.open = !d.open;
+                    }
+                    if d.open {
+                        for (ci, c) in d.cells.iter().enumerate() {
+                            ui.horizontal(|ui| {
+                                ui.add_space(20.0);
+                                let r = ui.selectable_label(self.selected == Some((di, ci)), &c.1);
+                                if r.clicked() {
+                                    self.selected = Some((di, ci));
+                                }
+                                if r.double_clicked() {
+                                    cmds.push(format!("load {}", q(&c.0)));
+                                }
+                                ui.with_layout(
+                                    egui::Layout::right_to_left(egui::Align::Center),
+                                    |ui| {
+                                        ui.label(&c.2);
+                                    },
+                                );
+                            });
+                        }
+                    }
+                }
+            });
+        cmds
+    }
+}
+
+// ---------------------------------------------------------------- technology manager
+
+/// The technology manager (wrapper.tcl `maketechmanager` / `techmanager`).
+#[derive(Default)]
+pub struct TechMgr {
+    /// window shown (Options ▸ Tech Manager)
+    pub show: bool,
+    /// tech name, version, description
+    pub name: String,
+    version: String,
+    description: String,
+    /// microns per lambda (CIF output scale × tech scale)
+    lambda_out: String,
+    lambda_in: String,
+    /// internal units per lambda: the two entries (tech lambda 1 / 0)
+    units: (String, String),
+    tech_lambda: (f64, f64),
+    istyle: String,
+    ostyle: String,
+    extstyle: String,
+    drcstyle: String,
+    /// menus
+    techs: Vec<(String, String)>,
+    istyles: Vec<String>,
+    ostyles: Vec<String>,
+    extstyles: Vec<String>,
+    drcstyles: Vec<String>,
+}
+
+impl TechMgr {
+    /// magic::techmanager init + update
+    pub fn refresh(&mut self, magic: &Magic) {
+        self.istyles = tcl_list(magic, "cif listall istyle");
+        self.ostyles = tcl_list(magic, "cif listall ostyle");
+        self.extstyles = tcl_list(magic, "extract listall style");
+        self.drcstyles = tcl_list(magic, "drc listall style");
+        // technologies: *.tech / *.tech27 in the system path; open PDKs under $PDK_ROOT
+        self.techs = tcl_list(
+            magic,
+            "set rmg_t {}; foreach rmg_i [subst [path sys]] { \
+             foreach rmg_f [concat [glob -nocomplain $rmg_i/*.tech] [glob -nocomplain $rmg_i/*.tech27]] { \
+             lappend rmg_t [list [file tail [file rootname $rmg_f]] \
+             \"tech load [file tail [file rootname $rmg_f]]\"] } }; \
+             set rmg_d {}; if {[catch {set rmg_d $PDK_ROOT}]} {catch {set rmg_d $::env(PDK_ROOT)}}; \
+             if {$rmg_d ne {}} { foreach rmg_i [glob -nocomplain $rmg_d/*] { set rmg_j [file tail $rmg_i]; \
+             lappend rmg_t [list $rmg_j \"source $rmg_i/libs.tech/magic/$rmg_j.magicrc\"] } }; \
+             lmap rmg_x $rmg_t {join $rmg_x \\t}",
+        )
+        .into_iter()
+        .filter_map(|l| {
+            let (a, b) = l.split_once('\t')?;
+            Some((a.to_string(), b.to_string()))
+        })
+        .collect();
+        self.update(magic);
+    }
+
+    /// magic::techmanager update
+    fn update(&mut self, magic: &Magic) {
+        let tl = tcl_list(magic, "tech lambda");
+        let num = |i: usize| tl.get(i).and_then(|v| v.parse::<f64>().ok()).unwrap_or(1.0);
+        self.tech_lambda = (num(0), num(1));
+        let tscale = self.tech_lambda.1 / self.tech_lambda.0;
+        self.name = tcl(magic, "tech name").trim().to_string();
+        let v = tcl_list(magic, "tech version");
+        self.version = v.first().cloned().unwrap_or_default();
+        self.description = v.get(1).cloned().unwrap_or_default();
+        let scale = |s: &str| tcl(magic, s).trim().parse::<f64>().unwrap_or(0.0) * tscale;
+        self.lambda_out = format!("{}", scale("cif scale output"));
+        self.lambda_in = format!("{}", scale("cif scale input"));
+        self.istyle = tcl(magic, "cif list istyle").trim().to_string();
+        self.ostyle = tcl(magic, "cif list ostyle").trim().to_string();
+        self.extstyle = tcl(magic, "extract list style").trim().to_string();
+        self.drcstyle = tcl(magic, "drc list style").trim().to_string();
+        self.units = (
+            tl.get(1).cloned().unwrap_or_default(),
+            tl.first().cloned().unwrap_or_default(),
+        );
+    }
+
+    /// magic::techparseunits: the `scalegrid` command for the two entries.
+    pub fn techparseunits(&self) -> Option<String> {
+        let t0: f64 = self.units.0.trim().parse().ok()?;
+        let t1: f64 = self.units.1.trim().parse().ok()?;
+        let newval0 = t0 * self.tech_lambda.0;
+        let newval1 = t1 * self.tech_lambda.1;
+        Some(format!("scalegrid {newval1} {newval0}"))
+    }
+
+    /// Draw the window contents; returns commands to run (the app calls `refresh` after).
+    pub fn ui(&mut self, ui: &mut egui::Ui) -> Vec<String> {
+        let mut cmds = Vec::new();
+        let red = egui::Color32::from_rgb(205, 0, 0);
+        let blue = egui::Color32::from_rgb(0, 0, 205);
+        ui.horizontal(|ui| {
+            ui.label("Technology: ");
+            ui.menu_button(egui::RichText::new(&self.name).color(red), |ui| {
+                for (t, cmd) in &self.techs {
+                    if ui.button(t).clicked() {
+                        cmds.push(cmd.clone());
+                        ui.close();
+                    }
+                }
+            });
+            ui.colored_label(blue, format!("(version {})", self.version));
+        });
+        ui.colored_label(egui::Color32::from_rgb(139, 71, 38), &self.description);
+        ui.separator();
+        egui::Grid::new("techmgr").num_columns(2).show(ui, |ui| {
+            ui.label("Microns per lambda (CIF): ");
+            ui.colored_label(blue, &self.lambda_out);
+            ui.end_row();
+            ui.label("Internal units per lambda: ");
+            ui.horizontal(|ui| {
+                let a = ui.add(egui::TextEdit::singleline(&mut self.units.0).desired_width(30.0));
+                ui.label(" / ");
+                let b = ui.add(egui::TextEdit::singleline(&mut self.units.1).desired_width(30.0));
+                let enter = ui.input(|i| i.key_pressed(egui::Key::Enter));
+                if (a.lost_focus() || b.lost_focus()) && enter {
+                    cmds.extend(self.techparseunits());
+                }
+            });
+            ui.end_row();
+            let mut style_row =
+                |ui: &mut egui::Ui, label: &str, cur: &str, all: &[String], cmd: &str| {
+                    ui.label(label);
+                    ui.menu_button(egui::RichText::new(cur).color(blue), |ui| {
+                        for s in all {
+                            if ui.button(s).clicked() {
+                                cmds.push(format!("{cmd} {}", q(s)));
+                                ui.close();
+                            }
+                        }
+                    });
+                    ui.end_row();
+                };
+            style_row(
+                ui,
+                "CIF input style: ",
+                &self.istyle,
+                &self.istyles,
+                "cif istyle",
+            );
+            ui.label("    Microns/lambda=");
+            ui.colored_label(red, &self.lambda_in);
+            ui.end_row();
+            style_row(
+                ui,
+                "CIF output style: ",
+                &self.ostyle,
+                &self.ostyles,
+                "cif ostyle",
+            );
+            ui.label("    Microns/lambda=");
+            ui.colored_label(red, &self.lambda_out);
+            ui.end_row();
+            style_row(
+                ui,
+                "Extract style: ",
+                &self.extstyle,
+                &self.extstyles,
+                "extract style",
+            );
+            style_row(
+                ui,
+                "DRC style: ",
+                &self.drcstyle,
+                &self.drcstyles,
+                "drc style",
+            );
+        });
+        cmds
+    }
+}
+
+// ---------------------------------------------------------------- text helper
+
+const JUSTS: [&str; 10] = [
+    "default", "N", "NE", "E", "SE", "S", "SW", "W", "NW", "center",
+];
+
+/// The label form of the text helper (`texthelper.tcl`); also its `textdefaults`.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct LabelForm {
+    /// text string
+    pub text: String,
+    /// font ("default" or a name from `setlabel fontlist`)
+    pub font: String,
+    /// size (um)
+    pub size: String,
+    /// justification (JUSTS)
+    pub just: String,
+    /// rotation
+    pub rotate: String,
+    /// offset from reference ("x y")
+    pub offset: String,
+    /// attach to layer
+    pub layer: String,
+    /// "default" layer
+    pub dflt: bool,
+    /// sticky
+    pub sticky: bool,
+    /// port enabled, port index
+    pub port: bool,
+    /// port index
+    pub port_index: String,
+}
+
+impl Default for LabelForm {
+    fn default() -> LabelForm {
+        LabelForm {
+            text: String::new(),
+            font: "FreeSans".into(),
+            size: "1".into(),
+            just: "center".into(),
+            rotate: "0".into(),
+            offset: "0 0".into(),
+            layer: String::new(),
+            dflt: true,
+            sticky: false,
+            port: false,
+            port_index: String::new(),
+        }
+    }
+}
+
+impl LabelForm {
+    /// magic::make_new_label: the commands for a new label (empty text: none).
+    pub fn make_new_label(&self) -> Vec<String> {
+        let t = &self.text;
+        if t.is_empty() {
+            return Vec::new();
+        }
+        let mut cmds = Vec::new();
+        if self.font.is_empty() || self.font == "default" {
+            return vec![format!("label {} {}", q(t), self.just)];
+        }
+        let size = if self.size.is_empty() || self.size == "0" {
+            "1"
+        } else {
+            &self.size
+        };
+        let rot = if self.rotate.is_empty() {
+            "0"
+        } else {
+            &self.rotate
+        };
+        let off = if self.offset.is_empty() {
+            "0 0"
+        } else {
+            &self.offset
+        };
+        let font = q(&self.font);
+        if self.dflt || self.layer.is_empty() {
+            if self.just == "default" {
+                cmds.push(format!("label {} {font} {size}um {rot} {off}", q(t)));
+            } else {
+                cmds.push(format!(
+                    "label {} {font} {size}um {rot} {off} {}",
+                    q(t),
+                    self.just
+                ));
+            }
+        } else {
+            let layer = if self.sticky {
+                format!("-{}", self.layer)
+            } else {
+                self.layer.clone()
+            };
+            let just = if self.just == "default" {
+                "center"
+            } else {
+                &self.just
+            };
+            cmds.push(format!(
+                "label {} {font} {size}um {rot} {off} {just} {layer}",
+                q(t)
+            ));
+        }
+        if self.port && !self.port_index.is_empty() {
+            cmds.push(format!("port make {}", self.port_index));
+        } else {
+            cmds.push("port remove".into());
+        }
+        cmds
+    }
+
+    /// magic::change_label: the commands to change the selected label(s).
+    pub fn change_label(&self) -> Vec<String> {
+        let mut c = vec!["set rmg_u [units]; units microns".to_string()];
+        if !self.text.is_empty() {
+            c.push(format!("setlabel text {}", q(&self.text)));
+        }
+        if !self.font.is_empty() {
+            c.push(if self.font == "default" {
+                "setlabel font -1".into()
+            } else {
+                format!("setlabel font {}", q(&self.font))
+            });
+        }
+        if !self.just.is_empty() {
+            c.push(if self.just == "default" {
+                "setlabel justify -1".into()
+            } else {
+                format!("setlabel justify {}", self.just)
+            });
+        }
+        if !self.size.is_empty() {
+            c.push(format!("setlabel size {}", self.size));
+        }
+        if !self.offset.is_empty() {
+            c.push(format!("setlabel offset {}", self.offset));
+        }
+        if !self.rotate.is_empty() {
+            c.push(format!("setlabel rotate {}", self.rotate));
+        }
+        if !self.layer.is_empty() {
+            c.push(format!("setlabel layer {}", self.layer));
+        }
+        c.push(format!("setlabel sticky {}", u8::from(self.sticky)));
+        if self.port && !self.port_index.is_empty() {
+            c.push(format!(
+                "if {{[port exists] == 0}} {{port make {0}}} else {{port index {0}}}",
+                self.port_index
+            ));
+        } else {
+            c.push("if {[port exists] == 1} {port remove}".into());
+        }
+        c.push("units {*}$rmg_u".into());
+        c
+    }
+}
+
+/// The text helper (`texthelper.tcl`).
+#[derive(Default)]
+pub struct TextHelper {
+    /// window shown (Edit ▸ Text ...)
+    pub show: bool,
+    /// the form
+    pub form: LabelForm,
+    /// textdefaults (kept between new labels)
+    defaults: LabelForm,
+    /// number of selected labels in the edit cell (0: new label)
+    pub selected: usize,
+    fonts: Vec<String>,
+    /// last `what -list` seen (to follow the selection, as Tk's `tag select`)
+    last_what: String,
+}
+
+impl TextHelper {
+    /// magic::update_texthelper: follow the selection (call when shown, and after
+    /// commands).
+    pub fn refresh(&mut self, magic: &Magic) {
+        if self.fonts.is_empty() {
+            self.fonts = tcl_list(magic, "setlabel fontlist");
+        }
+        let what = tcl(magic, "what -list");
+        if what == self.last_what && !self.last_what.is_empty() {
+            return;
+        }
+        self.last_what = what;
+        // labels selected in the edit cell (no cell name)
+        self.selected = tcl(
+            magic,
+            "set rmg_n 0; foreach rmg_s [lindex [what -list] 1] { if {[lindex $rmg_s 2] eq {}} {incr rmg_n} }; set rmg_n",
+        )
+        .trim()
+        .parse()
+        .unwrap_or(0);
+        if self.selected == 0 {
+            let port = tcl(magic, "port last").trim().parse::<i64>().unwrap_or(-1) + 1;
+            self.form = LabelForm {
+                port_index: port.to_string(),
+                ..self.defaults.clone()
+            };
+        } else {
+            self.analyze_labels(magic);
+        }
+    }
+
+    /// magic::analyze_labels
+    fn analyze_labels(&mut self, magic: &Magic) {
+        let first = |s: &str| {
+            tcl(
+                magic,
+                &format!("set rmg_u [units]; units microns; set rmg_v [lindex [{s}] 0]; units {{*}}$rmg_u; set rmg_v"),
+            )
+        };
+        let just = first("setlabel justify");
+        let just = match just.as_str() {
+            "NORTH" => "N",
+            "SOUTH" => "S",
+            "EAST" => "E",
+            "WEST" => "W",
+            "NORTHEAST" => "NE",
+            "NORTHWEST" => "NW",
+            "SOUTHEAST" => "SE",
+            "SOUTHWEST" => "SW",
+            "CENTER" => "center",
+            o => o,
+        }
+        .to_string();
+        let isport = first("port exists") == "1";
+        let layer = first("setlabel layer");
+        self.form = LabelForm {
+            text: first("setlabel text"),
+            font: first("setlabel font"),
+            size: first("setlabel size"),
+            just,
+            rotate: first("setlabel rotate"),
+            offset: tcl(
+                magic,
+                "set rmg_u [units]; units microns; set rmg_v [join [lindex [setlabel offset] 0]]; units {*}$rmg_u; set rmg_v",
+            ),
+            dflt: layer.is_empty(),
+            layer,
+            sticky: first("setlabel sticky") == "1",
+            port: isport,
+            port_index: if isport { first("port index") } else { String::new() },
+        };
+    }
+
+    /// Draw the window contents; returns commands and whether to close.
+    pub fn ui(&mut self, ui: &mut egui::Ui, magic: &Magic) -> (Vec<String>, bool) {
+        let mut cmds = Vec::new();
+        let mut close = false;
+        ui.strong(match self.selected {
+            0 => "New label: ",
+            1 => "Selected label: ",
+            _ => "Selected labels: ",
+        });
+        let f = &mut self.form;
+        egui::Grid::new("texthelper").num_columns(2).show(ui, |ui| {
+            ui.label("Text string: ");
+            ui.text_edit_singleline(&mut f.text);
+            ui.end_row();
+            ui.label("Font: ");
+            egui::ComboBox::from_id_salt("th-font")
+                .selected_text(f.font.clone())
+                .show_ui(ui, |ui| {
+                    for name in
+                        std::iter::once("default".to_string()).chain(self.fonts.iter().cloned())
+                    {
+                        ui.selectable_value(&mut f.font, name.clone(), name);
+                    }
+                });
+            ui.end_row();
+            ui.label("Size (um): ");
+            ui.text_edit_singleline(&mut f.size);
+            ui.end_row();
+            ui.label("Justification: ");
+            egui::ComboBox::from_id_salt("th-just")
+                .selected_text(f.just.clone())
+                .show_ui(ui, |ui| {
+                    for j in JUSTS {
+                        ui.selectable_value(&mut f.just, j.to_string(), j);
+                    }
+                });
+            ui.end_row();
+            ui.label("Rotation: ");
+            ui.text_edit_singleline(&mut f.rotate);
+            ui.end_row();
+            ui.label("Offset from reference: ");
+            ui.text_edit_singleline(&mut f.offset);
+            ui.end_row();
+            ui.label("Attach to layer: ");
+            ui.horizontal(|ui| {
+                ui.add(egui::TextEdit::singleline(&mut f.layer).desired_width(90.0));
+                if ui.checkbox(&mut f.dflt, "default").changed() && f.dflt {
+                    f.layer.clear();
+                }
+                ui.checkbox(&mut f.sticky, "sticky");
+            });
+            ui.end_row();
+            ui.label("Port: ");
+            ui.horizontal(|ui| {
+                if ui.checkbox(&mut f.port, "enable").changed() && f.port {
+                    let last = tcl(magic, "port last").trim().parse::<i64>().unwrap_or(-1);
+                    f.port_index = (last + 1).to_string();
+                }
+                ui.add_enabled(
+                    f.port,
+                    egui::TextEdit::singleline(&mut f.port_index).desired_width(50.0),
+                );
+            });
+            ui.end_row();
+        });
+        ui.separator();
+        ui.horizontal(|ui| {
+            let mut apply = false;
+            if ui.button("Okay").clicked() {
+                apply = true;
+                close = true;
+            }
+            if ui.button("Apply").clicked() {
+                apply = true;
+            }
+            if ui.button("Cancel").clicked() {
+                close = true;
+            }
+            if apply {
+                if self.selected == 0 {
+                    // textdefaults remember the form for the next new label
+                    self.defaults = LabelForm {
+                        port: false,
+                        port_index: String::new(),
+                        ..self.form.clone()
+                    };
+                    cmds = self.form.make_new_label();
+                } else {
+                    cmds = self.form.change_label();
+                }
+                self.last_what.clear(); // re-read the selection after the change
+            }
+        });
+        (cmds, close)
+    }
+}
+
+// ---------------------------------------------------------------- reorder layers
+
+/// The Layer Manager (Layers ▸ Layer Manager): replaces Magic's reorder dialog
+/// (`reorderLayers.tcl`: order, presets) and adds a layer table in the manner of
+/// Virtuoso's layer panel: per layer **V** (visible in the layout window: `see` /
+/// `see no`) and **E** (editable: `tech unlock` / `tech lock`), all / none buttons, a
+/// filter and an *active* layer (located in the table and the palette; Paint / Erase put
+/// it into the box).
+#[derive(Default)]
+pub struct LayerMgr {
+    /// window shown
+    pub show: bool,
+    /// the order being edited (Apply order → the palette)
+    pub order: Vec<String>,
+    selected: Option<usize>,
+    filter: String,
+    /// presets from `./<tech>_toolbars.tcl`
+    presets: Vec<String>,
+    preset: String,
+    /// the active layer
+    pub active: Option<String>,
+    /// per layer: plane name, visible (None: unknown), locked
+    info: HashMap<String, (String, Option<bool>, bool)>,
+    /// scroll the table to this row next frame
+    scroll_to: Option<usize>,
+    /// the order chosen in Sort:
+    sort: ListSort,
+    /// frames until the visibility / lock state is read again (it also changes from the
+    /// console, keys and the palette)
+    refresh_in: u32,
+}
+
+/// The Layer Manager's list order.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum ListSort {
+    /// all layers in Magic's order (the tech file's)
+    #[default]
+    Tech,
+    /// by name A to Z
+    AZ,
+    /// by name Z to A
+    ZA,
+    /// only the layers on metal planes (with their vias), in Magic's order
+    Metal,
+}
+
+impl ListSort {
+    fn label(self) -> &'static str {
+        match self {
+            ListSort::Tech => "All layers (tech order)",
+            ListSort::AZ => "A–Z",
+            ListSort::ZA => "Z–A",
+            ListSort::Metal => "Metal only",
+        }
+    }
+}
+
+/// Keep the layers whose plane is a metal plane (`metal1`, `metal2`, ...), grouped by plane
+/// (each metal with the vias that live on it), Magic's order within a plane. `plane_of`
+/// gives a layer's plane (number, name).
+pub fn metal_only(names: &[String], plane_of: &dyn Fn(&str) -> (i32, String)) -> Vec<String> {
+    let mut v: Vec<(i32, &String)> = names
+        .iter()
+        .map(|n| (plane_of(n), n))
+        .filter(|((_, p), _)| p.to_lowercase().starts_with("metal"))
+        .map(|((i, _), n)| (i, n))
+        .collect();
+    v.sort_by_key(|(i, _)| *i); // stable: Magic's order within a plane
+    v.into_iter().map(|(_, n)| n.clone()).collect()
+}
+
+/// errors, labels and subcell: shown and hidden like layers, but not lockable or paintable.
+fn special(name: &str) -> bool {
+    matches!(name, "errors" | "labels" | "subcell")
+}
+
+/// The command that shows or hides `name` in the layout window (`see`).
+pub fn see_command(name: &str, visible: bool) -> String {
+    format!("see {}{}", if visible { "" } else { "no " }, q(name))
+}
+
+/// The command that makes `name` editable or not (`tech unlock` / `tech lock`).
+pub fn edit_command(name: &str, editable: bool) -> String {
+    format!(
+        "tech {} {}",
+        if editable { "unlock" } else { "lock" },
+        q(name)
+    )
+}
+
+/// All / none visible (AV / NV) and editable (AE / NE).
+pub const ALL_VISIBLE: &str = "see *; see labels; see subcell; see errors";
+/// See [`ALL_VISIBLE`].
+pub const NONE_VISIBLE: &str = "see no *; see no labels; see no subcell; see no errors";
+/// See [`ALL_VISIBLE`].
+pub const ALL_EDITABLE: &str = "tech unlock *";
+/// See [`ALL_VISIBLE`].
+pub const NONE_EDITABLE: &str = "tech lock *";
+
+impl LayerMgr {
+    /// Open with the palette's current order.
+    pub fn open(&mut self, magic: &Magic, order: Vec<String>, wid: i32) {
+        self.order = order;
+        self.show = true;
+        self.selected = None;
+        // reorderToolbar_getToolbarPresets: the variables the presets file defines
+        self.presets = tcl_list(
+            magic,
+            "set rmg_f ./[tech name]_toolbars.tcl; if {[file exists $rmg_f]} { \
+             set rmg_old [info vars]; source $rmg_f; \
+             lmap rmg_v [info vars] {if {$rmg_v in $rmg_old || $rmg_v eq {rmg_old}} continue; set rmg_v} \
+             } else { list default_toolbar }",
+        );
+        if self.preset.is_empty() {
+            self.preset = self.presets.first().cloned().unwrap_or_default();
+        }
+        self.refresh(magic, wid);
+    }
+
+    /// Read each layer's plane, visibility in window `wid` and lock state from Magic.
+    pub fn refresh(&mut self, magic: &Magic, wid: i32) {
+        let names = self.order.clone();
+        let planes_vis = magic
+            .run(move || {
+                let vis = rmg_driver::layers_visible(wid, &names);
+                let planes: Vec<String> = names
+                    .iter()
+                    .map(|n| {
+                        rmg_driver::layer_plane(n)
+                            .map(|(_, p, _)| p)
+                            .unwrap_or_default()
+                    })
+                    .collect();
+                (names, planes, vis)
+            })
+            .ok();
+        let locked = tcl_list(magic, "tech locked");
+        self.info.clear();
+        if let Some((names, planes, vis)) = planes_vis {
+            for ((n, p), v) in names.into_iter().zip(planes).zip(vis) {
+                let l = locked.contains(&n);
+                self.info.insert(n, (p, v, l));
+            }
+        }
+        self.refresh_in = 20;
+    }
+
+    /// Move the selected layer by `d` places.
+    pub fn shift(&mut self, d: i64) {
+        if let Some(i) = self.selected {
+            let j = (i as i64 + d).clamp(0, self.order.len() as i64 - 1) as usize;
+            self.order.swap(i, j);
+            self.selected = Some(j);
+        }
+    }
+
+    /// Set the list to `sort`: all layers in Magic's order, A–Z, Z–A, or metal only.
+    pub fn apply_sort(&mut self, magic: &Magic, wid: i32, sort: ListSort) {
+        self.sort = sort;
+        let all = tcl_list(magic, "concat {errors labels subcell} [tech layer *]");
+        self.order = match sort {
+            ListSort::Tech => all,
+            ListSort::AZ | ListSort::ZA => {
+                let names: Vec<&str> = all.iter().map(String::as_str).collect();
+                let ps = if sort == ListSort::AZ {
+                    crate::palette::Sort::AZ
+                } else {
+                    crate::palette::Sort::ZA
+                };
+                crate::palette::sorted_names(&names, ps)
+            }
+            ListSort::Metal => {
+                let names = all.clone();
+                let planes: Vec<(i32, String)> = magic
+                    .run(move || {
+                        names
+                            .iter()
+                            .map(|n| {
+                                rmg_driver::layer_plane(n)
+                                    .map(|(i, p, _)| (i, p))
+                                    .unwrap_or((-1, String::new()))
+                            })
+                            .collect()
+                    })
+                    .unwrap_or_default();
+                let map: HashMap<&str, (i32, String)> =
+                    all.iter().map(String::as_str).zip(planes).collect();
+                metal_only(&all, &|n| {
+                    map.get(n).cloned().unwrap_or((-1, String::new()))
+                })
+            }
+        };
+        self.selected = None;
+        self.refresh(magic, wid);
+    }
+
+    /// A layer's state as last read: (plane, visible, locked).
+    pub fn state(&self, name: &str) -> Option<(String, Option<bool>, bool)> {
+        self.info.get(name).cloned()
+    }
+
+    /// Draw the window contents; returns the commands to run in the layout window and an
+    /// order to apply to the palette. `icon` gives a layer's palette icon.
+    pub fn ui(
+        &mut self,
+        ui: &mut egui::Ui,
+        magic: &Magic,
+        wid: i32,
+        icon: &dyn Fn(&str) -> Option<egui::TextureId>,
+    ) -> (Vec<String>, Option<Vec<String>>) {
+        let mut cmds = Vec::new();
+        let mut apply = None;
+        if self.refresh_in == 0 {
+            self.refresh(magic, wid);
+        } else {
+            self.refresh_in -= 1;
+            ui.ctx().request_repaint();
+        }
+        // active layer: locate it, paint / erase it in the box
+        ui.horizontal(|ui| {
+            ui.label("Active:");
+            let shown = self.active.clone().unwrap_or_else(|| "(none)".into());
+            egui::ComboBox::from_id_salt("layer-active")
+                .selected_text(shown)
+                .height(400.0)
+                .show_ui(ui, |ui| {
+                    for (i, l) in self.order.iter().enumerate() {
+                        if ui
+                            .selectable_label(self.active.as_deref() == Some(l.as_str()), l)
+                            .clicked()
+                        {
+                            self.active = Some(l.clone());
+                            self.selected = Some(i);
+                            self.scroll_to = Some(i);
+                        }
+                    }
+                });
+            let paintable = self.active.as_deref().is_some_and(|a| !special(a));
+            let a = self.active.clone().unwrap_or_default();
+            if ui
+                .add_enabled(paintable, egui::Button::new("Paint"))
+                .on_hover_text("paint the active layer into the box")
+                .clicked()
+            {
+                cmds.push(format!("paint {}", q(&a)));
+            }
+            if ui
+                .add_enabled(paintable, egui::Button::new("Erase"))
+                .on_hover_text("erase the active layer in the box")
+                .clicked()
+            {
+                cmds.push(format!("erase {}", q(&a)));
+            }
+        });
+        ui.horizontal(|ui| {
+            ui.label("Filter:");
+            ui.add(egui::TextEdit::singleline(&mut self.filter).desired_width(140.0));
+            ui.separator();
+            for (label, c, tip) in [
+                ("AV", ALL_VISIBLE, "all layers visible"),
+                ("NV", NONE_VISIBLE, "no layer visible"),
+                ("AE", ALL_EDITABLE, "all layers editable (tech unlock *)"),
+                ("NE", NONE_EDITABLE, "no layer editable (tech lock *)"),
+            ] {
+                if ui.small_button(label).on_hover_text(tip).clicked() {
+                    cmds.push(c.to_string());
+                }
+            }
+        });
+        // order (the former reorder dialog): one Sort: drop-down
+        let mut pick: Option<Result<ListSort, i64>> = None; // a sort, or a move (-1 up, 1 down, 0 remove)
+        ui.horizontal(|ui| {
+            ui.label("Sort:");
+            egui::ComboBox::from_id_salt("layer-sort")
+                .selected_text(self.sort.label())
+                .width(170.0)
+                .show_ui(ui, |ui| {
+                    for s in [ListSort::Tech, ListSort::AZ, ListSort::ZA, ListSort::Metal] {
+                        if ui.selectable_label(self.sort == s, s.label()).clicked() {
+                            pick = Some(Ok(s));
+                        }
+                    }
+                    ui.separator();
+                    let has_sel = self.selected.is_some();
+                    for (label, d) in [("Move up", -1), ("Move down", 1), ("Remove", 0)] {
+                        if ui
+                            .add_enabled(has_sel, egui::Button::new(label).frame(false))
+                            .on_disabled_hover_text("select a row first")
+                            .clicked()
+                        {
+                            pick = Some(Err(d));
+                        }
+                    }
+                });
+        });
+        match pick {
+            Some(Ok(sort)) => self.apply_sort(magic, wid, sort),
+            Some(Err(0)) => {
+                if let Some(i) = self.selected.take() {
+                    if i < self.order.len() {
+                        self.order.remove(i);
+                    }
+                }
+            }
+            Some(Err(d)) => self.shift(d),
+            None => {}
+        }
+        ui.horizontal(|ui| {
+            egui::ComboBox::from_id_salt("reorder-preset")
+                .selected_text(self.preset.clone())
+                .show_ui(ui, |ui| {
+                    for p in &self.presets {
+                        ui.selectable_value(&mut self.preset, p.clone(), p);
+                    }
+                });
+            if ui.button("Load preset").clicked() {
+                let list = tcl_list(
+                    magic,
+                    &format!(
+                        "set rmg_f ./[tech name]_toolbars.tcl; if {{[file exists $rmg_f]}} {{source $rmg_f; set {} }} else {{concat {{errors labels subcell}} [tech layer *]}}",
+                        q(&self.preset)
+                    ),
+                );
+                if !list.is_empty() {
+                    self.order = list.join(" ").split_whitespace().map(String::from).collect();
+                    self.refresh(magic, wid);
+                }
+            }
+            if ui
+                .button("Apply order")
+                .on_hover_text("use this order in the Layers panel")
+                .clicked()
+            {
+                apply = Some(self.order.clone());
+            }
+        });
+        ui.separator();
+        let filter = self.filter.to_lowercase();
+        let scroll_to = self.scroll_to.take();
+        egui::ScrollArea::vertical()
+            .auto_shrink(ui.is_sizing_pass())
+            .show(ui, |ui| {
+                egui::Grid::new("layer-table")
+                    .striped(true)
+                    .num_columns(5)
+                    .show(ui, |ui| {
+                        ui.label("");
+                        ui.strong("Layer");
+                        ui.strong("Plane");
+                        ui.strong("V").on_hover_text("visible in the layout window");
+                        ui.strong("E").on_hover_text("editable (unlocked)");
+                        ui.end_row();
+                        for (i, l) in self.order.iter().enumerate() {
+                            if !filter.is_empty() && !l.to_lowercase().contains(&filter) {
+                                continue;
+                            }
+                            let (plane, vis, locked) =
+                                self.info.get(l).cloned().unwrap_or_default();
+                            match icon(l) {
+                                Some(t) => {
+                                    ui.add(egui::Image::new((t, egui::vec2(16.0, 16.0))));
+                                }
+                                None => {
+                                    ui.label("");
+                                }
+                            }
+                            let is_active = self.active.as_deref() == Some(l.as_str());
+                            let mut text = egui::RichText::new(l);
+                            if is_active {
+                                text = text.strong();
+                            }
+                            let r =
+                                ui.selectable_label(self.selected == Some(i) || is_active, text);
+                            if r.clicked() {
+                                self.selected = Some(i);
+                            }
+                            if r.double_clicked() {
+                                self.active = Some(l.clone());
+                            }
+                            if scroll_to == Some(i) {
+                                r.scroll_to_me(Some(egui::Align::Center));
+                            }
+                            let r = r.on_hover_text("click: select · double-click: make active");
+                            let _ = r;
+                            ui.weak(if special(l) { "—" } else { plane.as_str() });
+                            let mut v = vis.unwrap_or(false);
+                            if ui
+                                .add_enabled(vis.is_some(), egui::Checkbox::without_text(&mut v))
+                                .changed()
+                            {
+                                cmds.push(see_command(l, v));
+                            }
+                            let mut e = !locked;
+                            if ui
+                                .add_enabled(!special(l), egui::Checkbox::without_text(&mut e))
+                                .changed()
+                            {
+                                cmds.push(edit_command(l, e));
+                            }
+                            ui.end_row();
+                        }
+                    });
+            });
+        if !cmds.is_empty() {
+            // read the new state after the commands ran (next frame)
+            self.refresh_in = 0;
+        }
+        (cmds, apply)
+    }
+}
+
+// ---------------------------------------------------------------- all managers
+
+/// The procs of `drcmgr.tcl` that need no Tk (`drc_save_report`, `drc_load_report`):
+/// Magic's own code, defined from the file at start-up (wrapper.tcl is not loaded).
+pub fn install_procs(magic: &Magic) {
+    // they call wrapper.tcl's suspendall/resumeall (pause redisplay of all wrapper
+    // windows): no-ops when the Tk wrapper is not loaded
+    let _ = magic.eval(
+        "if {[info commands magic::suspendall] eq {}} { \
+         proc magic::suspendall {} {}; proc magic::resumeall {} {} }",
+    );
+    let _ = magic.eval(
+        "set rmg_f [file join $CAD_ROOT magic tcl drcmgr.tcl]; \
+         if {[file exists $rmg_f]} { set rmg_c [open $rmg_f]; set rmg_t [read $rmg_c]; close $rmg_c; \
+         set rmg_i [string first \"(if Tk version 8.5)\" $rmg_t]; \
+         if {$rmg_i > 0} { set rmg_i [string first \\n $rmg_t $rmg_i]; namespace eval :: [string range $rmg_t $rmg_i end] } }",
+    );
+}
+
+/// The managers, and which refresh a command triggers (Magic's `tag` hooks set by the Tk
+/// scripts: load/getcell → cell manager; addpath/path/save/writeall → library manager;
+/// select → text helper and cell manager).
+#[derive(Default)]
+pub struct Managers {
+    /// cell manager
+    pub cell: CellMgr,
+    /// DRC manager
+    pub drc: DrcMgr,
+    /// library manager
+    pub lib: LibMgr,
+    /// technology manager
+    pub tech: TechMgr,
+    /// text helper
+    pub text: TextHelper,
+    /// layer manager (formerly the reorder dialog)
+    pub layers: LayerMgr,
+}
+
+impl Managers {
+    /// After `cmd` ran: refresh what Magic's tag hooks would refresh.
+    pub fn after_command(&mut self, magic: &Magic, cmd: &str) {
+        let words: Vec<&str> = cmd
+            .split(';')
+            .filter_map(|c| c.split_whitespace().next())
+            .map(|w| w.trim_start_matches("magic::"))
+            .collect();
+        let any = |list: &[&str]| words.iter().any(|w| list.contains(w));
+        if self.cell.show && any(&["load", "getcell", "edit", "delete", "undo", "redo"]) {
+            self.cell.refresh(magic);
+        }
+        if self.lib.show && any(&["addpath", "path", "save", "writeall"]) {
+            self.lib.refresh(magic);
+        }
+        if self.tech.show && any(&["tech", "cif", "extract", "drc", "scalegrid", "source"]) {
+            self.tech.refresh(magic);
+        }
+        if self.text.show {
+            self.text.refresh(magic);
+        }
+        if self.cell.show {
+            self.cell.follow_selection(magic);
+        }
+    }
+
+    /// After input in a layout window (macros may select, load, edit...).
+    pub fn after_input(&mut self, magic: &Magic) {
+        if self.text.show {
+            self.text.refresh(magic);
+        }
+        if self.cell.show {
+            self.cell.follow_selection(magic);
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn new_label_commands_match_texthelper_tcl() {
+        let mut f = LabelForm {
+            text: "VDD".into(),
+            ..Default::default()
+        };
+        assert_eq!(
+            f.make_new_label(),
+            ["label VDD FreeSans 1um 0 0 0 center", "port remove"]
+        );
+        f.font = "default".into();
+        f.just = "N".into();
+        assert_eq!(f.make_new_label(), ["label VDD N"]);
+        f.font = "FreeSerif".into();
+        f.dflt = false;
+        f.layer = "metal1".into();
+        f.sticky = true;
+        f.port = true;
+        f.port_index = "3".into();
+        assert_eq!(
+            f.make_new_label(),
+            ["label VDD FreeSerif 1um 0 0 0 N -metal1", "port make 3"]
+        );
+        f.text.clear();
+        assert!(f.make_new_label().is_empty());
+    }
+
+    #[test]
+    fn change_label_commands() {
+        let f = LabelForm {
+            text: "a b".into(),
+            font: "default".into(),
+            just: "default".into(),
+            ..Default::default()
+        };
+        let c = f.change_label();
+        assert!(c.contains(&"setlabel text {a b}".to_string()));
+        assert!(c.contains(&"setlabel font -1".to_string()));
+        assert!(c.contains(&"setlabel justify -1".to_string()));
+        assert_eq!(c.last().map(String::as_str), Some("units {*}$rmg_u"));
+    }
+
+    #[test]
+    fn metal_only_keeps_metals_and_vias() {
+        let names: Vec<String> = [
+            "errors",
+            "ndiffusion",
+            "pcontact",
+            "metal1",
+            "m2contact",
+            "metal2",
+        ]
+        .iter()
+        .map(|s| s.to_string())
+        .collect();
+        let plane = |n: &str| {
+            let (i, p) = match n {
+                "ndiffusion" | "pcontact" => (2, "active"),
+                "metal1" | "m2contact" => (3, "metal1"),
+                "metal2" => (4, "metal2"),
+                _ => (-1, ""),
+            };
+            (i, p.to_string())
+        };
+        // grouped by plane even when the tech file lists all metals first
+        let n2: Vec<String> = ["metal1", "metal2", "m2contact"]
+            .iter()
+            .map(|s| s.to_string())
+            .collect();
+        assert_eq!(metal_only(&n2, &plane), ["metal1", "m2contact", "metal2"]);
+        assert_eq!(
+            metal_only(&names, &plane),
+            ["metal1", "m2contact", "metal2"]
+        );
+    }
+
+    #[test]
+    fn layer_manager_commands() {
+        assert_eq!(see_command("metal1", false), "see no metal1");
+        assert_eq!(see_command("labels", true), "see labels");
+        assert_eq!(edit_command("metal1", false), "tech lock metal1");
+        assert_eq!(edit_command("metal1", true), "tech unlock metal1");
+        assert!(special("errors") && !special("metal1"));
+    }
+
+    #[test]
+    fn quoting() {
+        assert_eq!(q("tut11a"), "tut11a");
+        assert_eq!(q("a b"), "{a b}");
+        assert_eq!(q(""), "{}");
+    }
+
+    #[test]
+    fn lib_cells_reads_tech_line() {
+        let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../vendor/magic/doc/tutcells");
+        let all = lib_cells(&dir, None);
+        let scmos = lib_cells(&dir, Some("scmos"));
+        let none = lib_cells(&dir, Some("nosuchtech"));
+        assert!(
+            all.iter().any(|c| c.1 == "tut11a" && c.2 == "scmos"),
+            "{all:?}"
+        );
+        assert!(!scmos.is_empty() && scmos.len() <= all.len());
+        assert!(none.is_empty());
+    }
+}

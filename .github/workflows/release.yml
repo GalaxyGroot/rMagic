@@ -1,0 +1,115 @@
+# SPDX-License-Identifier: MIT
+# rMagic release (plan P9-3): push a tag "v<version>" (e.g. v0.1.0), or run it by hand with
+# a version. Builds a self-contained package on each system (docs/plan/P9-release/scripts/
+# package.sh: rmagic + Tcl 9 + Magic's runtime files; each is smoke-tested after packing)
+# and attaches them to a GitHub Release for that tag (a draft when run by hand).
+#   macOS:   rMagic-<v>-macos-arm64.zip       (rMagic.app, ad hoc signed, not notarised)
+#   Linux:   rmagic-<v>-linux-x86_64.tar.gz   (built on Ubuntu 22.04: glibc 2.35 or newer)
+#   Windows: rmagic-<v>-windows-x86_64.zip    (MinGW build; no MSYS2 needed to run it)
+name: release
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "version, e.g. 0.1.0"
+        required: true
+env:
+  RUST_VERSION: "1.100.1"
+  TCL_VERSION: "9.0.2"
+  VERSION: ${{ github.event.inputs.version || github.ref_name }}
+jobs:
+  macos:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install tcl-tk@9
+      - name: Rust ${{ env.RUST_VERSION }}
+        run: |
+          rustup toolchain install "$RUST_VERSION" --profile minimal
+          rustup default "$RUST_VERSION"
+      - name: Package
+        run: bash docs/plan/P9-release/scripts/package.sh "${VERSION#v}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: package-macos
+          path: dist/*
+
+  linux:
+    runs-on: ubuntu-22.04
+    env:
+      TCL_PREFIX: /home/runner/tcl9
+    steps:
+      - uses: actions/checkout@v4
+      - name: System packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential zlib1g-dev patchelf \
+            libxkbcommon-dev libwayland-dev libx11-dev libxcursor-dev libxrandr-dev \
+            libxi-dev libgl1-mesa-dev
+      - name: Tcl ${{ env.TCL_VERSION }} from source
+        run: sh docs/plan/P7-platforms/scripts/build_tcl.sh "$TCL_PREFIX" "$TCL_VERSION"
+      - name: Rust ${{ env.RUST_VERSION }}
+        run: |
+          rustup toolchain install "$RUST_VERSION" --profile minimal
+          rustup default "$RUST_VERSION"
+      - name: Package
+        run: bash docs/plan/P9-release/scripts/package.sh "${VERSION#v}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: package-linux
+          path: dist/*
+
+  windows:
+    runs-on: windows-2022
+    continue-on-error: true
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          path-type: inherit
+          install: >-
+            make tar curl zip
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-zlib
+      - name: Tcl ${{ env.TCL_VERSION }} from source (MinGW)
+        run: sh docs/plan/P7-platforms/scripts/build_tcl.sh /d/tcl9 "$TCL_VERSION"
+      - name: Rust ${{ env.RUST_VERSION }} (GNU target)
+        run: |
+          rustup toolchain install "$RUST_VERSION-x86_64-pc-windows-gnu" --profile minimal
+          rustup default "$RUST_VERSION-x86_64-pc-windows-gnu"
+      - name: Package
+        env:
+          TCL_PREFIX: D:/tcl9
+        run: bash docs/plan/P9-release/scripts/package.sh "${VERSION#v}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: package-windows
+          path: dist/*
+
+  publish:
+    # macOS and Linux are required; the Windows zip is added when it built (the Windows
+    # port is still in progress, plan P7)
+    needs: [macos, linux, windows]
+    if: always() && needs.macos.result == 'success' && needs.linux.result == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - run: ls -l dist
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.event.inputs.version && format('v{0}', github.event.inputs.version) || github.ref_name }}
+          name: rMagic ${{ env.VERSION }}
+          draft: ${{ github.event_name == 'workflow_dispatch' }}
+          files: dist/*

@@ -1,0 +1,2 @@
+simcmd
+simcmd h

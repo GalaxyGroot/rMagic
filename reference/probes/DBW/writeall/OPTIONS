@@ -1,0 +1,4 @@
+(no option)	usage,doc	noarg.tcl	
+force	usage,doc,c	force.tcl	
+modified	c	modified.tcl	
+errors	c	errors.tcl	

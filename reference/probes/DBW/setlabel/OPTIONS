@@ -1,0 +1,5 @@
+text|layer|justify	c	basic.tcl	
+font|fontlist|size|rotate|offset	c	font.tcl	
+sticky (yes/no/true/false/on/off/1/0)	c	sticky.tcl	
+box	c	box.tcl	
+errors	c	errors.tcl	

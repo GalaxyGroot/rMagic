@@ -1,0 +1,48 @@
+exit: 0
+
+Magic 8.3 revision 717 - Compiled on Wed Dec 23 16:23:03 PST 2026.
+Starting magic under Tcl interpreter
+Using the terminal as the console.
+Using NULL graphics device.
+Input style lambda=1.0(gen): scaleFactor=100, multiplier=1
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+The following types are not handled by extraction and will be treated as non-electrical types:
+    bccdiffusion substrateopen glass 
+Processing system .magicrc file
+Switching to WIRING tool.
+Switching to NETLIST tool.
+Switching to PICK tool.
+Switching to BOX tool.
+Loading "<TMP>/probe.tcl" from command line.
+Cell tut11a read from current working directory
+Cell tut11b read from current working directory
+Scaled magic input cell tut11b geometry by factor of 2
+Recursively reading all cells at new scale.
+Cell tut11d read from current working directory
+Scaled magic input cell tut11d geometry by factor of 2
+== {load tut11b scaled 2} -> 0 {}
+== {select top cell} -> 0 {Topmost cell in the window}
+== {box values} -> 0 {-80 -120 274 0}
+Cell tut11c read from current working directory
+Input cell tut11c scales magic internal geometry by factor of 2
+Scaled magic input cell tut11c geometry by factor of 3
+Recursively reading all cells at new scale.
+== {load tut11c scaled 3 2} -> 0 {}
+== {select top cell} -> 0 {Topmost cell in the window}
+== {box values} -> 0 {-120 -180 548 60}
+== dump box values -> 0 {-120 -180 548 60}
+== dump cellname list self -> 0 tut11c
+== dump lsort [cellname list allcells] -> 0 {(UNNAMED) tut11a tut11b tut11c tut11d}
+== dump cellname list window -> 0 tut11c
+== dump what -list -> 0 {{} {} {{{Topmost cell in the window} tut11c}}}
+== dump drc list count total -> 0 0
+== dump windownames -> 0 0
+Writing 'tut11a'
+Writing 'tut11b'
+Writing 'tut11c'
+Writing 'tut11d'
+== dump writeall force -> 0 {}

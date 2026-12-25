@@ -1,0 +1,3 @@
+0 90 180 270 v 0v 90v 180v 270v h 0h 90h 180h 270h	c	numeric.tcl	
+N E S W FN FE FS FW (DEF names)	c	def.tcl	
+errors	c	errors.tcl	

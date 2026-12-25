@@ -1,0 +1,76 @@
+exit: 0
+
+Magic 8.3 revision 717 - Compiled on Wed Dec 23 16:23:03 PST 2026.
+Starting magic under Tcl interpreter
+Using the terminal as the console.
+Using NULL graphics device.
+Input style lambda=1.0(gen): scaleFactor=100, multiplier=1
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+The following types are not handled by extraction and will be treated as non-electrical types:
+    bccdiffusion substrateopen glass 
+Processing system .magicrc file
+Switching to WIRING tool.
+Switching to NETLIST tool.
+Switching to PICK tool.
+Switching to BOX tool.
+Loading "<TMP>/probe.tcl" from command line.
+Cell tut11a read from current working directory
+The "def" options are:
+    def read [filename]		read a DEF file filename[.def]
+    read [filename] -labels	read a DEF file with net labeling
+    read [filename] -annotate	read a DEF file for net annotation only
+
+    def     read [filename] -noblockage	read a DEF file (mask layers only).
+    def write [cell] [-allspecial]	write DEF for current or indicated cell
+    def writeall			(use "flatten -nosubckt" + "def write" instead)
+    def help                   	print this help information
+== {def bogus} -> 0 {}
+The "def" options are:
+    def read [filename]		read a DEF file filename[.def]
+    read [filename] -labels	read a DEF file with net labeling
+    read [filename] -annotate	read a DEF file for net annotation only
+
+    def     read [filename] -noblockage	read a DEF file (mask layers only).
+    def write [cell] [-allspecial]	write DEF for current or indicated cell
+    def writeall			(use "flatten -nosubckt" + "def write" instead)
+    def help                   	print this help information
+== {def read} -> 0 {}
+== {def read nosuchfile} -> 0 {}
+The "-units" option requires an argument.
+Generating DEF output x.def for cell tut11a:
+Diagnostic:  Write DEF header for cell tut11a
+Diagnostic:  Finding all components of cell tut11a
+Diagnostic:  Finding all pins of cell tut11a
+Diagnostic:  Finding all nets in cell tut11a
+(This can take a while!)
+== {def write x -units abc} -> 0 {}
+== dump box values -> 0 {}
+== dump cellname list self -> 0 tut11a
+== dump lsort [cellname list allcells] -> 0 {(UNNAMED) tut11a tut11b tut11c}
+== dump cellname list window -> 0 tut11a
+== dump what -list -> 0 {{} {} {}}
+== dump drc list count total -> 0 0
+== dump windownames -> 0 0
+Writing 'tut11a'
+Writing 'tut11b'
+Cell tut11b read from current working directory
+Writing 'tut11c'
+Cell tut11c read from current working directory
+Writing 'tut11d'
+Cell tut11d read from current working directory
+== dump writeall force -> 0 {}
+"bogus" isn't a valid def option.
+Cannot open input file <CAD_ROOT>/magic/tutorial/nosuchfile.def (No such file or directory).
+tut11a.ext, line 2: Cell was extracted using version 7.2 of the extractor.
+tut11a.ext, line 2:    It should be re-extracted.
+tut11b.ext, line 2: Cell was extracted using version 7.2 of the extractor.
+tut11b.ext, line 2:    It should be re-extracted.
+tut11d.ext, line 2: Cell was extracted using version 7.2 of the extractor.
+tut11d.ext, line 2:    It should be re-extracted.
+tut11c.ext, line 2: Cell was extracted using version 7.2 of the extractor.
+tut11c.ext, line 2:    It should be re-extracted.
+Box tool must be present

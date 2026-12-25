@@ -1,0 +1,5 @@
+channel xl yl xh yh [type NORMAL|HRIVER|VRIVER]	doc,c	channel.tcl	
+generate h|v [file]	doc	generate.tcl	
+route [netlist]|reset	doc	route.tcl	
+warn|nowarn|help	doc	settings.tcl	
+errors	c	errors.tcl	

@@ -1,0 +1,32 @@
+Patch: 0003-selenumlabels-use-after-free
+Why: SelEnumLabelsBase() walks SelectDef->cd_labels with selLabel = selLabel->lab_next
+  after calling the callback. With doMirror (SelEnumLabelsMirror, e.g. `setlabel text`)
+  the callback replaces selLabel in SelectDef (DBPutFontLabel + DBEraseLabelsByContent),
+  so lab_next is read from freed memory. The result depends on the allocator: C Magic
+  renamed only the first selected label, rmagic both. Fix: save the successor before
+  calling the callback. (Found by probe DBW/setlabel/basic: rmagic and C differed.)
+Affects: commands:DBW:setlabel (text, justify and the other mirrored setlabel options)
+Test: reference/probes/DBW/setlabel/basic.tcl
+Upstreamable: yes
+Approved: user, 2026-12-23 (U5: fix C memory bugs found while porting)
+
+--- a/select/selEnum.c	2026-12-23 15:34:14
++++ b/select/selEnum.c	2026-12-23 15:34:14
+@@ -802,10 +802,16 @@
+     if (foundNonEdit != NULL) *foundNonEdit = FALSE;
+ 
+     /* First of all, search through all of the selected labels. */
++
++    Label *nextLabel;
+ 
+     for (selLabel = SelectDef->cd_labels; selLabel != NULL;
+-	    selLabel = selLabel->lab_next)
++	    selLabel = nextLabel)
+     {
++	/* Save the successor first:  with doMirror the callback may replace
++	 * (erase and free) selLabel in SelectDef, e.g. "setlabel text".
++	 */
++	nextLabel = selLabel->lab_next;
+ 	if (!TTMaskHasType(layers, selLabel->lab_type)) continue;
+ 
+ 	/* Find the label corresponding to this one in the design. */

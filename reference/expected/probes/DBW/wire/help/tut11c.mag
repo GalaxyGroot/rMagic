@@ -1,0 +1,8 @@
+magic
+tech scmos
+timestamp 552706284
+use tut11d  tut11d_0
+timestamp 552706284
+transform 1 0 0 0 -1 -60
+box -17 -60 137 0
+<< end >>

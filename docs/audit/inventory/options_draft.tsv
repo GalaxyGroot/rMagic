@@ -1,0 +1,1271 @@
+command	option	sources	doc_page
+CMW/pushbutton	(no option)	usage,doc	yes
+CMW/pushbutton	left	c	yes
+CMW/pushbutton	middle	c	yes
+CMW/pushbutton	right	c	yes
+CMW/pushbutton	button	usage	yes
+CMW/pushbutton	errors	c	yes
+CMW/color	(no option)	usage	no
+CMW/color	color-	usage	no
+CMW/color	errors	c	no
+CMW/load	(no option)	usage,doc	yes
+CMW/load	techStyle	usage	yes
+CMW/load	errors	c	yes
+CMW/save	(no option)	usage,doc	yes
+CMW/save	techStyle	usage	yes
+CMW/save	errors	c	yes
+NM/add	(no option)	usage	no
+NM/add	abort	c	no
+NM/add	dnet	c	no
+NM/add	dterm	c	no
+NM/add	skip	c	no
+NM/add	term1	usage	no
+NM/add	errors	c	no
+NM/cleanup	(no option)	usage	no
+NM/cleanup	abort	c	no
+NM/cleanup	dnet	c	no
+NM/cleanup	dterm	c	no
+NM/cleanup	skip	c	no
+NM/cleanup	interactively	usage	no
+NM/cleanup	errors	c	no
+NM/cull	(no option)	usage	no
+NM/cull	remove	usage	no
+NM/cull	errors	c	no
+NM/dnet	(no option)	usage	no
+NM/dnet	name	usage	no
+NM/dnet	errors	c	no
+NM/dterm	(no option)	usage	no
+NM/dterm	name	usage	no
+NM/dterm	errors	c	no
+NM/extract	(no option)	usage,doc	yes
+NM/extract	all	doc	yes
+NM/extract	cell	doc	yes
+NM/extract	do|no	doc	yes
+NM/extract	capacitance	doc	yes
+NM/extract	coupling	doc	yes
+NM/extract	fringehalo	doc	yes
+NM/extract	lumped	doc	yes
+NM/extract	command.	doc	yes
+NM/extract	length	doc	yes
+NM/extract	adjust	doc	yes
+NM/extract	local	doc	yes
+NM/extract	labelcheck	doc	yes
+NM/extract	aliases	doc	yes
+NM/extract	halo	doc	yes
+NM/extract	help	doc	yes
+NM/extract	path	doc	yes
+NM/extract	parents	doc	yes
+NM/extract	showparents	doc	yes
+NM/extract	stepsize	doc	yes
+NM/extract	unique	doc	yes
+NM/extract	noports	doc	yes
+NM/extract	notopports	doc	yes
+NM/extract	warn	doc	yes
+NM/extract	generate	usage	yes
+NM/extract	errors	c	yes
+NM/find	(no option)	usage	no
+NM/find	pattern	usage	no
+NM/find	errors	c	no
+NM/flush	(no option)	usage,doc	yes
+NM/flush	netlist	usage	yes
+NM/flush	errors	c	yes
+NM/joinnets	(no option)	usage	no
+NM/joinnets	term1	usage	no
+NM/joinnets	errors	c	no
+NM/netlist	(no option)	usage,doc	yes
+NM/netlist	left	c	yes
+NM/netlist	middle	c	yes
+NM/netlist	right	c	yes
+NM/netlist	name	usage	yes
+NM/netlist	errors	c	yes
+NM/pushbutton	(no option)	usage,doc	yes
+NM/pushbutton	left	c	yes
+NM/pushbutton	middle	c	yes
+NM/pushbutton	right	c	yes
+NM/pushbutton	button	usage	yes
+NM/pushbutton	errors	c	yes
+NM/print	(no option)	usage	no
+NM/print	left	c	no
+NM/print	middle	c	no
+NM/print	right	c	no
+NM/print	name	usage	no
+NM/print	errors	c	no
+NM/ripup	(no option)	usage	no
+NM/ripup	netlist	usage	no
+NM/ripup	errors	c	no
+NM/savenetlist	(no option)	usage	no
+NM/savenetlist	errors	c	no
+NM/shownet	(no option)	usage	no
+NM/shownet	highlight	usage	no
+NM/shownet	errors	c	no
+NM/showterms	(no option)	usage	no
+NM/showterms	generate	usage	no
+NM/showterms	errors	c	no
+NM/trace	(no option)	usage	no
+NM/trace	name	usage	no
+NM/trace	errors	c	no
+NM/verify	(no option)	usage	no
+NM/verify	make	usage	no
+NM/verify	errors	c	no
+NM/writeall	(no option)	usage,doc	yes
+NM/writeall	write	usage	yes
+NM/writeall	errors	c	yes
+DBW/*coord	(no option)	usage	no
+DBW/*coord	show	usage	no
+DBW/*coord	errors	c	no
+DBW/*extract	(no option)	usage,doc	yes
+DBW/*extract	all	doc	yes
+DBW/*extract	cell	doc	yes
+DBW/*extract	do|no	doc	yes
+DBW/*extract	capacitance	doc	yes
+DBW/*extract	coupling	doc	yes
+DBW/*extract	fringehalo	doc	yes
+DBW/*extract	lumped	doc	yes
+DBW/*extract	command.	doc	yes
+DBW/*extract	length	doc	yes
+DBW/*extract	adjust	doc	yes
+DBW/*extract	local	doc	yes
+DBW/*extract	labelcheck	doc	yes
+DBW/*extract	aliases	doc	yes
+DBW/*extract	halo	doc	yes
+DBW/*extract	help	doc	yes
+DBW/*extract	path	doc	yes
+DBW/*extract	parents	doc	yes
+DBW/*extract	showparents	doc	yes
+DBW/*extract	stepsize	doc	yes
+DBW/*extract	unique	doc	yes
+DBW/*extract	noports	doc	yes
+DBW/*extract	notopports	doc	yes
+DBW/*extract	warn	doc	yes
+DBW/*extract	errors	c	yes
+DBW/*plow	(no option)	usage,doc	yes
+DBW/*plow	errors	c	yes
+DBW/*psearch	(no option)	usage	no
+DBW/*psearch	plane	usage	no
+DBW/*psearch	errors	c	no
+DBW/*showmem	(no option)	usage	no
+DBW/*showmem	errors	c	no
+DBW/*showtech	(no option)	usage	no
+DBW/*showtech	errors	c	no
+DBW/*tilestats	(no option)	usage	no
+DBW/*tilestats	errors	c	no
+DBW/*tsearch	(no option)	usage	no
+DBW/*tsearch	plane	usage	no
+DBW/*tsearch	errors	c	no
+DBW/*watch	(no option)	usage	no
+DBW/*watch	plane	usage	no
+DBW/*watch	errors	c	no
+DBW/addpath	(no option)	usage,doc	yes
+DBW/addpath	path	usage	yes
+DBW/addpath	errors	c	yes
+DBW/antennacheck	(no option)	usage,doc	yes
+DBW/antennacheck	[run]	c	yes
+DBW/antennacheck	use	c	yes
+DBW/antennacheck	debug	c	yes
+DBW/antennacheck	help	c	yes
+DBW/antennacheck	path	usage	yes
+DBW/antennacheck	errors	c	yes
+DBW/archive	(no option)	usage,doc	yes
+DBW/archive	write	usage,c	yes
+DBW/archive	writeall	c	yes
+DBW/archive	read	usage,c	yes
+DBW/archive	readref	c	yes
+DBW/archive	errors	c	yes
+DBW/array	(no option)	usage,doc	yes
+DBW/array	count	doc,c	yes
+DBW/array	width	doc,c	yes
+DBW/array	height	doc,c	yes
+DBW/array	pitch	doc,c	yes
+DBW/array	position	doc,c	yes
+DBW/array	help	doc,c	yes
+DBW/array	xsize	usage,doc	yes
+DBW/array	xlo	doc	yes
+DBW/array	errors	c	yes
+DBW/box	(no option)	usage,doc	yes
+DBW/box	width	doc,c	yes
+DBW/box	height	doc,c	yes
+DBW/box	size	doc,c	yes
+DBW/box	position	doc,c	yes
+DBW/box	values	doc,c	yes
+DBW/box	remove	doc,c	yes
+DBW/box	select	c	yes
+DBW/box	move	doc,c	yes
+DBW/box	grow	doc,c	yes
+DBW/box	shrink	doc,c	yes
+DBW/box	corner	doc,c	yes
+DBW/box	exists	doc,c	yes
+DBW/box	help	doc,c	yes
+DBW/box	dir	usage	yes
+DBW/box	errors	c	yes
+DBW/cellname	(no option)	usage,doc	yes
+DBW/cellname	children	c	yes
+DBW/cellname	parents	c	yes
+DBW/cellname	exists	c	yes
+DBW/cellname	self	c	yes
+DBW/cellname	instances	c	yes
+DBW/cellname	childinst	c	yes
+DBW/cellname	celldef	c	yes
+DBW/cellname	allcells	c	yes
+DBW/cellname	topcells	c	yes
+DBW/cellname	window	c	yes
+DBW/cellname	create	doc,c	yes
+DBW/cellname	delete	doc,c	yes
+DBW/cellname	dereference	doc,c	yes
+DBW/cellname	filepath	doc,c	yes
+DBW/cellname	flags	doc,c	yes
+DBW/cellname	timestamp	doc,c	yes
+DBW/cellname	lock	c	yes
+DBW/cellname	unlock	c	yes
+DBW/cellname	property	c	yes
+DBW/cellname	abutment	c	yes
+DBW/cellname	orientation	c	yes
+DBW/cellname	position	c	yes
+DBW/cellname	rename	doc,c	yes
+DBW/cellname	writeable	doc,c	yes
+DBW/cellname	modified	c	yes
+DBW/cellname	list	usage	yes
+DBW/cellname	errors	c	yes
+DBW/clockwise	(no option)	usage,doc	yes
+DBW/clockwise	deg	usage	yes
+DBW/clockwise	errors	c	yes
+DBW/contact	(no option)	usage,doc	yes
+DBW/contact	type	usage	yes
+DBW/contact	errors	c	yes
+DBW/copy	(no option)	usage,doc	yes
+DBW/copy	to	doc	yes
+DBW/copy	dir	usage	yes
+DBW/copy	errors	c	yes
+DBW/corner	(no option)	usage,doc	yes
+DBW/corner	d1	usage	yes
+DBW/corner	errors	c	yes
+DBW/crash	(no option)	usage,doc	yes
+DBW/crash	save	usage,c	yes
+DBW/crash	recover	usage,c	yes
+DBW/crash	errors	c	yes
+DBW/crosshair	(no option)	usage,doc	yes
+DBW/crosshair	x	usage	yes
+DBW/crosshair	errors	c	yes
+DBW/delete	(no option)	usage,doc	yes
+DBW/delete	delete	usage	yes
+DBW/delete	errors	c	yes
+DBW/down	(no option)	usage,doc	yes
+DBW/down	load	usage	yes
+DBW/down	errors	c	yes
+DBW/drc	(no option)	usage,doc	yes
+DBW/drc	*flatcheck	c	yes
+DBW/drc	*halo	c	yes
+DBW/drc	*showint	c	yes
+DBW/drc	*stepsize	c	yes
+DBW/drc	catchup	doc,c	yes
+DBW/drc	check	doc,c	yes
+DBW/drc	count	doc,c	yes
+DBW/drc	euclidean	doc,c	yes
+DBW/drc	find	doc,c	yes
+DBW/drc	help	doc,c	yes
+DBW/drc	ignore	doc,c	yes
+DBW/drc	off	doc,c	yes
+DBW/drc	on	doc,c	yes
+DBW/drc	status	doc,c	yes
+DBW/drc	style	doc,c	yes
+DBW/drc	printrules	doc,c	yes
+DBW/drc	rulestats	doc,c	yes
+DBW/drc	statistics	doc,c	yes
+DBW/drc	why	doc,c	yes
+DBW/drc	errors	c	yes
+DBW/drop	(no option)	usage,doc	yes
+DBW/drop	layers	usage	yes
+DBW/drop	errors	c	yes
+DBW/dump	(no option)	usage,doc	yes
+DBW/dump	cell	usage	yes
+DBW/dump	errors	c	yes
+DBW/edit	(no option)	usage,doc	yes
+DBW/edit	use	usage	yes
+DBW/edit	errors	c	yes
+DBW/element	(no option)	usage,doc	yes
+DBW/element	add	doc,c	yes
+DBW/element	delete	doc,c	yes
+DBW/element	configure	doc,c	yes
+DBW/element	names	doc,c	yes
+DBW/element	inbox	doc,c	yes
+DBW/element	help	doc,c	yes
+DBW/element	line	doc	yes
+DBW/element	rectangle	doc	yes
+DBW/element	text	doc	yes
+DBW/element	style	doc	yes
+DBW/element	position	doc	yes
+DBW/element	flags	doc	yes
+DBW/element	temporary	doc	yes
+DBW/element	persistent	doc	yes
+DBW/element	xlarge	doc	yes
+DBW/element	direction	doc	yes
+DBW/element	halfx,	doc	yes
+DBW/element	exactx,	doc	yes
+DBW/element	arrowtop,	doc	yes
+DBW/element	plaintop,	doc	yes
+DBW/element	errors	c	yes
+DBW/erase	(no option)	usage,doc	yes
+DBW/erase	layers	usage	yes
+DBW/erase	errors	c	yes
+DBW/expand	(no option)	usage,doc	yes
+DBW/expand	selection	c	yes
+DBW/expand	surround	c	yes
+DBW/expand	overlap	c	yes
+DBW/expand	all	c	yes
+DBW/expand	toggle	usage	yes
+DBW/expand	errors	c	yes
+DBW/ext	(no option)	usage,doc	yes
+DBW/ext	all	doc,c	yes
+DBW/ext	dup	c	yes
+DBW/ext	fets	c	yes
+DBW/ext	labels	c	yes
+DBW/ext	cell	doc	yes
+DBW/ext	do|no	doc	yes
+DBW/ext	capacitance	doc	yes
+DBW/ext	coupling	doc	yes
+DBW/ext	fringehalo	doc	yes
+DBW/ext	lumped	doc	yes
+DBW/ext	command.	doc	yes
+DBW/ext	length	doc	yes
+DBW/ext	adjust	doc	yes
+DBW/ext	local	doc	yes
+DBW/ext	labelcheck	doc	yes
+DBW/ext	aliases	doc	yes
+DBW/ext	halo	doc	yes
+DBW/ext	help	doc	yes
+DBW/ext	path	doc	yes
+DBW/ext	parents	doc	yes
+DBW/ext	showparents	doc	yes
+DBW/ext	stepsize	doc	yes
+DBW/ext	unique	doc	yes
+DBW/ext	noports	doc	yes
+DBW/ext	notopports	doc	yes
+DBW/ext	warn	doc	yes
+DBW/ext	errors	c	yes
+DBW/extract	(no option)	usage,doc	yes
+DBW/extract	all	doc,c	yes
+DBW/extract	dup	c	yes
+DBW/extract	fets	c	yes
+DBW/extract	labels	c	yes
+DBW/extract	cell	doc	yes
+DBW/extract	do|no	doc	yes
+DBW/extract	capacitance	doc	yes
+DBW/extract	coupling	doc	yes
+DBW/extract	fringehalo	doc	yes
+DBW/extract	lumped	doc	yes
+DBW/extract	command.	doc	yes
+DBW/extract	length	doc	yes
+DBW/extract	adjust	doc	yes
+DBW/extract	local	doc	yes
+DBW/extract	labelcheck	doc	yes
+DBW/extract	aliases	doc	yes
+DBW/extract	halo	doc	yes
+DBW/extract	help	doc	yes
+DBW/extract	path	doc	yes
+DBW/extract	parents	doc	yes
+DBW/extract	showparents	doc	yes
+DBW/extract	stepsize	doc	yes
+DBW/extract	unique	doc	yes
+DBW/extract	noports	doc	yes
+DBW/extract	notopports	doc	yes
+DBW/extract	warn	doc	yes
+DBW/extract	errors	c	yes
+DBW/extresist	(no option)	usage,doc	yes
+DBW/extresist	off	c	yes
+DBW/extresist	on	c	yes
+DBW/extresist	errors	c	yes
+DBW/feedback	(no option)	usage,doc	yes
+DBW/feedback	add	c	yes
+DBW/feedback	clear	c	yes
+DBW/feedback	count	c	yes
+DBW/feedback	find	c	yes
+DBW/feedback	help	c	yes
+DBW/feedback	save	c	yes
+DBW/feedback	why	c	yes
+DBW/feedback	errors	c	yes
+DBW/fill	(no option)	usage,doc	yes
+DBW/fill	dir	usage	yes
+DBW/fill	errors	c	yes
+DBW/findbox	(no option)	usage,doc	yes
+DBW/findbox	zoom	usage	yes
+DBW/findbox	errors	c	yes
+DBW/findlabel	(no option)	usage,doc	yes
+DBW/findlabel	lab	usage	yes
+DBW/findlabel	errors	c	yes
+DBW/flatten	(no option)	usage,doc	yes
+DBW/flatten	destname	usage	yes
+DBW/flatten	errors	c	yes
+DBW/flush	(no option)	usage,doc	yes
+DBW/flush	no	c	yes
+DBW/flush	yes	c	yes
+DBW/flush	cellname	usage	yes
+DBW/flush	errors	c	yes
+DBW/get	(no option)	usage,doc	yes
+DBW/get	errors	c	yes
+DBW/getcell	(no option)	usage,doc	yes
+DBW/getcell	v	doc	yes
+DBW/getcell	h	doc	yes
+DBW/getcell	cell	usage	yes
+DBW/getcell	errors	c	yes
+DBW/goto	(no option)	usage,doc	yes
+DBW/goto	nodename	usage	yes
+DBW/goto	errors	c	yes
+DBW/grid	(no option)	usage,doc	yes
+DBW/grid	box	c	yes
+DBW/grid	help	c	yes
+DBW/grid	multiple	c	yes
+DBW/grid	off	c	yes
+DBW/grid	on	c	yes
+DBW/grid	state	c	yes
+DBW/grid	toggle	c	yes
+DBW/grid	what	c	yes
+DBW/grid	xSpacing	usage	yes
+DBW/grid	errors	c	yes
+DBW/id	(no option)	usage	no
+DBW/id	errors	c	no
+DBW/identify	(no option)	usage,doc	yes
+DBW/identify	use_id	usage	yes
+DBW/identify	errors	c	yes
+DBW/instance	(no option)	usage,doc	yes
+DBW/instance	children	c	yes
+DBW/instance	parents	c	yes
+DBW/instance	exists	c	yes
+DBW/instance	self	c	yes
+DBW/instance	instances	c	yes
+DBW/instance	childinst	c	yes
+DBW/instance	celldef	c	yes
+DBW/instance	allcells	c	yes
+DBW/instance	topcells	c	yes
+DBW/instance	window	c	yes
+DBW/instance	create	c	yes
+DBW/instance	delete	c	yes
+DBW/instance	dereference	c	yes
+DBW/instance	filepath	c	yes
+DBW/instance	flags	c	yes
+DBW/instance	timestamp	c	yes
+DBW/instance	lock	c	yes
+DBW/instance	unlock	c	yes
+DBW/instance	property	c	yes
+DBW/instance	abutment	c	yes
+DBW/instance	orientation	doc,c	yes
+DBW/instance	position	doc,c	yes
+DBW/instance	rename	c	yes
+DBW/instance	writeable	c	yes
+DBW/instance	modified	c	yes
+DBW/instance	lock|unlock	doc	yes
+DBW/instance	list	usage	yes
+DBW/instance	errors	c	yes
+DBW/label	(no option)	usage,doc	yes
+DBW/label	str	usage	yes
+DBW/label	errors	c	yes
+DBW/load	(no option)	usage,doc	yes
+DBW/load	-nowindow	c	yes
+DBW/load	-dereference	c	yes
+DBW/load	-force	c	yes
+DBW/load	-quiet	c	yes
+DBW/load	-silent	c	yes
+DBW/load	-fail	c	yes
+DBW/load	cellname	usage	yes
+DBW/load	errors	c	yes
+DBW/locking	(no option)	usage,doc	yes
+DBW/locking	disable	usage,c	yes
+DBW/locking	no	c	yes
+DBW/locking	false	c	yes
+DBW/locking	off	c	yes
+DBW/locking	0	c	yes
+DBW/locking	enable	usage,c	yes
+DBW/locking	yes	c	yes
+DBW/locking	true	c	yes
+DBW/locking	on	c	yes
+DBW/locking	1	c	yes
+DBW/locking	errors	c	yes
+DBW/move	(no option)	usage,doc	yes
+DBW/move	to	doc	yes
+DBW/move	dir	usage	yes
+DBW/move	errors	c	yes
+DBW/netlist	(no option)	usage,doc	yes
+DBW/netlist	help	c	yes
+DBW/netlist	select	c	yes
+DBW/netlist	join	c	yes
+DBW/netlist	terminal	c	yes
+DBW/netlist	errors	c	yes
+DBW/orient	(no option)	usage,doc	yes
+DBW/orient	0	c	yes
+DBW/orient	90	c	yes
+DBW/orient	180	c	yes
+DBW/orient	270	c	yes
+DBW/orient	v	c	yes
+DBW/orient	0v	c	yes
+DBW/orient	90v	c	yes
+DBW/orient	180v	c	yes
+DBW/orient	270v	c	yes
+DBW/orient	h	c	yes
+DBW/orient	0h	c	yes
+DBW/orient	90h	c	yes
+DBW/orient	180h	c	yes
+DBW/orient	270h	c	yes
+DBW/orient	N	c	yes
+DBW/orient	E	c	yes
+DBW/orient	S	c	yes
+DBW/orient	W	c	yes
+DBW/orient	FN	c	yes
+DBW/orient	FE	c	yes
+DBW/orient	FS	c	yes
+DBW/orient	FW	c	yes
+DBW/orient	orientation	usage	yes
+DBW/orient	errors	c	yes
+DBW/paint	(no option)	usage,doc	yes
+DBW/paint	layers	usage	yes
+DBW/paint	cursor	usage	yes
+DBW/paint	errors	c	yes
+DBW/path	(no option)	usage,doc	yes
+DBW/path	search	usage,c	yes
+DBW/path	cell	usage,c	yes
+DBW/path	sys	usage,c	yes
+DBW/path	help	c	yes
+DBW/path	errors	c	yes
+DBW/plow	(no option)	usage,doc	yes
+DBW/plow	boundary	c	yes
+DBW/plow	help	c	yes
+DBW/plow	horizon	c	yes
+DBW/plow	jogs	c	yes
+DBW/plow	,	c	yes
+DBW/plow	errors	c	yes
+DBW/port	(no option)	usage,doc	yes
+DBW/port	class	c	yes
+DBW/port	use	c	yes
+DBW/port	shape	c	yes
+DBW/port	index	usage,c	yes
+DBW/port	equivalent	c	yes
+DBW/port	exists	c	yes
+DBW/port	connections	c	yes
+DBW/port	first	c	yes
+DBW/port	next	c	yes
+DBW/port	last	c	yes
+DBW/port	make	c	yes
+DBW/port	makeall	c	yes
+DBW/port	name	c	yes
+DBW/port	remove	c	yes
+DBW/port	renumber	c	yes
+DBW/port	check	c	yes
+DBW/port	help	c	yes
+DBW/port	errors	c	yes
+DBW/polygon	(no option)	usage,doc	yes
+DBW/polygon	type	usage	yes
+DBW/polygon	errors	c	yes
+DBW/property	(no option)	usage,doc	yes
+DBW/property	name	usage	yes
+DBW/property	errors	c	yes
+DBW/rotate	(no option)	usage,doc	yes
+DBW/rotate	errors	c	yes
+DBW/random	(no option)	usage,doc	yes
+DBW/random	seed	usage	yes
+DBW/random	errors	c	yes
+DBW/save	(no option)	usage,doc	yes
+DBW/save	filename	usage	yes
+DBW/save	errors	c	yes
+DBW/scalegrid	(no option)	usage,doc	yes
+DBW/scalegrid	a	usage	yes
+DBW/scalegrid	errors	c	yes
+DBW/see	(no option)	usage,doc	yes
+DBW/see	no	usage	yes
+DBW/see	errors	c	yes
+DBW/select	(no option)	usage,doc	yes
+DBW/select	area	c	yes
+DBW/select	visible	c	yes
+DBW/select	cell	c	yes
+DBW/select	labels	c	yes
+DBW/select	intersection	c	yes
+DBW/select	clear	c	yes
+DBW/select	flat	c	yes
+DBW/select	help	c	yes
+DBW/select	keep	c	yes
+DBW/select	move	c	yes
+DBW/select	pick	c	yes
+DBW/select	save	c	yes
+DBW/select	feedback	c	yes
+DBW/select	bbox	c	yes
+DBW/select	box	c	yes
+DBW/select	chunk	c	yes
+DBW/select	region	c	yes
+DBW/select	net	c	yes
+DBW/select	short	c	yes
+DBW/select	errors	c	yes
+DBW/setlabel	(no option)	usage,doc	yes
+DBW/setlabel	no	c	yes
+DBW/setlabel	false	c	yes
+DBW/setlabel	off	c	yes
+DBW/setlabel	0	c	yes
+DBW/setlabel	yes	c	yes
+DBW/setlabel	true	c	yes
+DBW/setlabel	on	c	yes
+DBW/setlabel	1	c	yes
+DBW/setlabel	box	doc	yes
+DBW/setlabel	font	doc	yes
+DBW/setlabel	fontlist	doc	yes
+DBW/setlabel	justify	doc	yes
+DBW/setlabel	layer	doc	yes
+DBW/setlabel	offset	doc	yes
+DBW/setlabel	rotate	doc	yes
+DBW/setlabel	size	doc	yes
+DBW/setlabel	sticky	doc	yes
+DBW/setlabel	text	doc	yes
+DBW/setlabel	errors	c	yes
+DBW/shell	(no option)	usage,doc	yes
+DBW/shell	command	usage	yes
+DBW/shell	errors	c	yes
+DBW/sideways	(no option)	usage,doc	yes
+DBW/sideways	flip	usage	yes
+DBW/sideways	errors	c	yes
+DBW/snap	(no option)	usage,doc	yes
+DBW/snap	off	c	yes
+DBW/snap	internal	usage,c	yes
+DBW/snap	lambda	usage,c	yes
+DBW/snap	grid	c	yes
+DBW/snap	user	usage,c	yes
+DBW/snap	on	c	yes
+DBW/snap	list	c	yes
+DBW/snap	errors	c	yes
+DBW/straighten	(no option)	usage,doc	yes
+DBW/straighten	direction	usage	yes
+DBW/straighten	errors	c	yes
+DBW/stretch	(no option)	usage,doc	yes
+DBW/stretch	dir	usage	yes
+DBW/stretch	errors	c	yes
+DBW/tech	(no option)	usage,doc	yes
+DBW/tech	no	c	yes
+DBW/tech	yes	c	yes
+DBW/tech	load	doc	yes
+DBW/tech	help	doc	yes
+DBW/tech	name	doc	yes
+DBW/tech	filename	doc	yes
+DBW/tech	version	doc	yes
+DBW/tech	lambda	doc	yes
+DBW/tech	planes	doc	yes
+DBW/tech	layers	doc	yes
+DBW/tech	drc	doc	yes
+DBW/tech	width	doc	yes
+DBW/tech	spacing	doc	yes
+DBW/tech	errors	c	yes
+DBW/tool	(no option)	usage,doc	yes
+DBW/tool	name	usage	yes
+DBW/tool	info	usage	yes
+DBW/tool	errors	c	yes
+DBW/unexpand	(no option)	usage,doc	yes
+DBW/unexpand	selection	c	yes
+DBW/unexpand	surround	c	yes
+DBW/unexpand	overlap	c	yes
+DBW/unexpand	all	c	yes
+DBW/unexpand	unexpand	usage	yes
+DBW/unexpand	errors	c	yes
+DBW/units	(no option)	usage,doc	yes
+DBW/units	default	c	yes
+DBW/units	internal	c	yes
+DBW/units	lambda	c	yes
+DBW/units	grid	c	yes
+DBW/units	user	c	yes
+DBW/units	microns	c	yes
+DBW/units	list	c	yes
+DBW/units	print	c	yes
+DBW/units	noprint	c	yes
+DBW/units	type	usage	yes
+DBW/units	errors	c	yes
+DBW/upsidedown	(no option)	usage,doc	yes
+DBW/upsidedown	flip	usage	yes
+DBW/upsidedown	errors	c	yes
+DBW/what	(no option)	usage,doc	yes
+DBW/what	print	usage	yes
+DBW/what	errors	c	yes
+DBW/wire	(no option)	usage,doc	yes
+DBW/wire	decrement	c	yes
+DBW/wire	help	c	yes
+DBW/wire	horizontal	c	yes
+DBW/wire	increment	c	yes
+DBW/wire	leg	c	yes
+DBW/wire	show	c	yes
+DBW/wire	switch	c	yes
+DBW/wire	type	c	yes
+DBW/wire	values	c	yes
+DBW/wire	vertical	c	yes
+DBW/wire	width	c	yes
+DBW/wire	segment	c	yes
+DBW/wire	paint	c	yes
+DBW/wire	errors	c	yes
+DBW/writeall	(no option)	usage,doc	yes
+DBW/writeall	force	usage,c	yes
+DBW/writeall	modified	c	yes
+DBW/writeall	errors	c	yes
+DBW/xload	(no option)	usage,doc	yes
+DBW/xload	cellname	usage	yes
+DBW/xload	errors	c	yes
+DBW/xor	(no option)	usage,doc	yes
+DBW/xor	destname	usage	yes
+DBW/xor	errors	c	yes
+DBW/cif	(no option)	usage,doc	yes
+DBW/cif	default	doc,c	yes
+DBW/cif	none	doc,c	yes
+DBW/cif	align	doc,c	yes
+DBW/cif	limit	doc,c	yes
+DBW/cif	redirect	doc,c	yes
+DBW/cif	help	doc,c	yes
+DBW/cif	arealabels	doc	yes
+DBW/cif	idcell	doc	yes
+DBW/cif	scale	doc	yes
+DBW/cif	rescale	doc	yes
+DBW/cif	warning	doc	yes
+DBW/cif	polygon	doc	yes
+DBW/cif	paint	doc	yes
+DBW/cif	see	doc	yes
+DBW/cif	statistics	doc	yes
+DBW/cif	prefix	doc	yes
+DBW/cif	flat	doc	yes
+DBW/cif	read	doc	yes
+DBW/cif	write	doc	yes
+DBW/cif	errors	c	yes
+DBW/calma	(no option)	usage,doc	yes
+DBW/calma	.gds	c	yes
+DBW/calma	.gds.gz	c	yes
+DBW/calma	.gds2	c	yes
+DBW/calma	.strm	c	yes
+DBW/calma	help	doc	yes
+DBW/calma	read	doc	yes
+DBW/calma	warning	doc	yes
+DBW/calma	default	doc	yes
+DBW/calma	align	doc	yes
+DBW/calma	limit	doc	yes
+DBW/calma	redirect	doc	yes
+DBW/calma	none	doc	yes
+DBW/calma	write	doc	yes
+DBW/calma	datestamp	doc	yes
+DBW/calma	drccheck	doc	yes
+DBW/calma	flatglob	doc	yes
+DBW/calma	flatten	doc	yes
+DBW/calma	magscale	doc	yes
+DBW/calma	maskhints	doc	yes
+DBW/calma	noduplicates	doc	yes
+DBW/calma	ordering	doc	yes
+DBW/calma	polygon	doc	yes
+DBW/calma	readonly	doc	yes
+DBW/calma	rescale	doc	yes
+DBW/calma	savepaths	doc	yes
+DBW/calma	stripglob	doc	yes
+DBW/calma	unique	doc	yes
+DBW/calma	abstract	doc	yes
+DBW/calma	addendum	doc	yes
+DBW/calma	arrays	doc	yes
+DBW/calma	compress	doc	yes
+DBW/calma	contacts	doc	yes
+DBW/calma	labels	doc	yes
+DBW/calma	library	doc	yes
+DBW/calma	lower	doc	yes
+DBW/calma	merge	doc	yes
+DBW/calma	nodatestamp	doc	yes
+DBW/calma	properties	doc	yes
+DBW/calma	undefined	doc	yes
+DBW/calma	errors	c	yes
+DBW/gds	(no option)	usage,doc	yes
+DBW/gds	.gds	c	yes
+DBW/gds	.gds.gz	c	yes
+DBW/gds	.gds2	c	yes
+DBW/gds	.strm	c	yes
+DBW/gds	help	doc	yes
+DBW/gds	read	doc	yes
+DBW/gds	warning	doc	yes
+DBW/gds	default	doc	yes
+DBW/gds	align	doc	yes
+DBW/gds	limit	doc	yes
+DBW/gds	redirect	doc	yes
+DBW/gds	none	doc	yes
+DBW/gds	write	doc	yes
+DBW/gds	datestamp	doc	yes
+DBW/gds	drccheck	doc	yes
+DBW/gds	flatglob	doc	yes
+DBW/gds	flatten	doc	yes
+DBW/gds	magscale	doc	yes
+DBW/gds	maskhints	doc	yes
+DBW/gds	noduplicates	doc	yes
+DBW/gds	ordering	doc	yes
+DBW/gds	polygon	doc	yes
+DBW/gds	readonly	doc	yes
+DBW/gds	rescale	doc	yes
+DBW/gds	savepaths	doc	yes
+DBW/gds	stripglob	doc	yes
+DBW/gds	unique	doc	yes
+DBW/gds	abstract	doc	yes
+DBW/gds	addendum	doc	yes
+DBW/gds	arrays	doc	yes
+DBW/gds	compress	doc	yes
+DBW/gds	contacts	doc	yes
+DBW/gds	labels	doc	yes
+DBW/gds	library	doc	yes
+DBW/gds	lower	doc	yes
+DBW/gds	merge	doc	yes
+DBW/gds	nodatestamp	doc	yes
+DBW/gds	properties	doc	yes
+DBW/gds	undefined	doc	yes
+DBW/gds	errors	c	yes
+DBW/splitpaint	(no option)	usage,doc	yes
+DBW/splitpaint	dir	usage	yes
+DBW/splitpaint	errors	c	yes
+DBW/spliterase	(no option)	usage,doc	yes
+DBW/spliterase	dir	usage	yes
+DBW/spliterase	errors	c	yes
+DBW/exttosim	(no option)	usage	no
+DBW/exttosim	errors	c	no
+DBW/ext2sim	(no option)	usage,doc	yes
+DBW/ext2sim	alias	doc	yes
+DBW/ext2sim	labels	doc	yes
+DBW/ext2sim	default	doc	yes
+DBW/ext2sim	format	doc	yes
+DBW/ext2sim	rthresh	doc	yes
+DBW/ext2sim	cthresh	doc	yes
+DBW/ext2sim	merge	doc	yes
+DBW/ext2sim	conservative	doc	yes
+DBW/ext2sim	aggressive	doc	yes
+DBW/ext2sim	none	doc	yes
+DBW/ext2sim	extresist	doc	yes
+DBW/ext2sim	help	doc	yes
+DBW/ext2sim	errors	c	yes
+DBW/exttospice	(no option)	usage	no
+DBW/exttospice	errors	c	no
+DBW/ext2spice	(no option)	usage,doc	yes
+DBW/ext2spice	default	doc	yes
+DBW/ext2spice	format	doc	yes
+DBW/ext2spice	rthresh	doc	yes
+DBW/ext2spice	cthresh	doc	yes
+DBW/ext2spice	merge	doc	yes
+DBW/ext2spice	conservative	doc	yes
+DBW/ext2spice	aggressive	doc	yes
+DBW/ext2spice	none	doc	yes
+DBW/ext2spice	extresist	doc	yes
+DBW/ext2spice	resistor	doc	yes
+DBW/ext2spice	subcircuit	doc	yes
+DBW/ext2spice	scale	doc	yes
+DBW/ext2spice	short	doc	yes
+DBW/ext2spice	hierarchy	doc	yes
+DBW/ext2spice	blackbox	doc	yes
+DBW/ext2spice	renumber	doc	yes
+DBW/ext2spice	global	doc	yes
+DBW/ext2spice	cellname	doc	yes
+DBW/ext2spice	lvs	doc	yes
+DBW/ext2spice	help	doc	yes
+DBW/ext2spice	errors	c	yes
+DBW/history	(no option)	usage	no
+DBW/history	print	usage	no
+DBW/history	errors	c	no
+DBW/makesw	(no option)	usage	no
+DBW/makesw	errors	c	no
+DBW/sgraph	(no option)	usage	no
+DBW/sgraph	errors	c	no
+DBW/getnode	(no option)	usage,doc	yes
+DBW/getnode	errors	c	yes
+DBW/rsim	(no option)	usage	no
+DBW/rsim	errors	c	no
+DBW/simcmd	(no option)	usage	no
+DBW/simcmd	errors	c	no
+DBW/startrsim	(no option)	usage	no
+DBW/startrsim	errors	c	no
+DBW/plot	(no option)	usage,doc	yes
+DBW/plot	,	c	yes
+DBW/plot	postscript	doc	yes
+DBW/plot	pnm	doc	yes
+DBW/plot	svg	doc	yes
+DBW/plot	versatec	doc	yes
+DBW/plot	parameters	doc	yes
+DBW/plot	help	doc	yes
+DBW/plot	type	usage	yes
+DBW/plot	errors	c	yes
+DBW/lef	(no option)	usage,doc	yes
+DBW/lef	read	c	yes
+DBW/lef	write	c	yes
+DBW/lef	writeall	c	yes
+DBW/lef	nocheck	c	yes
+DBW/lef	datestamp	c	yes
+DBW/lef	help	c	yes
+DBW/lef	errors	c	yes
+DBW/def	(no option)	usage,doc	yes
+DBW/def	read	c	yes
+DBW/def	write	doc,c	yes
+DBW/def	writeall	c	yes
+DBW/def	nocheck	c	yes
+DBW/def	datestamp	c	yes
+DBW/def	help	doc,c	yes
+DBW/def	errors	c	yes
+DBW/*garoute	(no option)	usage,doc	yes
+DBW/*garoute	NORMAL	c	yes
+DBW/*garoute	HRIVER	c	yes
+DBW/*garoute	VRIVER	c	yes
+DBW/*garoute	errors	c	yes
+DBW/*groute	(no option)	usage	no
+DBW/*groute	NORMAL	c	no
+DBW/*groute	HRIVER	c	no
+DBW/*groute	VRIVER	c	no
+DBW/*groute	errors	c	no
+DBW/*iroute	(no option)	usage,doc	yes
+DBW/*iroute	NORMAL	c	yes
+DBW/*iroute	HRIVER	c	yes
+DBW/*iroute	VRIVER	c	yes
+DBW/*iroute	contacts	doc	yes
+DBW/*iroute	help	doc	yes
+DBW/*iroute	layers	doc	yes
+DBW/*iroute	search	doc	yes
+DBW/*iroute	spacings	doc	yes
+DBW/*iroute	verbosity	doc	yes
+DBW/*iroute	version	doc	yes
+DBW/*iroute	wizard	doc	yes
+DBW/*iroute	errors	c	yes
+DBW/*mzroute	(no option)	usage	no
+DBW/*mzroute	NORMAL	c	no
+DBW/*mzroute	HRIVER	c	no
+DBW/*mzroute	VRIVER	c	no
+DBW/*mzroute	errors	c	no
+DBW/*seeflags	(no option)	usage	no
+DBW/*seeflags	flag	usage	no
+DBW/*seeflags	errors	c	no
+DBW/channels	(no option)	usage,doc	yes
+DBW/channels	NORMAL	c	yes
+DBW/channels	HRIVER	c	yes
+DBW/channels	VRIVER	c	yes
+DBW/channels	see	usage	yes
+DBW/channels	errors	c	yes
+DBW/garoute	(no option)	usage,doc	yes
+DBW/garoute	NORMAL	c	yes
+DBW/garoute	HRIVER	c	yes
+DBW/garoute	VRIVER	c	yes
+DBW/garoute	errors	c	yes
+DBW/iroute	(no option)	usage,doc	yes
+DBW/iroute	*checks	c	yes
+DBW/iroute	*debug	c	yes
+DBW/iroute	*file	c	yes
+DBW/iroute	*map	c	yes
+DBW/iroute	*showcolumns	c	yes
+DBW/iroute	*showfinal	c	yes
+DBW/iroute	end	c	yes
+DBW/iroute	help	doc,c	yes
+DBW/iroute	jog	c	yes
+DBW/iroute	metal	c	yes
+DBW/iroute	netlist	c	yes
+DBW/iroute	obstacle	c	yes
+DBW/iroute	origin	c	yes
+DBW/iroute	stats	c	yes
+DBW/iroute	settings	c	yes
+DBW/iroute	steady	c	yes
+DBW/iroute	tech	c	yes
+DBW/iroute	vias	c	yes
+DBW/iroute	viamin	c	yes
+DBW/iroute	mazestems	c	yes
+DBW/iroute	contacts	doc	yes
+DBW/iroute	layers	doc	yes
+DBW/iroute	search	doc	yes
+DBW/iroute	spacings	doc	yes
+DBW/iroute	verbosity	doc	yes
+DBW/iroute	version	doc	yes
+DBW/iroute	wizard	doc	yes
+DBW/iroute	errors	c	yes
+DBW/route	(no option)	usage,doc	yes
+DBW/route	*checks	c	yes
+DBW/route	*debug	c	yes
+DBW/route	*file	c	yes
+DBW/route	*map	c	yes
+DBW/route	*showcolumns	c	yes
+DBW/route	*showfinal	c	yes
+DBW/route	end	c	yes
+DBW/route	help	c	yes
+DBW/route	jog	c	yes
+DBW/route	metal	c	yes
+DBW/route	netlist	c	yes
+DBW/route	obstacle	c	yes
+DBW/route	origin	c	yes
+DBW/route	stats	c	yes
+DBW/route	settings	c	yes
+DBW/route	steady	c	yes
+DBW/route	tech	c	yes
+DBW/route	vias	c	yes
+DBW/route	viamin	c	yes
+DBW/route	mazestems	c	yes
+DBW/route	route	usage	yes
+DBW/route	errors	c	yes
+wind/*bypass	(no option)	usage	no
+wind/*bypass	internal	c	no
+wind/*bypass	lambda	c	no
+wind/*bypass	user	c	no
+wind/*bypass	grid	c	no
+wind/*bypass	microns	c	no
+wind/*bypass	window	c	no
+wind/*bypass	screen	c	no
+wind/*bypass	units	c	no
+wind/*bypass	command	usage	no
+wind/*bypass	errors	c	no
+wind/*crash	(no option)	usage,doc	yes
+wind/*crash	internal	c	yes
+wind/*crash	lambda	c	yes
+wind/*crash	user	c	yes
+wind/*crash	grid	c	yes
+wind/*crash	microns	c	yes
+wind/*crash	window	c	yes
+wind/*crash	screen	c	yes
+wind/*crash	units	c	yes
+wind/*crash	cause	usage	yes
+wind/*crash	errors	c	yes
+wind/*files	(no option)	usage	no
+wind/*files	start	c	no
+wind/*files	stop	c	no
+wind/*files	update	c	no
+wind/*files	suspend	c	no
+wind/*files	resume	c	no
+wind/*files	print	usage	no
+wind/*files	errors	c	no
+wind/*grstats	(no option)	usage	no
+wind/*grstats	start	c	no
+wind/*grstats	stop	c	no
+wind/*grstats	update	c	no
+wind/*grstats	suspend	c	no
+wind/*grstats	resume	c	no
+wind/*grstats	print	usage	no
+wind/*grstats	errors	c	no
+wind/*pause	(no option)	usage	no
+wind/*pause	left	c	no
+wind/*pause	middle	c	no
+wind/*pause	right	c	no
+wind/*pause	errors	c	no
+wind/*winddebug	(no option)	usage	no
+wind/*winddebug	start	c	no
+wind/*winddebug	stop	c	no
+wind/*winddebug	update	c	no
+wind/*winddebug	suspend	c	no
+wind/*winddebug	resume	c	no
+wind/*winddebug	set	usage	no
+wind/*winddebug	errors	c	no
+wind/*winddump	(no option)	usage	no
+wind/*winddump	start	c	no
+wind/*winddump	stop	c	no
+wind/*winddump	update	c	no
+wind/*winddump	suspend	c	no
+wind/*winddump	resume	c	no
+wind/*winddump	print	usage	no
+wind/*winddump	errors	c	no
+wind/center	(no option)	usage,doc	yes
+wind/center	internal	c	yes
+wind/center	lambda	c	yes
+wind/center	user	c	yes
+wind/center	grid	c	yes
+wind/center	microns	c	yes
+wind/center	window	c	yes
+wind/center	screen	c	yes
+wind/center	units	c	yes
+wind/center	x	usage	yes
+wind/center	errors	c	yes
+wind/closewindow	(no option)	usage,doc	yes
+wind/closewindow	internal	c	yes
+wind/closewindow	lambda	c	yes
+wind/closewindow	user	c	yes
+wind/closewindow	grid	c	yes
+wind/closewindow	microns	c	yes
+wind/closewindow	window	c	yes
+wind/closewindow	screen	c	yes
+wind/closewindow	units	c	yes
+wind/closewindow	name	usage	yes
+wind/closewindow	errors	c	yes
+wind/cursor	(no option)	usage,doc	yes
+wind/cursor	internal	c	yes
+wind/cursor	lambda	c	yes
+wind/cursor	user	c	yes
+wind/cursor	grid	c	yes
+wind/cursor	microns	c	yes
+wind/cursor	window	c	yes
+wind/cursor	screen	c	yes
+wind/cursor	units	c	yes
+wind/cursor	return	usage	yes
+wind/cursor	errors	c	yes
+wind/grow	(no option)	usage	no
+wind/grow	start	c	no
+wind/grow	stop	c	no
+wind/grow	update	c	no
+wind/grow	suspend	c	no
+wind/grow	resume	c	no
+wind/grow	blow	usage	no
+wind/grow	errors	c	no
+wind/help	(no option)	usage,doc	yes
+wind/help	start	c	yes
+wind/help	stop	c	yes
+wind/help	update	c	yes
+wind/help	suspend	c	yes
+wind/help	resume	c	yes
+wind/help	pattern	usage	yes
+wind/help	errors	c	yes
+wind/imacro	(no option)	usage,doc	yes
+wind/imacro	char	usage	yes
+wind/imacro	errors	c	yes
+wind/logcommands	(no option)	usage,doc	yes
+wind/logcommands	start	c	yes
+wind/logcommands	stop	c	yes
+wind/logcommands	update	c	yes
+wind/logcommands	suspend	c	yes
+wind/logcommands	resume	c	yes
+wind/logcommands	errors	c	yes
+wind/macro	(no option)	usage,doc	yes
+wind/macro	char	usage	yes
+wind/macro	errors	c	yes
+wind/openwindow	(no option)	usage,doc	yes
+wind/openwindow	left	c	yes
+wind/openwindow	middle	c	yes
+wind/openwindow	right	c	yes
+wind/openwindow	cell	usage	yes
+wind/openwindow	errors	c	yes
+wind/over	(no option)	usage	no
+wind/over	left	c	no
+wind/over	middle	c	no
+wind/over	right	c	no
+wind/over	move	usage	no
+wind/over	errors	c	no
+wind/pushbutton	(no option)	usage,doc	yes
+wind/pushbutton	button	usage	yes
+wind/pushbutton	errors	c	yes
+wind/redo	(no option)	usage,doc	yes
+wind/redo	count	usage	yes
+wind/redo	errors	c	yes
+wind/redraw	(no option)	usage,doc	yes
+wind/redraw	redraw	usage	yes
+wind/redraw	errors	c	yes
+wind/reset	(no option)	usage	no
+wind/reset	reset	usage	no
+wind/reset	errors	c	no
+wind/scroll	(no option)	usage,doc	yes
+wind/scroll	dir	usage	yes
+wind/scroll	errors	c	yes
+wind/setpoint	(no option)	usage,doc	yes
+wind/setpoint	on	c	yes
+wind/setpoint	off	c	yes
+wind/setpoint	x	usage	yes
+wind/setpoint	errors	c	yes
+wind/sleep	(no option)	usage,doc	yes
+wind/sleep	on	c	yes
+wind/sleep	off	c	yes
+wind/sleep	seconds	usage	yes
+wind/sleep	errors	c	yes
+wind/specialopen	(no option)	usage,doc	yes
+wind/specialopen	on	c	yes
+wind/specialopen	off	c	yes
+wind/specialopen	coords	usage	yes
+wind/specialopen	errors	c	yes
+wind/quit	(no option)	usage,doc	yes
+wind/quit	exit	usage	yes
+wind/quit	errors	c	yes
+wind/underneath	(no option)	usage	no
+wind/underneath	on	c	no
+wind/underneath	off	c	no
+wind/underneath	move	usage	no
+wind/underneath	errors	c	no
+wind/undo	(no option)	usage,doc	yes
+wind/undo	on	c	yes
+wind/undo	off	c	yes
+wind/undo	count	usage	yes
+wind/undo	errors	c	yes
+wind/version	(no option)	usage,doc	yes
+wind/version	on	c	yes
+wind/version	off	c	yes
+wind/version	print	usage	yes
+wind/version	errors	c	yes
+wind/view	(no option)	usage,doc	yes
+wind/view	on	c	yes
+wind/view	off	c	yes
+wind/view	get	usage	yes
+wind/view	errors	c	yes
+wind/windowborder	(no option)	usage,doc	yes
+wind/windowborder	on	usage,c	yes
+wind/windowborder	off	usage,c	yes
+wind/windowborder	errors	c	yes
+wind/windowcaption	(no option)	usage,doc	yes
+wind/windowcaption	on	usage,c	yes
+wind/windowcaption	off	usage,c	yes
+wind/windowcaption	errors	c	yes
+wind/windowscrollbars	(no option)	usage,doc	yes
+wind/windowscrollbars	on	usage,c	yes
+wind/windowscrollbars	off	usage,c	yes
+wind/windowscrollbars	errors	c	yes
+wind/windowpositions	(no option)	usage	no
+wind/windowpositions	errors	c	no
+wind/xview	(no option)	usage,doc	yes
+wind/xview	on	c	yes
+wind/xview	off	c	yes
+wind/xview	zoom	usage	yes
+wind/xview	errors	c	yes
+wind/zoom	(no option)	usage,doc	yes
+wind/zoom	amount	usage	yes
+wind/zoom	errors	c	yes
+wind/windownames	(no option)	usage,doc	yes
+wind/windownames	on	c	yes
+wind/windownames	off	c	yes
+wind/windownames	all	usage	yes
+wind/windownames	type	usage	yes
+wind/windownames	errors	c	yes
+wind/echo	(no option)	usage	no
+wind/echo	start	c	no
+wind/echo	stop	c	no
+wind/echo	update	c	no
+wind/echo	suspend	c	no
+wind/echo	resume	c	no
+wind/echo	errors	c	no
+wind/send	(no option)	usage	no
+wind/send	type	usage	no
+wind/send	errors	c	no
+wind/source	(no option)	usage	no
+wind/source	on	c	no
+wind/source	off	c	no
+wind/source	filename	usage	no
+wind/source	errors	c	no
+W3D/view	(no option)	usage,doc	yes
+W3D/view	x	usage	yes
+W3D/view	errors	c	yes
+W3D/scroll	(no option)	usage,doc	yes
+W3D/scroll	x	usage	yes
+W3D/scroll	errors	c	yes
+W3D/zoom	(no option)	usage,doc	yes
+W3D/zoom	xy	usage	yes
+W3D/zoom	errors	c	yes
+W3D/refresh	(no option)	usage	no
+W3D/refresh	refresh	usage	no
+W3D/refresh	errors	c	no
+W3D/cif	(no option)	usage,doc	yes
+W3D/cif	help	doc	yes
+W3D/cif	arealabels	doc	yes
+W3D/cif	idcell	doc	yes
+W3D/cif	scale	doc	yes
+W3D/cif	limit	doc	yes
+W3D/cif	rescale	doc	yes
+W3D/cif	warning	doc	yes
+W3D/cif	default	doc	yes
+W3D/cif	align	doc	yes
+W3D/cif	redirect	doc	yes
+W3D/cif	none	doc	yes
+W3D/cif	polygon	doc	yes
+W3D/cif	paint	doc	yes
+W3D/cif	see	doc	yes
+W3D/cif	statistics	doc	yes
+W3D/cif	prefix	doc	yes
+W3D/cif	flat	doc	yes
+W3D/cif	read	doc	yes
+W3D/cif	write	doc	yes
+W3D/cif	switch	usage	yes
+W3D/cif	errors	c	yes
+W3D/level	(no option)	usage	no
+W3D/level	errors	c	no
+W3D/defaults	(no option)	usage	no
+W3D/defaults	revert	usage	no
+W3D/defaults	errors	c	no
+W3D/closewindow	(no option)	usage,doc	yes
+W3D/closewindow	close	usage	yes
+W3D/closewindow	errors	c	yes
+W3D/render	(no option)	usage	no
+W3D/render	name	usage	no
+W3D/render	errors	c	no
+W3D/see	(no option)	usage,doc	yes
+W3D/see	no	usage	yes
+W3D/see	errors	c	yes
+W3D/cutbox	(no option)	usage	no
+W3D/cutbox	none	usage	no
+W3D/cutbox	box	usage	no
+W3D/cutbox	llx	usage	no
+W3D/cutbox	errors	c	no
+W3D/help	(no option)	usage,doc	yes
+W3D/help	print	usage	yes
+W3D/help	errors	c	yes

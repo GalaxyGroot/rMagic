@@ -1,0 +1,4 @@
+windowcaption
+windowcaption off
+windowcaption
+windowcaption on

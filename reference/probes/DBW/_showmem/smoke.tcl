@@ -1,0 +1,1 @@
+magic::*showmem mem.txt

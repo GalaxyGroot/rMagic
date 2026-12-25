@@ -1,0 +1,7 @@
+postscript file [layers]	doc,c	postscript.tcl	
+pnm file [scale|width [layers]]	doc,c	pnm.tcl	
+svg file	doc,c	svg.tcl	svg is built only with Cairo: not in this build (both C and rmagic)
+versatec	c	versatec.tcl	
+parameters [name value]	doc,c	parameters.tcl	
+help|type	c	help.tcl	
+errors	c	errors.tcl	

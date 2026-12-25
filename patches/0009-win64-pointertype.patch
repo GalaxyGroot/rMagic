@@ -1,0 +1,23 @@
+Patch: 0009-win64-pointertype
+Why: On 64-bit Windows (LLP64) pointers are 8 bytes but long is 4, so utils/magic.h found
+  no integer type the size of a pointer and stopped ("Cannot compile without knowing the
+  size of a pointer"). This adds unsigned/signed long long for that case. On LP64 and ILP32
+  systems (macOS, Linux) the first two cases still match, so nothing changes there.
+Affects: posix (Windows build, plan P7-2)
+Test: GitHub workflow job windows (build); macOS: cargo xtask parity (unchanged output)
+Upstreamable: yes
+Approved: docs/audit/07-patches.md (portability patch; no behaviour change on existing systems)
+
+--- a/utils/magic.h	2026-12-24 15:27:41
++++ b/utils/magic.h	2026-12-24 15:27:41
+@@ -44,6 +44,10 @@
+ #elif SIZEOF_VOID_P == SIZEOF_UNSIGNED_INT
+ typedef unsigned int pointertype;
+ typedef signed int spointertype;
++#elif defined(SIZEOF_UNSIGNED_LONG_LONG) && SIZEOF_VOID_P == SIZEOF_UNSIGNED_LONG_LONG
++/* 64-bit Windows (LLP64): long is 32 bits, pointers are 64 */
++typedef unsigned long long pointertype;
++typedef signed long long spointertype;
+ #else
+ ERROR: Cannot compile without knowing the size of a pointer.  See utils/magic.h
+ #endif

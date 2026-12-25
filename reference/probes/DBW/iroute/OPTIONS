@@ -1,0 +1,6 @@
+help [option]	doc,c	help.tcl	
+contacts|layers [type] [parameter]	doc,c	params.tcl	
+route -slabel|-dlabel|-dbox|-drect|-dselection|-dlayers ...	doc	route.tcl	
+search|spacings|verbosity|version|wizard	c	settings.tcl	
+*checks ... (shared router debug options)	c	debug.tcl	
+errors	c	errors.tcl	

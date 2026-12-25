@@ -1,0 +1,105 @@
+exit: 0
+
+Magic 8.3 revision 717 - Compiled on Wed Dec 23 16:23:03 PST 2026.
+Starting magic under Tcl interpreter
+Using the terminal as the console.
+Using NULL graphics device.
+Input style lambda=1.0(gen): scaleFactor=100, multiplier=1
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+The following types are not handled by extraction and will be treated as non-electrical types:
+    bccdiffusion substrateopen glass 
+Processing system .magicrc file
+Switching to WIRING tool.
+Switching to NETLIST tool.
+Switching to PICK tool.
+Switching to BOX tool.
+Loading "<TMP>/probe.tcl" from command line.
+Cell tut11a read from current working directory
+Cell tut11b read from current working directory
+Cell tut11d read from current working directory
+Cell tut11c read from current working directory
+Extracting tut11d into tut11d.ext:
+Processing tut11d
+Extracting tut11b into tut11b.ext:
+Processing tut11b
+Extracting tut11c into tut11c.ext:
+Processing tut11c
+Extracting tut11a into tut11a.ext:
+Processing tut11a
+== {extract all} -> 0 {}
+Generating DEF output tut11a.def for cell tut11a:
+Diagnostic:  Write DEF header for cell tut11a
+Diagnostic:  Finding all components of cell tut11a
+Diagnostic:  Finding all pins of cell tut11a
+Diagnostic:  Finding all nets in cell tut11a
+(This can take a while!)
+== {def write tut11a} -> 0 {}
+Creating new cell
+== {load e} -> 0 {}
+Reading DEF data from file tut11a.def.
+This action cannot be undone.
+  Processed 0 vias total.
+  Processed 4 subcell instances total.
+  Processed 0 pins total.
+  Processed 12 special nets total.
+DEF read: Processed 42 lines.
+== {def read tut11a} -> 0 {}
+== {lsort [cellname list allcells]} -> 0 {(UNNAMED) e tut11a tut11b tut11c tut11d}
+Creating new cell
+== {load e2} -> 0 {}
+Reading DEF data from file tut11a.def.
+This action cannot be undone.
+  Processed 0 vias total.
+  Processed 4 subcell instances total.
+  Processed 0 pins total.
+  Processed 12 special nets total.
+DEF read: Processed 42 lines.
+== {def read tut11a.def -labels} -> 0 {}
+Creating new cell
+== {load e3} -> 0 {}
+Reading DEF data from file tut11a.def.
+This action cannot be undone.
+  Processed 0 vias total.
+  Processed 0 pins total.
+  Processed 12 special nets total.
+DEF read: Processed 42 lines.
+== {def read tut11a -annotate} -> 0 {}
+Creating new cell
+== {load e4} -> 0 {}
+Reading DEF data from file tut11a.def.
+This action cannot be undone.
+  Processed 0 vias total.
+  Processed 4 subcell instances total.
+  Processed 0 pins total.
+  Processed 12 special nets total.
+DEF read: Processed 42 lines.
+== {def read tut11a -noblockage} -> 0 {}
+== dump box values -> 0 {}
+== dump cellname list self -> 0 tut11a
+== dump lsort [cellname list allcells] -> 0 {(UNNAMED) e e2 e3 e4 tut11a tut11b tut11c tut11d}
+== dump cellname list window -> 0 tut11a
+== dump what -list -> 0 {{} {} {}}
+== dump drc list count total -> 0 0
+== dump windownames -> 0 0
+Writing 'tut11a'
+Writing 'tut11b'
+Writing 'tut11c'
+Writing 'tut11d'
+Writing 'e2'
+Writing 'e3'
+Writing 'e4'
+Writing 'e'
+== dump writeall force -> 0 {}
+Cell e couldn't be read
+No such file or directory
+Cell e2 couldn't be read
+No such file or directory
+Cell e3 couldn't be read
+No such file or directory
+Cell e4 couldn't be read
+No such file or directory
+Box tool must be present

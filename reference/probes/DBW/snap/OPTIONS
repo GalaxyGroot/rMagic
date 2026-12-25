@@ -1,0 +1,3 @@
+(no option)/list	c	query.tcl	
+off|on|internal|lambda|grid|user	c	set.tcl	
+errors	c	errors.tcl	

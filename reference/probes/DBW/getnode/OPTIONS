@@ -1,0 +1,3 @@
+(no option)	usage,doc	getnode.tcl	
+abort [string]|alias [on|off]|globals [on|off]|fast	doc	opts.tcl	
+errors	c	errors.tcl	

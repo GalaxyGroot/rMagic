@@ -1,0 +1,54 @@
+exit: 0
+
+Magic 8.3 revision 717 - Compiled on Wed Dec 23 16:51:48 PST 2026.
+Starting magic under Tcl interpreter
+Using the terminal as the console.
+Using NULL graphics device.
+Input style lambda=1.0(gen): scaleFactor=100, multiplier=1
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+The following types are not handled by extraction and will be treated as non-electrical types:
+    bccdiffusion substrateopen glass 
+Processing system .magicrc file
+Switching to WIRING tool.
+Switching to NETLIST tool.
+Switching to PICK tool.
+Switching to BOX tool.
+Loading "<TMP>/probe.tcl" from command line.
+Cell tut11a read from current working directory
+== {box values 0 0 10 10} -> 0 {}
+== {box size} -> 0 {10 10}
+== {box size 4 6} -> 0 {}
+== {box values} -> 0 {0 0 4 6}
+    width		[value]			set or return box width
+    height		[value]			set or return box height
+    size		[width height]		set or return box size
+    position		[llx lly] [-edit]	set or return box position
+    values		[llx lly urx ury] [-edit]	set or return box coordinates
+    remove					remove cursor box from display
+    select					set box to selection bounding box
+    move		<direction> <distance> 	move box position
+    grow		<direction> <distance>	expand box size
+    shrink		<direction> <distance>  shrink box size
+    corner		<direction> <distance>	set box corner
+    exists					is the cursor box present?
+    help					print help information
+== {box size 4} -> 0 {}
+== dump box values -> 0 {0 0 4 6}
+== dump cellname list self -> 0 tut11a
+== dump lsort [cellname list allcells] -> 0 {(UNNAMED) tut11a tut11b tut11c}
+== dump cellname list window -> 0 tut11a
+== dump what -list -> 0 {{} {} {}}
+== dump drc list count total -> 0 0
+== dump windownames -> 0 0
+Writing 'tut11a'
+Writing 'tut11b'
+Cell tut11b read from current working directory
+Writing 'tut11c'
+Cell tut11c read from current working directory
+Writing 'tut11d'
+Cell tut11d read from current working directory
+== dump writeall force -> 0 {}

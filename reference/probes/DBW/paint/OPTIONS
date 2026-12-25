@@ -1,0 +1,4 @@
+<layers>	usage,doc	layers.tcl	
+cursor	usage,doc,c	cursor.tcl,setpoint.tcl	cursor.tcl without a pointer (C error), setpoint.tcl with one (P5-8)
+pick x y	doc	pick.tcl	not in the usage string or C table text
+errors	c	errors.tcl	

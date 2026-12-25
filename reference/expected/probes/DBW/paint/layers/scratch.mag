@@ -1,0 +1,33 @@
+magic
+tech scmos
+timestamp 1798092425
+<< checkpaint >>
+rect -14 -14 54 24
+<< magnet >>
+rect 30 0 40 10
+<< fence >>
+rect 30 0 40 10
+<< rotate >>
+rect 30 0 40 10
+<< highvoltpwell >>
+rect 30 0 40 10
+<< polysilicon >>
+rect 5 5 20 8
+<< metal1 >>
+rect 0 0 10 10
+<< metal2 >>
+rect 5 5 20 8
+<< metal3 >>
+rect 5 5 20 8
+rect 30 0 40 10
+<< bccdiffusion >>
+rect 30 0 40 10
+<< pplusdoping >>
+rect 30 0 40 10
+<< genericcontact >>
+rect 30 0 40 10
+<< pad >>
+rect 30 0 40 10
+<< glass >>
+rect 30 0 40 10
+<< end >>

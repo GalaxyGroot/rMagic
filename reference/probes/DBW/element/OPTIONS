@@ -1,0 +1,5 @@
+add line|rectangle|text name style ...	doc,c	add.tcl	
+names|inbox|delete	c	names.tcl	
+configure name text|style|position|flags ...	c	configure.tcl	
+help	c	help.tcl	
+errors	c	errors.tcl	

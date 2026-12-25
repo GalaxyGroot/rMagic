@@ -1,0 +1,4 @@
+(no option)|run [cell]	doc,c	run.tcl	
+debug|path	doc,c	debug.tcl	
+help	doc,c	help.tcl	
+errors	c	errors.tcl	

@@ -1,0 +1,15 @@
+[package]
+name = "rmg-mcp"
+description = "MCP server for rMagic (127.0.0.1, token)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+
+[dependencies]
+rmg-core.workspace = true
+rmg-driver.workspace = true
+
+[lints]
+workspace = true

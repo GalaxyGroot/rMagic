@@ -1,0 +1,95 @@
+magic
+tech scmos
+timestamp 1798072271
+<< checkpaint >>
+rect -82 -202 114 122
+<< metal1 >>
+rect 94 93 100 102
+rect 0 80 75 83
+rect 0 75 3 80
+rect -24 32 -17 35
+rect -24 -21 -21 32
+rect 72 27 75 80
+rect 56 21 67 24
+rect 64 19 67 21
+rect 64 16 83 19
+rect 80 11 83 16
+rect 67 8 83 11
+rect 72 -21 75 -1
+rect 80 -13 83 8
+rect 80 -16 99 -13
+rect 80 -21 83 -16
+rect 96 -21 99 -16
+rect 11 -24 75 -21
+rect 83 -24 95 -21
+rect -66 -45 94 -29
+rect -24 -85 -21 -57
+rect 8 -61 11 -57
+rect 48 -56 79 -53
+rect 48 -71 51 -56
+rect -24 -88 -9 -85
+rect -16 -93 -13 -88
+rect -16 -96 -9 -93
+rect -16 -125 -13 -96
+rect -8 -124 4 -121
+rect -8 -125 -5 -124
+rect -16 -128 -5 -125
+rect 80 -141 83 -57
+rect 8 -149 11 -145
+rect 96 -149 99 -57
+rect 8 -152 99 -149
+rect 43 -160 79 -157
+rect -61 -181 -55 -173
+<< metal2 >>
+rect -1 61 2 71
+rect -17 36 -3 39
+rect -17 35 -13 36
+rect 56 11 67 12
+rect 56 9 63 11
+rect 72 3 75 23
+rect -24 -53 -21 -25
+rect 8 -53 11 -25
+rect 80 -53 83 -25
+rect 96 -53 99 -25
+rect 6 -65 7 -61
+rect 6 -71 9 -65
+rect -9 -85 4 -84
+rect -5 -87 4 -85
+rect -5 -96 4 -93
+rect 8 -141 11 -135
+rect 43 -141 46 -135
+rect 40 -144 46 -141
+rect 40 -157 43 -144
+rect 80 -157 83 -145
+<< m2contact >>
+rect -1 71 3 75
+rect -17 31 -13 35
+rect 71 23 75 27
+rect 63 7 67 11
+rect 71 -1 75 3
+rect -25 -25 -21 -21
+rect 7 -25 11 -21
+rect 79 -25 83 -21
+rect 95 -25 99 -21
+rect -25 -57 -21 -53
+rect 7 -57 11 -53
+rect 7 -65 11 -61
+rect 79 -57 83 -53
+rect 95 -57 99 -53
+rect -9 -89 -5 -85
+rect -9 -97 -5 -93
+rect 7 -145 11 -141
+rect 79 -145 83 -141
+rect 39 -161 43 -157
+rect 79 -161 83 -157
+use tut7c  tut7c_0
+timestamp 616462327
+transform 1 0 11 0 1 26
+box -14 -29 45 35
+use tut7c  tut7c_1
+timestamp 616462327
+transform 1 0 18 0 1 -106
+box -14 -29 45 35
+<< labels >>
+rlabel metal1 -66 -45 -66 -29 3 foo
+<< end >>

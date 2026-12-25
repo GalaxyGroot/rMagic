@@ -1,0 +1,3 @@
+(no option)	usage,doc	what.tcl	
+-list|-listall	doc,c	list.tcl	
+errors	c	errors.tcl	

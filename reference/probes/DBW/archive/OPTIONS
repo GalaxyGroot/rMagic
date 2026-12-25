@@ -1,0 +1,4 @@
+write file	doc,c	write.tcl	
+writeall file	c	writeall.tcl	
+read file|readref file	doc,c	read.tcl	
+errors	c	errors.tcl	

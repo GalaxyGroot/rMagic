@@ -1,0 +1,1 @@
+[print]	usage,c	history.tcl	called as magic::history (Tcl has its own history command)

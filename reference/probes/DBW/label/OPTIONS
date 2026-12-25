@@ -1,0 +1,4 @@
+str	usage,doc,c	str.tcl	
+str pos [layer]	usage,doc	pos.tcl	
+font size rotate offset (Tcl doc form)	doc	rendered.tcl	
+errors	c	errors.tcl	

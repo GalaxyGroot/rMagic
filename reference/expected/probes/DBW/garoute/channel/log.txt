@@ -1,0 +1,48 @@
+exit: 0
+
+Magic 8.3 revision 717 - Compiled on Wed Dec 23 16:23:03 PST 2026.
+Starting magic under Tcl interpreter
+Using the terminal as the console.
+Using NULL graphics device.
+Input style lambda=1.0(gen): scaleFactor=100, multiplier=1
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+The following types are not handled by extraction and will be treated as non-electrical types:
+    bccdiffusion substrateopen glass 
+Processing system .magicrc file
+Switching to WIRING tool.
+Switching to NETLIST tool.
+Switching to PICK tool.
+Switching to BOX tool.
+Loading "<TMP>/probe.tcl" from command line.
+Cell tut7b read from current working directory
+Channel [NORMAL] 0 0 50 50
+Rounding channel to center-grid alignment: ll=(-4,-4) ur=(52,52)
+== {garoute channel 0 0 50 50} -> 0 {}
+== {garoute channel 60 0 100 50 HRIVER} -> 0 {}
+== {garoute channel 0 60 50 100 VRIVER} -> 0 {}
+== {garoute channel} -> 0 {}
+Clearing all channel information.
+== {garoute reset} -> 0 {}
+== dump box values -> 0 {}
+== dump cellname list self -> 0 tut7b
+== dump lsort [cellname list allcells] -> 0 {(UNNAMED) tut7b tut7c}
+== dump cellname list window -> 0 tut7b
+== dump what -list -> 0 {{} {} {}}
+== dump drc list count total -> 0 0
+== dump windownames -> 0 0
+Writing 'tut7b'
+Writing 'tut7c'
+Cell tut7c read from current working directory
+Processing timestamp mismatches.
+Timestamp mismatches found in these cells: tut7c.
+== dump writeall force -> 0 {}
+Unrecognized channel type: HRIVER
+Usage: garoute channel xlo ylo xhi yhi [type]
+Unrecognized channel type: VRIVER
+Usage: garoute channel xlo ylo xhi yhi [type]
+Box must be present
+Box tool must be present

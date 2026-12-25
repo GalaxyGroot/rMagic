@@ -1,0 +1,56 @@
+exit: 0
+
+Magic 8.3 revision 717 - Compiled on Wed Dec 23 16:51:48 PST 2026.
+Starting magic under Tcl interpreter
+Using the terminal as the console.
+Using NULL graphics device.
+Input style lambda=1.0(gen): scaleFactor=100, multiplier=1
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+The following types are not handled by extraction and will be treated as non-electrical types:
+    bccdiffusion substrateopen glass 
+Processing system .magicrc file
+Switching to WIRING tool.
+Switching to NETLIST tool.
+Switching to PICK tool.
+Switching to BOX tool.
+Loading "<TMP>/probe.tcl" from command line.
+Cell tut11a read from current working directory
+== {select top cell} -> 0 {Topmost cell in the window}
+== delete -> 0 {}
+== {select area} -> 0 {}
+== {select clear} -> 0 {}
+== magic::undo -> 0 {}
+== magic::redo -> 0 {}
+== magic::clockwise -> 0 {}
+== magic::upsidedown -> 0 {}
+== magic::sideways -> 0 {}
+== {move right 1} -> 0 {}
+== {move left 1} -> 0 {}
+== {move up 1} -> 0 {}
+== {move down 1} -> 0 {}
+== {stretch right 1} -> 0 {}
+== {stretch left 1} -> 0 {}
+== {stretch up 1} -> 0 {}
+== {stretch down 1} -> 0 {}
+== dump box values -> 0 {14 -34 246 224}
+== dump cellname list self -> 0 tut11a
+== dump lsort [cellname list allcells] -> 0 {(UNNAMED) tut11a tut11b tut11c}
+== dump cellname list window -> 0 tut11a
+== dump what -list -> 0 {{} {} {}}
+== dump drc list count total -> 0 0
+== dump windownames -> 0 0
+Writing 'tut11a'
+Writing 'tut11b'
+Cell tut11b read from current working directory
+Writing 'tut11c'
+Cell tut11c read from current working directory
+Writing 'tut11d'
+Cell tut11d read from current working directory
+== dump writeall force -> 0 {}
+You selected one or more subcells that aren't children
+    of the edit cell.  Only those in the edit cell were
+    deleted.

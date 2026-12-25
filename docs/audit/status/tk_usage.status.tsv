@@ -1,0 +1,18 @@
+key	status	evidence	note
+tcltk/bsitools.tcl	replaced	menus::tests::user_menus_parse; screenshot	add_menu* record menus (tkreplace.tcl), shown after Magic's menus (macOS bar too)
+tcltk/cellmgr.tcl	replaced	checklist cellmgr.tcl.md; tests/managers.rs	native Cell Manager
+tcltk/console.tcl	replaced	checklist console.md	native console window
+tcltk/drcmgr.tcl	replaced	checklist drcmgr.tcl.md; tests/managers.rs	native DRC Manager
+tcltk/libmgr.tcl	replaced	checklist libmgr.tcl.md; tests/managers.rs	native Library Manager
+tcltk/magic.tcl.in	replaced	rmg-core start (-nowrapper -noconsole), console window	its Tk choices (wrapper, tkcon, wm withdraw) are the native front end's
+tcltk/mazeroute.tcl	replaced	test:crates/rmg-ui/tests/managers.rs (maze helper); toolwins::tests; screenshot	listbox/label stand-ins in tkreplace.tcl, native Maze Router + Parameters windows (toolwins.rs), Tools menu; the procs run unchanged
+tcltk/reorderLayers.tcl	replaced	checklist reorderLayers.tcl.md; tests/tools.rs	Layer Manager
+tcltk/techbuilder.tcl	replaced	test:crates/rmg-ui/tests/managers.rs (techbuilder flag); toolwins::tests::layer_window_as_techbuilder; screenshot	unfinished BLT prototype sourced by nothing: native Technology Builder window (tabs, names, Add layer, Last/Next, its tech_layers / drc_rules Magic windows), Tools menu
+tcltk/texthelper.tcl	replaced	checklist texthelper.tcl.md; tests/managers.rs	native Text helper
+tcltk/tkcon.tcl	replaced	checklist console.md	native console window
+tcltk/tkshell.tcl	replaced	checklist console.md	native console window
+tcltk/toolbar.tcl	replaced	checklist toolbar.tcl.md; palette tests	native Layers panel
+tcltk/toolkit.tcl	replaced	test:crates/rmg-ui/tests/managers.rs (gencell dialog), menus::tests::user_menus_parse	device dialog (.params) as a native window (tkreplace.tcl, gencell.rs), add_toolkit_* menus; the rest of toolkit.tcl runs unchanged
+tcltk/toolkit_rev0.tcl	n/a		not loaded by magic.tcl (superseded by toolkit.tcl, which rMagic supports)
+tcltk/tools.tcl	replaced	test:crates/rmg-ui/tests/tools.rs	Tk bind <Motion> → tkshim; %W; cursor; tools run unchanged
+tcltk/wrapper.tcl	replaced	checklist wrapper.tcl.md (84/84)	native window, menus, managers

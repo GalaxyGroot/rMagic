@@ -1,0 +1,74 @@
+where	api	line
+database/DBio.c:157	geteuid	if (geteuid() == sbuf.st_uid) {
+database/DBio.c:1132	getuid	uid_t userid = getuid();
+database/DBio.c:2801	pipe	if (pipe(link) != -1)
+database/DBio.c:2806	dup2	dup2(link[1], STDOUT_FILENO);
+database/DBio.c:2811	execlp	execlp("git", argstr, "rev-parse", "HEAD", NULL);
+database/DBio.c:2818	waitpid	waitpid(pid, &status, 0);
+database/DBio.c:2833	pipe	if (pipe(link) != -1)
+database/DBio.c:2838	dup2	dup2(link[1], STDOUT_FILENO);
+database/DBio.c:2842	execlp	execlp("git", argstr, "rev-parse", "HEAD", NULL);
+database/DBio.c:2849	waitpid	waitpid(pid, &status, 0);
+database/DBio.c:5775	mkstemp	tmpres = mkstemp(tmpname);
+database/DBio.c:6480	mkstemp	fd = mkstemp(template);
+plot/plotPNM.c:753	mkstemp	result = mkstemp(tempFile);
+plot/plotPixels.c:934	mkstemp	result = mkstemp(fileName);
+plot/plotVers.c:1222	mkstemp	result = mkstemp(fileName);
+textio/txCommands.c:1023	select	numReady = select(txInputDescriptors_nfds + 1, &inputs, (fd_set *)NULL,
+textio/txInput.c:1227	tcgetattr	(void) tcgetattr(fileno(stdin), &buf->termios);
+textio/txInput.c:1229	ioctl	ioctl(fileno(stdin), TCGETA, &buf->termio);
+textio/txInput.c:1233	ioctl	(void) ioctl(fileno(stdin), TIOCGETP, (char *) &buf->tx_i_sgtty);
+textio/txInput.c:1234	ioctl	(void) ioctl(fileno(stdin), TIOCGETC, (char *) &buf->tx_i_tchars);
+textio/txInput.c:1258	tcsetattr	(void) tcsetattr(fileno(stdin), TCSANOW, &buf->termios);
+textio/txInput.c:1260	ioctl	ioctl(fileno(stdin), TCSETAF, &buf->termio);
+textio/txInput.c:1263	ioctl	(void) ioctl(fileno(stdin), TIOCSETN, (char *) &buf->tx_i_sgtty);
+textio/txInput.c:1264	ioctl	(void) ioctl(fileno(stdin), TIOCSETC, (char *) &buf->tx_i_tchars);
+textio/txInput.c:1332	tcgetattr	(void) tcgetattr(fileno(stdin), &closeTermState.termios);
+textio/txInput.c:1339	ioctl	ioctl(fileno(stdin), TCGETA, &closeTermState.termio);
+textio/txInput.c:1348	ioctl	(void) ioctl(fileno(stdin), TIOCGLTC, (char *) &lt);
+textio/txOutput.c:390	pipe	pipe(pipeEnds);
+textio/txOutput.c:401	dup2	dup2(pipeEnds[0], 0);
+textio/txOutput.c:406	execl	execl(pagerpath, pagername, NULL);
+utils/child.c:171	wait	pid = wait(&p_status);
+utils/child.c:224	wait	n_pid = wait(&n_status);
+utils/flock.c:161	fcntl	if (fcntl(fd, F_GETLK, &fl))
+utils/flock.c:180	fcntl	if (fcntl(fd, F_SETLK, &fl))
+utils/flock.c:279	fcntl	if (fcntl(fileno(tmp), F_GETLK, &fl))
+utils/flock.c:296	fcntl	if (fcntl(fileno(f), F_SETLK, &fl))
+utils/niceabort.c:86	kill	kill(SIGSTOP, parentPid);
+utils/niceabort.c:94	execl	execl(GCORE, "gcore", pidString, NULL);
+utils/niceabort.c:104	kill	kill(SIGCONT, parentPid);
+utils/path.c:201	getpwnam	struct passwd *passwd, *getpwnam();
+utils/path.c:245	getpwnam	passwd = getpwnam(expandName);
+utils/signals.c:145	setitimer	setitimer(ITIMER_REAL, &subsecond, NULL);
+utils/signals.c:168	setitimer	setitimer(ITIMER_REAL, &zero, NULL);
+utils/signals.c:223	kill	kill(getpid(),
+utils/signals.c:273	kill	result = kill((pid_t)pid, SIGCONT);
+utils/signals.c:361	fcntl	flags = fcntl(filenum, F_GETFL, 0);
+utils/signals.c:375	fcntl	if (fcntl(filenum, F_SETOWN, -getpid()) == -1)
+utils/signals.c:381	fcntl	if (fcntl(filenum, F_SETFL, flags | FASYNC) == -1)
+utils/signals.c:386	ioctl	if (ioctl(filenum, FIOASYNC, &flags) == -1)
+utils/signals.c:395	fcntl	if (fcntl(filenum, F_SETFL, flags & (~FASYNC)) == -1)
+utils/signals.c:400	ioctl	if (ioctl(filenum, FIOASYNC, &flags) == -1)
+utils/signals.c:439	fcntl	flags = fcntl(filenum, F_GETFL, 0);
+utils/signals.c:448	fcntl	if (fcntl(filenum, F_SETFL, flags & (~FASYNC)) == -1)
+utils/signals.c:453	ioctl	if (ioctl(filenum, FIOASYNC, &flags) == -1)
+utils/signals.c:703	sigsetmask	sigsetmask(0);
+utils/signals.c:717	sigaction	sigaction(signo, &sa, (struct sigaction *)NULL);
+utils/signals.c:724	sigvec	sigvec(signo, &sv, (struct sigvec *)NULL);
+plow/PlowRandom.c:103	mkstemp	mkstemp(goodName);
+plow/PlowRandom.c:104	mkstemp	mkstemp(tempName);
+graphics/grMain.c:481	select	sel = select(fd + 1, &f, (fd_set *) NULL, (fd_set *) NULL, &threeSec);
+graphics/grMain.c:487	select	sel = select(fd + 1, &f, (fd_set *) NULL,
+sim/SimRsim.c:179	pipe	if (pipe(magToRsimPipe) < 0) {
+sim/SimRsim.c:184	pipe	if (pipe(rsimToMagPipe) < 0) {
+sim/SimRsim.c:217	fork	child = fork();
+sim/SimRsim.c:219	vfork	child = vfork();
+sim/SimRsim.c:252	dup2	dup2(magToRsimPipe[P_READ], fileno(stdin));
+sim/SimRsim.c:253	dup2	dup2(rsimToMagPipe[P_WRITE], fileno(stderr));
+sim/SimRsim.c:254	dup2	dup2(rsimToMagPipe[P_WRITE], fileno(stdout));
+sim/SimRsim.c:261	execvp	execvp(rsimfile, argv);
+sim/SimRsim.c:482	kill	kill(rsim_pid, SIGHUP);  /* just in case rsim hangs */
+sim/SimRsim.c:661	select	n = select(nfd, &readfds, &writefds, &exceptfds, &timeout);
+sim/SimRsim.c:664	select	return 0; /* select() timed out */
+sim/SimRsim.c:672	kill	kill(rsim_pid, SIGINT);

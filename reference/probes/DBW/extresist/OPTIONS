@@ -1,0 +1,7 @@
+all|on|off	doc,c	all.tcl	
+threshold|mindelay|minres|tolerance	doc	thresh.tcl	
+prune|simplify|extout|lumped|silent|debug	doc	flags.tcl	
+skip|ignore|include nets	doc	nets.tcl	
+box|cell|geometry|fasthenry	doc	area.tcl	
+help	doc	help.tcl	
+errors	c	errors.tcl	

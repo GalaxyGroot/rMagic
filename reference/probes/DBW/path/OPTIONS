@@ -1,0 +1,4 @@
+(no option)	usage,doc	noarg.tcl	
+search|cell|sys [path]	c	kinds.tcl	
+help	c	help.tcl	
+errors	c	errors.tcl	

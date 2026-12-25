@@ -1,0 +1,3 @@
+openwindow
+over
+windownames all

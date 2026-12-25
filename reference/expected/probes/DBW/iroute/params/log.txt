@@ -1,0 +1,86 @@
+exit: 0
+
+Magic 8.3 revision 717 - Compiled on Wed Dec 23 16:23:03 PST 2026.
+Starting magic under Tcl interpreter
+Using the terminal as the console.
+Using NULL graphics device.
+Input style lambda=1.0(gen): scaleFactor=100, multiplier=1
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+The following types are not handled by extraction and will be treated as non-electrical types:
+    bccdiffusion substrateopen glass 
+Processing system .magicrc file
+Switching to WIRING tool.
+Switching to NETLIST tool.
+Switching to PICK tool.
+Switching to BOX tool.
+Loading "<TMP>/probe.tcl" from command line.
+Cell tut11a read from current working directory
+contact        active    width   length     cost 
+-------        ------    -----   ------     ---- 
+m2contact         YES        4        4     1024 
+polycontact        NO        4        4     2056 
+== {iroute contacts} -> 0 {}
+contact        active    width   length     cost 
+-------        ------    -----   ------     ---- 
+m2contact         YES        4        4     1024 
+== {iroute contacts m2c} -> 0 {}
+       4 
+== {iroute contacts m2c width} -> 0 {}
+      10 
+== {iroute contacts m2c cost 10} -> 0 {}
+layer          active    width   length    hCost    vCost  jogCost hintCost overCost 
+-----          ------    -----   ------    -----    -----  ------- -------- -------- 
+metal2            YES        3        3       32       64      256        1        1 
+metal1            YES        3        3       64       32      256        1        1 
+polysilicon        NO        2        2      128      128      512        1        1 
+== {iroute layers} -> 0 {}
+layer          active    width   length    hCost    vCost  jogCost hintCost overCost 
+-----          ------    -----   ------    -----    -----  ------- -------- -------- 
+metal1            YES        3        3       64       32      256        1        1 
+== {iroute layers m1} -> 0 {}
+      64 
+== {iroute layers m1 hCost} -> 0 {}
+       2 
+== {iroute layers m1 hCost 2} -> 0 {}
+      NO 
+== {iroute layers m1 active no} -> 0 {}
+layer          active    width   length    hCost    vCost  jogCost hintCost overCost 
+-----          ------    -----   ------    -----    -----  ------- -------- -------- 
+metal1             NO        3        3        2       32      256        1        1 
+== {iroute layers m1} -> 0 {}
+== dump box values -> 0 {}
+== dump cellname list self -> 0 tut11a
+== dump lsort [cellname list allcells] -> 0 {(UNNAMED) tut11a tut11b tut11c}
+== dump cellname list window -> 0 tut11a
+== dump what -list -> 0 {{} {} {}}
+== dump drc list count total -> 0 0
+== dump windownames -> 0 0
+Writing 'tut11a'
+Writing 'tut11b'
+Cell tut11b read from current working directory
+Writing 'tut11c'
+Cell tut11c read from current working directory
+Writing 'tut11d'
+Cell tut11d read from current working directory
+== dump writeall force -> 0 {}
+Unrecognized boolean value: "(null)"
+Valid values are:   yes no true false 1 0 on off
+Unrecognized boolean value: "(null)"
+Valid values are:   yes no true false 1 0 on off
+Unrecognized boolean value: "(null)"
+Valid values are:   yes no true false 1 0 on off
+Unrecognized boolean value: "(null)"
+Valid values are:   yes no true false 1 0 on off
+Unrecognized boolean value: "(null)"
+Valid values are:   yes no true false 1 0 on off
+Unrecognized boolean value: "(null)"
+Valid values are:   yes no true false 1 0 on off
+Unrecognized boolean value: "(null)"
+Valid values are:   yes no true false 1 0 on off
+Unrecognized boolean value: "(null)"
+Valid values are:   yes no true false 1 0 on off
+Box tool must be present

@@ -1,0 +1,3 @@
+label [occur]	usage,doc,c	find.tcl	
+-glob label	doc	glob.tcl	
+errors	c	errors.tcl	

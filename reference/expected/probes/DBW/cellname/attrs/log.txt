@@ -1,0 +1,56 @@
+exit: 0
+
+Magic 8.3 revision 717 - Compiled on Wed Dec 23 16:23:03 PST 2026.
+Starting magic under Tcl interpreter
+Using the terminal as the console.
+Using NULL graphics device.
+Input style lambda=1.0(gen): scaleFactor=100, multiplier=1
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+The following types are not handled by extraction and will be treated as non-electrical types:
+    bccdiffusion substrateopen glass 
+Processing system .magicrc file
+Switching to WIRING tool.
+Switching to NETLIST tool.
+Switching to PICK tool.
+Switching to BOX tool.
+Loading "<TMP>/probe.tcl" from command line.
+Cell tut11a read from current working directory
+== {cellname lock tut11b} -> 0 {}
+== {cellname lock tut11b} -> 0 {}
+== {cellname unlock tut11b} -> 0 {}
+== {cellname property tut11b myp 3} -> 0 {}
+== {cellname property tut11b myp} -> 0 3
+== {cellname abutment tut11b} -> 0 {}
+== {cellname orientation tut11b} -> 0 {}
+== {cellname position tut11b} -> 0 {}
+== dump box values -> 0 {}
+== dump cellname list self -> 0 tut11a
+== dump lsort [cellname list allcells] -> 0 {(UNNAMED) tut11a tut11b tut11c}
+== dump cellname list window -> 0 tut11a
+== dump what -list -> 0 {{} {} {}}
+== dump drc list count total -> 0 0
+== dump windownames -> 0 0
+Writing 'tut11a'
+Writing 'tut11b'
+Cell tut11b read from current working directory
+Writing 'tut11c'
+Processing timestamp mismatches.
+Timestamp mismatches found in these cells: tut11b.
+Cell tut11c read from current working directory
+Writing 'tut11d'
+Cell tut11d read from current working directory
+== dump writeall force -> 0 {}
+Cell definitions cannot be locked.  Use "instance"?
+  or do you mean "cellname writeable"?
+Cell definitions cannot be locked.  Use "instance"?
+  or do you mean "cellname writeable"?
+Cell definitions cannot be locked.  Use "instance"?
+  or do you mean "cellname writeable"?
+Use "property get FIXED_BBOX" to get the cell abutment box.
+Cell definitions do not have orientations.  Use "instance"?
+Cell definitions do not have positions.  Use "instance"?
+Box tool must be present

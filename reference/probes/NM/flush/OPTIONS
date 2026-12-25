@@ -1,0 +1,1 @@
+[netlist]	usage	nm.tcl	mask: without a name Magic prints uninitialized memory, different in every run

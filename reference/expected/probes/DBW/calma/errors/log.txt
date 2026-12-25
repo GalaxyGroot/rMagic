@@ -1,0 +1,85 @@
+exit: 0
+
+Magic 8.3 revision 717 - Compiled on Wed Dec 23 16:23:03 PST 2026.
+Starting magic under Tcl interpreter
+Using the terminal as the console.
+Using NULL graphics device.
+Input style lambda=1.0(gen): scaleFactor=100, multiplier=1
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+The following types are not handled by extraction and will be treated as non-electrical types:
+    bccdiffusion substrateopen glass 
+Processing system .magicrc file
+Switching to WIRING tool.
+Switching to NETLIST tool.
+Switching to PICK tool.
+Switching to BOX tool.
+Loading "<TMP>/probe.tcl" from command line.
+Cell tut11a read from current working directory
+GDS commands have the form ":gds option", where option is one of:
+    help		print this help information
+    abstract [allow|disallow]
+		[dis]allow writing of GDS with calls to abstract cells
+    addendum [yes|no]	output only cells that are not type "readonly"
+    arrays [yes|no]	output arrays as individual subuses (like in CIF)
+    compress [value]	compress output with zlib compression 0 to 6
+    contacts [yes|no]	(unimplemented)
+    datestamp [yes|value]	use current time or value as the creation date stamp
+    drccheck [yes|no]	mark all cells as needing DRC checking
+    flatten [yes|no|limit]	flatten simple cells (e.g., contacts) on input
+    flatglob [<name>|none]	flatten cells by name with glob patterning
+    labels [yes|no]	cause labels to be output when writing GDS-II
+    library [yes|no]	do not output the top level, only subcells
+    lower [yes|no]		allow both upper and lower case in labels
+    magscale [value]	scale to interpret text magnification 1 in microns
+    maskhints [yes|no]	generate mask hint properties on input
+    merge [yes|no]		merge tiles into polygons in the output
+    nodatestamp [yes|no]	write a zero value creation date stamp
+    noduplicates [yes|no]	do not read cells that exist before reading GDS
+    ordering [on|off]	cause cells to be read in post-order
+    read file		read Calma GDS-II format from "file"
+		into edit cell
+    readonly [yes|no]	set cell as read-only and generate output from GDS file
+    rescale [yes|no]	allow or disallow internal grid subdivision
+    savepaths [yes|no]	save path centerlines as cell properties
+    warning [option]	set warning information level
+    write file		output Calma GDS-II format to "file"
+		for the window's root cell
+    polygon subcells [yes|no]
+		put non-Manhattan polygons into subcells
+    path subcells [yes|no]
+		put wire paths into individual subcells
+    undefined [allow|disallow]
+		[dis]allow writing of GDS with calls to undefined cells
+    unique [yes|no]	rename any cells with names duplicated in the GDS
+    stripglob [<name>|none]	remove cell definitions by name with glob patterning
+    properties [yes|no]	write cell properties and instance names to GDS
+If no option is given, a CALMA GDS-II stream file is
+    produced for the root cell.
+The current CIF output style ("cif ostyle") is used
+    to select the mask layers output by :gds write.
+The current CIF input style ("cif istyle") is used
+    to select the mask layers read by :gds read.
+== {calma bogus} -> 0 {}
+== {calma read} -> 0 {}
+== dump box values -> 0 {}
+== dump cellname list self -> 0 tut11a
+== dump lsort [cellname list allcells] -> 0 {(UNNAMED) tut11a tut11b tut11c}
+== dump cellname list window -> 0 tut11a
+== dump what -list -> 0 {{} {} {}}
+== dump drc list count total -> 0 0
+== dump windownames -> 0 0
+Writing 'tut11a'
+Writing 'tut11b'
+Cell tut11b read from current working directory
+Writing 'tut11c'
+Cell tut11c read from current working directory
+Writing 'tut11d'
+Cell tut11d read from current working directory
+== dump writeall force -> 0 {}
+"bogus" isn't a valid gds option.
+Wrong number of arguments in "calma" command.  Try ":calma help" for help.
+Box tool must be present

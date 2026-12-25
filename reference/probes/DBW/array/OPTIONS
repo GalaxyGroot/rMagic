@@ -1,0 +1,6 @@
+xsize ysize	usage,doc	size.tcl	
+xlo xhi ylo yhi	usage,doc	index.tcl	
+count [...]	doc,c	count.tcl	
+width|height|pitch|position [value]	doc,c	params.tcl	
+xsize|xlo|help	c	c_only.tcl	names as found in the C table
+errors	c	errors.tcl	

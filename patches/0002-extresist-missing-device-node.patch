@@ -1,0 +1,56 @@
+Patch: 0002-extresist-missing-device-node
+Why: ResReadDevice() links each device terminal to the node named in the .ext file
+  without checking the name exists in ResNodeTable. When it does not (tut2d.ext: names
+  with spaces such as "Local node name"), HashGetValue() gives NULL and
+  ResNodeAddDevice() dereferences it: `extresist all` segfaults. Fix: check every
+  terminal name first (HashLookOnly, no new entries); if one is missing, report it with
+  TxError, ignore that device and return 1 (the caller already records the error and
+  keeps reading).
+Affects: commands:DBW:extresist; docs/plan/P2-tcl/debug/2026-12-23-c-magic-crashes-def-extresist.md
+Test: reference/flows/tcl.tcl (extract all + extresist all on all 77 corpus cells); probes DBW/extresist (P3)
+Upstreamable: yes
+Approved: user, 2026-12-23 (U5)
+
+--- a/resis/ResReadExt.c	2026-12-23 15:09:20
++++ b/resis/ResReadExt.c	2026-12-23 15:09:20
+@@ -878,6 +878,40 @@
+ 		argv[DEV_NAME]);
+ 	freeMagic((char *)device);
+ 	return 1;
++    }
++
++    /* Every terminal must name a node read from the .ext file; a name that
++     * is not in ResNodeTable would leave a NULL node, and linking the device
++     * to it would dereference NULL.  Report it and ignore the device.
++     */
++    {
++	int ti = i, tn;
++	const char *missing = NULL;
++
++	if (hassubs)
++	{
++	    if (strcmp(argv[ti], "None") && (!StrIsNumeric(argv[ti])))
++	    {
++		entry = HashLookOnly(&ResNodeTable, argv[ti]);
++		if ((entry == NULL) || (HashGetValue(entry) == NULL))
++		    missing = argv[ti];
++	    }
++	    ti++;
++	}
++	for (tn = 0; (missing == NULL) && (tn < k); tn++, ti += 3)
++	{
++	    entry = HashLookOnly(&ResNodeTable, argv[ti]);
++	    if ((entry == NULL) || (HashGetValue(entry) == NULL))
++		missing = argv[ti];
++	}
++	if (missing != NULL)
++	{
++	    TxError("Device %s at (%s, %s):  terminal node \"%s\" is not "
++		    "defined in the .ext file;  device ignored.\n",
++		    argv[DEV_NAME], argv[DEV_X], argv[DEV_Y], missing);
++	    freeMagic((char *)device);
++	    return 1;
++	}
+     }
+ 
+     /* Find and record the device terminal nodes:  the gate, the

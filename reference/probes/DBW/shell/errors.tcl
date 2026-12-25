@@ -1,0 +1,1 @@
+shell nosuchcommand_xyz

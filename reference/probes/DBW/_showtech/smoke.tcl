@@ -1,0 +1,1 @@
+magic::*showtech tech.txt

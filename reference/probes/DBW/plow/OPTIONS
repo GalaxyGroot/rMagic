@@ -1,0 +1,6 @@
+<direction> (plow the box edge)	doc,c	direction.tcl	
+selection [direction [distance]]	doc	selection.tcl	
+boundary|noboundary|horizon n	doc,c	boundary.tcl	
+jogs|nojogs|straighten|nostraighten	doc,c	jogs.tcl	
+help	doc,c	help.tcl	
+errors	c	errors.tcl	

@@ -1,0 +1,14 @@
+[package]
+name = "rmg-core"
+description = "Safe API over Magic: the Magic thread, request queue, Tcl evaluation, output capture"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+
+[dependencies]
+rmg-sys = { workspace = true, features = ["tcl"] }
+
+[lints]
+workspace = true

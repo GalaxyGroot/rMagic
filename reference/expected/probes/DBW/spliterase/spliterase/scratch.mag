@@ -1,0 +1,11 @@
+magic
+tech scmos
+timestamp 1798072272
+<< checkpaint >>
+rect -14 -14 44 24
+<< polysilicon >>
+tri 20 0 30 10 ne
+<< metal1 >>
+tri 0 0 10 10 sw
+rect 20 0 30 10
+<< end >>

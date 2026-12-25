@@ -1,0 +1,2 @@
+iroute *checks
+iroute *debug

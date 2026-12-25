@@ -1,0 +1,46 @@
+exit: 0
+
+Magic 8.3 revision 717 - Compiled on Wed Dec 23 16:23:03 PST 2026.
+Starting magic under Tcl interpreter
+Using the terminal as the console.
+Using NULL graphics device.
+Input style lambda=1.0(gen): scaleFactor=100, multiplier=1
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+The following types are not handled by extraction and will be treated as non-electrical types:
+    bccdiffusion substrateopen glass 
+Processing system .magicrc file
+Switching to WIRING tool.
+Switching to NETLIST tool.
+Switching to PICK tool.
+Switching to BOX tool.
+Loading "<TMP>/probe.tcl" from command line.
+Cell tut11a read from current working directory
+== {box values 0 0 10 10} -> 0 {}
+Cell tut11b read from current working directory
+== {getcell tut11b} -> 0 tut11b_0
+Cell use "tut11b_0":x index 0 to 0, y index 0 to 0
+== {array count} -> 0 {}
+== {array count 4 2} -> 0 {}
+Cell use "tut11b_0":x index 0 to 3, y index 0 to 1
+== {array count} -> 0 {}
+== {array count 1 3 0 1} -> 0 {}
+Cell use "tut11b_0":x index 1 to 3, y index 0 to 1
+== {array count} -> 0 {}
+== dump box values -> 0 {0 0 177 60}
+== dump cellname list self -> 0 tut11b
+== dump lsort [cellname list allcells] -> 0 {(UNNAMED) tut11a tut11b tut11c tut11d}
+== dump cellname list window -> 0 tut11a
+== dump what -list -> 0 {{} {} {{{tut11b_0\[1,0\]} tut11b}}}
+== dump drc list count total -> 0 0
+== dump windownames -> 0 0
+Writing 'tut11a'
+Writing 'tut11b'
+Writing 'tut11c'
+Cell tut11c read from current working directory
+Writing 'tut11d'
+Cell tut11d read from current working directory
+== dump writeall force -> 0 {}

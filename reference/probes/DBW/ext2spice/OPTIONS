@@ -1,0 +1,9 @@
+(no option)|cellname	usage,c	run.tcl	
+format spice2|spice3|hspice|ngspice|cdl	c	format.tcl	
+rthresh|cthresh	c	thresh.tcl	
+merge conservative|aggressive|none	c	merge.tcl	
+extresist|resistor tee|short	c	resist.tcl	
+subcircuit top|descend|scale	c	subckt.tcl	
+hierarchy|blackbox|renumber|global|lvs|default	c	hier.tcl	
+help	c	help.tcl	
+errors	c	errors.tcl	

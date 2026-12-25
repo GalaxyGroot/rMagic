@@ -1,0 +1,26 @@
+[package]
+name = "rmagic"
+description = "rMagic: Magic VLSI without X11, Tk or XQuartz"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+
+[[bin]]
+name = "rmagic"
+path = "src/main.rs"
+[dependencies]
+rmg-sys.workspace = true
+rmg-core = { workspace = true, optional = true }
+rmg-driver = { workspace = true, optional = true }
+rmg-ui = { workspace = true, optional = true }
+rmg-mcp = { workspace = true, optional = true }
+
+[features]
+# Magic under Tcl (P2): batch runs go through magic.tcl like C Magic's Tcl build
+default = ["tcl"]
+tcl = ["rmg-sys/tcl", "dep:rmg-core", "dep:rmg-driver", "dep:rmg-ui", "dep:rmg-mcp"]
+
+[lints]
+workspace = true

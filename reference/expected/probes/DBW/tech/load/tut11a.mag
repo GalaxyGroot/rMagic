@@ -1,0 +1,33 @@
+magic
+tech scmos
+timestamp 552706284
+use tut11b  bit_0
+timestamp 552706284
+transform 0 1 190 -1 0 -62
+box -40 -60 137 0
+use tut11c  bit_1
+timestamp 552706284
+transform 0 1 136 -1 0 -62
+box -40 -60 137 0
+use tut11b  bit_2
+timestamp 552706284
+transform 0 1 82 -1 0 -62
+box -40 -60 137 0
+use tut11c  bit_3
+timestamp 552706284
+transform 0 1 28 -1 0 -62
+box -40 -60 137 0
+<< labels >>
+rlabel metal1 224 -35 224 -24 7 hold
+rlabel polysilicon 207 -113 207 -111 7 phi1
+rlabel metal1 191 -222 191 -216 1 GND
+rlabel m2contact 190 -19 190 -13 5 Vdd
+rlabel polysilicon 207 -129 207 -127 7 phi1_b
+rlabel polysilicon 207 -159 207 -157 7 phi2
+rlabel polysilicon 207 -175 207 -173 7 phi2_b
+rlabel metal2 160 -245 160 -245 5 bit_0
+rlabel metal2 106 -245 106 -245 5 bit_1
+rlabel metal2 52 -245 52 -245 5 bit_2
+rlabel metal2 -2 -245 -2 -245 5 bit_3
+rlabel polysilicon 202 -143 202 -143 1 RESET_B
+<< end >>

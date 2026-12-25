@@ -1,0 +1,11 @@
+magic
+tech scmos
+timestamp 1798072269
+<< checkpaint >>
+rect -14 -14 24 24
+<< metal1 >>
+rect 0 0 10 10
+<< labels >>
+rlabel metal1 0 0 10 10 1 vdd
+rlabel space 20 20 20 20 6 point_label
+<< end >>

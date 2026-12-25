@@ -1,0 +1,51 @@
+exit: 0
+
+Magic 8.3 revision 717 - Compiled on Wed Dec 23 16:23:03 PST 2026.
+Starting magic under Tcl interpreter
+Using the terminal as the console.
+Using NULL graphics device.
+Input style lambda=1.0(gen): scaleFactor=100, multiplier=1
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+The following types are not handled by extraction and will be treated as non-electrical types:
+    bccdiffusion substrateopen glass 
+Processing system .magicrc file
+Switching to WIRING tool.
+Switching to NETLIST tool.
+Switching to PICK tool.
+Switching to BOX tool.
+Loading "<TMP>/probe.tcl" from command line.
+Cell tut11a read from current working directory
+== {select top cell} -> 0 {Topmost cell in the window}
+Cell tut11b read from current working directory
+Cell tut11d read from current working directory
+Cell tut11c read from current working directory
+== {drc check} -> 0 {}
+== {drc catchup} -> 0 after#2
+Total DRC errors found: 20
+== {drc count total} -> 0 {}
+== {load tut11d} -> 0 {}
+== {select top cell} -> 0 {Topmost cell in the window}
+== {drc check} -> 0 {}
+== {drc catchup} -> 0 after#4
+Cell tut11d has 2 error tiles.
+Total DRC errors found: 0
+== {drc count} -> 0 {}
+== {box values -34 -245 0 -200} -> 0 {}
+Total DRC errors found: 2
+== {drc count total} -> 0 {}
+== dump box values -> 0 {-34 -245 0 -200}
+== dump cellname list self -> 0 tut11d
+== dump lsort [cellname list allcells] -> 0 {(UNNAMED) tut11a tut11b tut11c tut11d}
+== dump cellname list window -> 0 tut11d
+== dump what -list -> 0 {{} {} {{{Topmost cell in the window} tut11d}}}
+== dump drc list count total -> 0 2
+== dump windownames -> 0 0
+Writing 'tut11a'
+Writing 'tut11b'
+Writing 'tut11c'
+Writing 'tut11d'
+== dump writeall force -> 0 {}

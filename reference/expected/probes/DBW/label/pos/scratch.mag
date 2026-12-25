@@ -1,0 +1,13 @@
+magic
+tech scmos
+timestamp 1798072269
+<< checkpaint >>
+rect -14 -14 24 24
+<< metal1 >>
+rect 0 0 10 10
+<< labels >>
+rlabel metal1 0 0 10 10 1 L1
+rlabel metal1 0 0 10 10 4 L2
+rlabel metal1 0 0 10 10 0 L3
+rlabel space 0 0 10 10 7 L4
+<< end >>

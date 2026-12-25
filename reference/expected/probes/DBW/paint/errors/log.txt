@@ -1,0 +1,108 @@
+exit: 0
+
+Magic 8.3 revision 717 - Compiled on Wed Dec 23 16:51:48 PST 2026.
+Starting magic under Tcl interpreter
+Using the terminal as the console.
+Using NULL graphics device.
+Input style lambda=1.0(gen): scaleFactor=100, multiplier=1
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+The following types are not handled by extraction and will be treated as non-electrical types:
+    bccdiffusion substrateopen glass 
+Processing system .magicrc file
+Switching to WIRING tool.
+Switching to NETLIST tool.
+Switching to PICK tool.
+Switching to BOX tool.
+Loading "<TMP>/probe.tcl" from command line.
+Creating new cell
+== paint -> 0 {}
+== {paint m1} -> 0 {}
+== {box values 0 0 10 10} -> 0 {}
+Layer names are:
+    pw or pwell
+    nw or nwell
+    capwell or cw or cwell
+    highvoltnwell or hnw or hnwell or hvnwell
+    highvoltpwell or hpw or hpwell or hvpwell
+    p or poly or polysilicon or red
+    el or electrode or p2 or poly2
+    cap or capacitor or pcap or polycap
+    wcap or wellcap or wellcapacitor
+    green or ndiff or ndiffusion
+    brown or pdiff or pdiffusion
+    highvoltndiffusion or hndiff or hvndiff
+    highvoltpdiffusion or hpdiff or hvpdiff
+    blue or m1 or metal1
+    m2 or metal2 or purple
+    cyan or m3 or metal3
+    nfet or ntransistor
+    pfet or ptransistor
+    enfet or entransistor
+    epfet or eptransistor
+    doublentransistor or nffet or nfg or nfloatg or nfloating-gate
+    doubleptransistor or pffet or pfg or pfloatg or pfloating-gate
+    highvoltntransistor or hnfet or hvnfet
+    highvoltptransistor or hpfet or hvpfet
+    cl or co or col or coll or collector
+    em or emit or emitter
+    pb or pbase
+    bccdiffusion or bd
+    nbccdiffusion or nbd
+    pc or pcontact or polycontact or polycut
+    ndc or ndcontact or ndiffcut
+    pdc or pdcontact or pdiffcut
+    highvoltndcontact or hndc or hndiffcut
+    highvoltpdcontact or hpdc or hpdiffcut
+    capc or capcontact or cc or ccontact
+    ec or econtact or electrodecontact or p2c or poly2contact
+    clc or coc or colc or colcontact or collectorcontact
+    emc or emitcontact or emittercontact
+    pbasecontact or pbc or pbcontact
+    nbccdiffcontact or nbdc
+    m2c or m2contact or m2cut or v or via
+    m3c or m3contact or m3cut or v2 or via2
+    ppc or ppcontact or psc or psubstratepcontact or pwc or pwcontact
+    nnc or nncontact or nsc or nsubstratencontact or nwc or nwcontact
+    pohmic or ppd or ppdiff or psd or psubstratepdiff
+    nnd or nndiff or nohmic or nsd or nsubstratendiff
+    highvoltpsubcontact or hpsc or hpwcontact
+    highvoltnsubcontact or hnsc or hnwcontact
+    highvoltpsubdiff or hpohmic or hpsd
+    highvoltnsubdiff or hnohmic or hnsd
+    ndop or ndoping or nplusdoping
+    pdop or pdoping or pplusdoping
+    gc or gcontact or genericcontact
+    open or subopen or substrateopen
+    pdiffstop or pdiffusionstop or pstop
+    pad
+    glass
+    mag or magnet
+    f or fence
+    r or rotate
+== {paint nosuchlayer} -> 0 {}
+== {paint m1 extra} -> 0 {}
+== dump box values -> 0 {0 0 10 10}
+== dump cellname list self -> 0 scratch
+== dump lsort [cellname list allcells] -> 0 {(UNNAMED) scratch}
+== dump cellname list window -> 0 scratch
+== dump what -list -> 0 {{} {} {}}
+== dump drc list count total -> 0 0
+== dump windownames -> 0 0
+Writing 'scratch'
+== dump writeall force -> 0 {}
+Cell scratch couldn't be read
+No such file or directory
+Usage: paint <layers> | cursor | pick x y
+Box must be present
+Unrecognized layer: nosuchlayer
+    $
+    *
+    errors
+    labels
+    subcell
+    connect
+Usage: paint <layers> | cursor | pick x y

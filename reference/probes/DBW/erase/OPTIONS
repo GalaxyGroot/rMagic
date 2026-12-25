@@ -1,0 +1,6 @@
+(no option)	usage,doc	noarg.tcl	
+<layers>	usage,doc	layers.tcl	
+* and $ and labels	doc	special.tcl	
+cursor	usage,doc	cursor.tcl,setpoint.tcl	cursor.tcl without a pointer, setpoint.tcl with one (P5-8)
+pick x y	doc	pick.tcl	
+errors	c	errors.tcl	

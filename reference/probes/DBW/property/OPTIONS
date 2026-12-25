@@ -1,0 +1,4 @@
+(no option)	usage,doc	list.tcl	
+name	usage,doc,c	name.tcl	
+name value	usage,doc	value.tcl	
+errors	c	errors.tcl	

@@ -1,0 +1,65 @@
+exit: 0
+
+Magic 8.3 revision 717 - Compiled on Wed Dec 23 16:51:48 PST 2026.
+Starting magic under Tcl interpreter
+Using the terminal as the console.
+Using NULL graphics device.
+Input style lambda=1.0(gen): scaleFactor=100, multiplier=1
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+The following types are not handled by extraction and will be treated as non-electrical types:
+    bccdiffusion substrateopen glass 
+Processing system .magicrc file
+Switching to WIRING tool.
+Switching to NETLIST tool.
+Switching to PICK tool.
+Switching to BOX tool.
+Loading "<TMP>/probe.tcl" from command line.
+Cell tut11a read from current working directory
+== {select top cell} -> 0 {Topmost cell in the window}
+== {pushbox ; select top cell ; edit ; popbox} -> 0 {-34 -245 224 -13}
+== magic::view -> 0 {}
+== magic::redraw -> 0 {}
+== {magic::zoom 2} -> 0 {}
+== {magic::zoom 0.5} -> 0 {}
+== {magic::findbox zoom} -> 0 {}
+== {magic::grid on} -> 0 {}
+== {magic::grid off} -> 0 {}
+== {magic::snap on} -> 0 {}
+== {magic::snap off} -> 0 {}
+Root cell box:
+           width x height  (   llx,  lly  ), (   urx,  ury  )  area (units^2)
+
+microns:  258.000 x 232.000  (-34.000, -245.000), ( 224.000, -13.000)  59856.000 
+lambda:      258 x 232     (   -34, -245  ), (   224, -13   )  59856     
+== magic::box -> 0 {}
+== {magic::units internal} -> 0 {}
+== {magic::units lambda} -> 0 {}
+== {magic::units microns} -> 0 {}
+== {magic::units grid} -> 0 {}
+== {magic::grid 0.05um} -> 0 {}
+== {magic::grid 0.10um} -> 0 {}
+== {magic::grid 0.50um} -> 0 {}
+== {magic::grid 1.00um} -> 0 {}
+== {magic::grid 5.00um} -> 0 {}
+== {magic::grid 10.0um} -> 0 {}
+== dump box values -> 0 {-3.4 -24.5 22.4 -1.3}
+== dump cellname list self -> 0 tut11a
+== dump lsort [cellname list allcells] -> 0 {(UNNAMED) tut11a tut11b tut11c}
+== dump cellname list window -> 0 tut11a
+== dump what -list -> 0 {{} {} {{{Topmost cell in the window} tut11a}}}
+== dump drc list count total -> 0 0
+== dump windownames -> 0 0
+Writing 'tut11a'
+Writing 'tut11b'
+Cell tut11b read from current working directory
+Writing 'tut11c'
+Cell tut11c read from current working directory
+Writing 'tut11d'
+Cell tut11d read from current working directory
+== dump writeall force -> 0 {}
+Grid spacing must be greater than zero.
+Grid spacing must be greater than zero.

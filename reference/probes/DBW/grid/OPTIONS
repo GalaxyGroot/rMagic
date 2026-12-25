@@ -1,0 +1,4 @@
+(no option)|on|off|toggle|state|what	c	state.tcl	
+xSpacing [ySpacing [xOrigin yOrigin]]	c	spacing.tcl	
+box|multiple|help	c	other.tcl	
+errors	c	errors.tcl	

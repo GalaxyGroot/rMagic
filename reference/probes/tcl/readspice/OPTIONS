@@ -1,0 +1,1 @@
+readspice	inventory	readspice.tcl	proc call (headless)

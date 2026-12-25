@@ -1,0 +1,204 @@
+client	name	debug	usage	function	where
+CMW	pushbutton		pushbutton button invoke a button press in the color window	cmwPushbutton	cmwind/CMWmain.c:423
+CMW	color		color [color-#] specify color to edit, or print current intensities	cmwColor	cmwind/CMWmain.c:426
+CMW	load		load [techStyle displayStyle monitorType] load new color map techStyle.displayStyle.monitorType	cmwLoad	cmwind/CMWmain.c:429
+CMW	save		save [techStyle displayStyle monitorType] save color map to techStyle.displayStyle.monitorType	cmwSave	cmwind/CMWmain.c:433
+NM	add		add term1 term2 add term1 to net of term2	NMCmdAdd	netmenu/NMmain.c:482
+NM	cleanup		cleanup interactively cleanup netlist	NMCmdCleanup	netmenu/NMmain.c:485
+NM	cull		cull remove fully-wired nets from the current netlist	NMCmdCull	netmenu/NMmain.c:488
+NM	dnet		dnet name name ... delete the net(s) containing name(s) or current net if no name(s) given	NMCmdDnet	netmenu/NMmain.c:491
+NM	dterm		dterm name name ... delete terminals from nets	NMCmdDterm	netmenu/NMmain.c:495
+NM	extract		extract generate net for terminals connected to box	NMCmdExtract	netmenu/NMmain.c:498
+NM	find		find pattern [layers] find all occurrences of any labels matching pattern beneath the box (on layers if specified) and leave as feedback	NMCmdFindLabels	netmenu/NMmain.c:501
+NM	flush		flush [netlist] flush changes to netlist (current list default)	NMCmdFlush	netmenu/NMmain.c:506
+NM	joinnets		joinnets term1 term2 join the nets containing term1 and term2	NMCmdJoinNets	netmenu/NMmain.c:509
+NM	netlist		netlist [name] switch current netlist to name.net (default is edit cell name)	NMCmdNetlist	netmenu/NMmain.c:512
+NM	pushbutton		pushbutton button execute the default button action in the netlist window.	NMCmdPushButton	netmenu/NMmain.c:516
+NM	print		print [name] print all terminals in name, or in current net if no name given	NMCmdPrint	netmenu/NMmain.c:520
+NM	ripup		ripup [netlist] ripup edit cell paint connected to paint under box, or ripup current netlist if \"netlist\" typed as argument	NMCmdRipup	netmenu/NMmain.c:524
+NM	savenetlist		savenetlist [file] write out current netlist	NMCmdSavenetlist	netmenu/NMmain.c:529
+NM	shownet		shownet highlight edit cell paint connected to paint under box	NMCmdShownet	netmenu/NMmain.c:532
+NM	showterms		showterms generate feedback for all terminals in netlist	NMCmdShowterms	netmenu/NMmain.c:536
+NM	trace		trace [name] highlight material connected to a net's terminals (use current net if no name given)	NMCmdTrace	netmenu/NMmain.c:539
+NM	verify		verify make sure current netlist is correctly wired	NMCmdVerify	netmenu/NMmain.c:543
+NM	writeall		writeall write out all modified netlists	NMCmdWriteall	netmenu/NMmain.c:546
+DBW	coord	debug	coord show coordinates of various things	CmdCoord	dbwind/DBWcommands.c:203
+DBW	extract	debug	extract [args] debug the circuit extractor	CmdExtractTest	dbwind/DBWcommands.c:206
+DBW	plow	debug	plow cmd [args] debug plowing	CmdPlowTest	dbwind/DBWcommands.c:209
+DBW	psearch	debug	psearch plane count invoke point search over box area	CmdPsearch	dbwind/DBWcommands.c:212
+DBW	showmem	debug	showmem [file] print internal memory usage	CmdShowmem	dbwind/DBWcommands.c:215
+DBW	showtech	debug	showtech [file] print internal technology tables	CmdShowtech	dbwind/DBWcommands.c:218
+DBW	tilestats	debug	tilestats [file] print statistics on tile utilization	CmdTilestats	dbwind/DBWcommands.c:221
+DBW	tsearch	debug	tsearch plane count invoke area search over box area	CmdTsearch	dbwind/DBWcommands.c:224
+DBW	watch	debug	watch [plane] enable verbose tile plane redisplay	CmdWatch	dbwind/DBWcommands.c:227
+DBW	addpath		addpath [path] append to current search path	CmdAddPath	dbwind/DBWcommands.c:230
+DBW	antennacheck		antennacheck [path] check for antenna violations	CmdAntennaCheck	dbwind/DBWcommands.c:234
+DBW	archive		archive write|read file write or read the archive file \"file\".	CmdArchive	dbwind/DBWcommands.c:238
+DBW	array		array xsize ysize OR array xlo xhi ylo yhi array everything in selection	CmdArray	dbwind/DBWcommands.c:242
+DBW	box		box [dir [amount]] move box dist units in direction or (with no arguments) show box size	CmdBox	dbwind/DBWcommands.c:247
+DBW	cellname		cellname [list] children|parents|exists|self [name] OR cellname [list] allcells|topcells list cells by relationship to cell \"name\", or the current selection if no name given. \"list\" returns result as a list. \"exists + name\" returns true or false (also see command instance)	CmdCellname	dbwind/DBWcommands.c:251
+DBW	clockwise		clockwise [deg] rotate selection and box clockwise	CmdClockwise	dbwind/DBWcommands.c:259
+DBW	contact		contact type paint contact type on the intersection of its residues	CmdContact	dbwind/DBWcommands.c:262
+DBW	copy		copy [dir [amount]] OR copy to x y copy selection: what used to be at box lower-left will be copied at cursor location (or, copy will appear amount units in dir from original); second form will copy to location x y	CmdCopy	dbwind/DBWcommands.c:266
+DBW	corner		corner d1 d2 [layers] make L-shaped wires inside box, filling first in direction d1, then in d2	CmdCorner	dbwind/DBWcommands.c:273
+DBW	crash		crash save|recover [file] recover the crash file \"file\", or the first crash file discovered.	CmdCrash	dbwind/DBWcommands.c:277
+DBW	crosshair		crosshair x y | off enable and move or disable the screen crosshair	CmdCrosshair	dbwind/DBWcommands.c:282
+DBW	delete		delete delete everything in selection	CmdDelete	dbwind/DBWcommands.c:285
+DBW	down		down load selected cell into a window	CmdDown	dbwind/DBWcommands.c:288
+DBW	drc		drc option design rule checker; type \"drc help\" for information on options	CmdDrc	dbwind/DBWcommands.c:291
+DBW	drop		drop layers copy layers from edit cell into subcells containing selected paint	CmdDrop	dbwind/DBWcommands.c:295
+DBW	dump		dump cell [child refPointC] [parent refPointP] copy contents of cell into edit cell, so that refPointC (or lower left) of cell is at refPointP (or box lower-left); refPoints are either labels or a pair of coordinates (e.g, 100 200)	CmdDump	dbwind/DBWcommands.c:299
+DBW	edit		edit use selected cell as new edit cell	CmdEdit	dbwind/DBWcommands.c:306
+DBW	element		element option add a generic drawing element to the layout	CmdElement	dbwind/DBWcommands.c:309
+DBW	erase		erase [layers]|cursor erase mask information	CmdErase	dbwind/DBWcommands.c:312
+DBW	expand		expand [toggle] expand everything under box, or toggle expanded/unexpanded cells in selection	CmdExpand	dbwind/DBWcommands.c:315
+DBW	ext		ext option OR	CmdExtract	dbwind/DBWcommands.c:319
+DBW	extract		extract option circuit extractor; type \"extract help\" for information on options	CmdExtract	dbwind/DBWcommands.c:322
+DBW	extresist		extresist [args] patch .ext file with resistance info	CmdExtResis	dbwind/DBWcommands.c:326
+DBW	feedback		feedback option find out about problems; type \"feedback help\" for information on options	CmdFeedback	dbwind/DBWcommands.c:329
+DBW	fill		fill dir [layers] fill layers from one side of box to other	CmdFill	dbwind/DBWcommands.c:333
+DBW	findbox		findbox [zoom] center the window on the box and optionally zoom in	CmdFindBox	dbwind/DBWcommands.c:336
+DBW	findlabel		findlabel lab set the box to the location of this label	CmdFindLabel	dbwind/DBWcommands.c:339
+DBW	flatten		flatten destname flatten edit cell into cell destname	CmdFlatten	dbwind/DBWcommands.c:342
+DBW	flush		flush [cellname] flush changes to cellname (edit cell default)	CmdFlush	dbwind/DBWcommands.c:345
+DBW	get		get OR	CmdGetcell	dbwind/DBWcommands.c:348
+DBW	getcell		getcell cell [child refPointC] [parent refPointP] get cell as a subcell of the edit cell, so that refPointC (or lower left) of cell is at refPointP (or box lower-left); refPoints are either labels or a pair of coordinates (e.g, 100 200)	CmdGetcell	dbwind/DBWcommands.c:351
+DBW	goto		goto nodename goto the node named nodename	CmdGoto	dbwind/DBWcommands.c:358
+DBW	grid		grid [xSpacing [ySpacing [xOrigin yOrigin]]] toggle grid on/off (and set parameters)	CmdGrid	dbwind/DBWcommands.c:361
+DBW	id		id OR	CmdIdentify	dbwind/DBWcommands.c:365
+DBW	identify		identify use_id set the use identifier of the selected cell	CmdIdentify	dbwind/DBWcommands.c:368
+DBW	instance		instance [list] children|parents|exists|self [name] OR instance [list] allcells|topcells List cells by relationship to cell \"name\", or the current selection if no name given. \"list\" returns result as a list. \"exists + name\" returns true or false (also see command cellname)	CmdCellname	dbwind/DBWcommands.c:371
+DBW	label		label str [pos [layer]] place a label	CmdLabel	dbwind/DBWcommands.c:379
+DBW	load		load [cellname] load a cell into a window	CmdLoad	dbwind/DBWcommands.c:383
+DBW	locking		locking [enable|disable] enable or disable file locking	CmdLocking	dbwind/DBWcommands.c:386
+DBW	move		move [dir [amount]] OR move to x y move box and selection, either by amount in dir, or pick up by box lower-left and put down at cursor position; second form will put box at location x y	CmdMove	dbwind/DBWcommands.c:389
+DBW	netlist		netlist option netlist operation; type \"netlist help\" for information on options	CmdNetlist	dbwind/DBWcommands.c:397
+DBW	orient		orient [orientation] orient selection and box	CmdOrient	dbwind/DBWcommands.c:402
+DBW	paint		paint layers|cursor paint mask information	CmdPaint	dbwind/DBWcommands.c:405
+DBW	path		path [search|cell|sys] [[+]path] set or print search paths	CmdPath	dbwind/DBWcommands.c:408
+DBW	plow		plow option [args] stretching and compaction; type \"plow help\" for information on options	CmdPlow	dbwind/DBWcommands.c:412
+DBW	port		port [index] [direction...] declare a label to be a subcircuit port	CmdPort	dbwind/DBWcommands.c:416
+DBW	polygon		polygon type x1 y1 x2 y2 [x3 y3. . .] xn yn draw a polygon from a list of point pairs	CmdPolygon	dbwind/DBWcommands.c:420
+DBW	property		property [name] [value] add a property (string) to the edit cell	CmdProperty	dbwind/DBWcommands.c:424
+DBW	rotate		rotate [+/-][deg] rotate selection and box (counter)clockwise	CmdClockwise	dbwind/DBWcommands.c:428
+DBW	random		random [seed [value]] generate random number or set random seed	CmdRandom	dbwind/DBWcommands.c:431
+DBW	save		save [filename] save edit cell on disk	CmdSave	dbwind/DBWcommands.c:434
+DBW	scalegrid		scalegrid a b scale magic units vs. lambda by a / b	CmdScaleGrid	dbwind/DBWcommands.c:437
+DBW	see		see [no] layers|allSame change what's displayed in the window	CmdSee	dbwind/DBWcommands.c:440
+DBW	select		select [option] change selection; type \"select help\" for information on options	CmdSelect	dbwind/DBWcommands.c:443
+DBW	setlabel		setlabel [option [value]] place a label	CmdSetLabel	dbwind/DBWcommands.c:447
+DBW	shell		shell [command] execute a command in a subshell	CmdShell	dbwind/DBWcommands.c:450
+DBW	sideways		sideways flip selection and box sideways	CmdSideways	dbwind/DBWcommands.c:453
+DBW	snap		snap [internal|lambda|user] cause box to snap to the selected grid when moved by the cursor	CmdSnap	dbwind/DBWcommands.c:456
+DBW	straighten		straighten direction straighten jogs by pulling in direction	CmdStraighten	dbwind/DBWcommands.c:461
+DBW	stretch		stretch [dir [amount]] stretch box and selection	CmdStretch	dbwind/DBWcommands.c:464
+DBW	tech		tech option technology handling; type \"tech help\" for information on options	CmdTech	dbwind/DBWcommands.c:467
+DBW	tool		tool [name|info] change layout tool or print info about what buttons mean for current tool	CmdTool	dbwind/DBWcommands.c:472
+DBW	unexpand		unexpand unexpand subcells under box	CmdUnexpand	dbwind/DBWcommands.c:477
+DBW	units		units [type] set type of units parsed and displayed	CmdUnits	dbwind/DBWcommands.c:480
+DBW	upsidedown		upsidedown flip selection and box upside down	CmdUpsidedown	dbwind/DBWcommands.c:483
+DBW	what		what print out information about what's selected	CmdWhat	dbwind/DBWcommands.c:486
+DBW	wire		wire option [args] wiring-style user interface; type \"wire help\" for information on options	CmdWire	dbwind/DBWcommands.c:489
+DBW	writeall		writeall [force] write out all modified cells to disk	CmdWriteall	dbwind/DBWcommands.c:493
+DBW	xload		xload [cellname] load a cell into a window unexpanded	CmdXload	dbwind/DBWcommands.c:496
+DBW	xor		xor destname flatten current top level cell into destname and xor with existing contents	CmdXor	dbwind/DBWcommands.c:499
+DBW	cif		cif option CIF processor; type \"cif help\" for information on options	CmdCif	dbwind/DBWcommands.c:506
+DBW	calma		calma option Calma GDS-II stream file processor; type \"calma help\" for information on options	CmdCalma	dbwind/DBWcommands.c:514
+DBW	gds		gds option alias for the \"calma\" command	CmdCalma	dbwind/DBWcommands.c:518
+DBW	splitpaint		splitpaint dir layer [layer2] split box diagonally with layer in corner dir and layer2 in the opposite corner (default layer2 is space)	CmdSplit	dbwind/DBWcommands.c:525
+DBW	spliterase		spliterase dir [layer] erase layers from diagonal corner dir of the edit box	CmdSplitErase	dbwind/DBWcommands.c:530
+DBW	exttosim		exttosim [args] convert extracted file(s) to a sim format file; type \"exttosim help\" for information on options	CmdAutoExtToSim	dbwind/DBWcommands.c:538
+DBW	ext2sim		ext2sim [args] convert extracted file(s) to a sim format file; type \"ext2sim help\" for information on options	CmdAutoExtToSim	dbwind/DBWcommands.c:542
+DBW	exttosim		exttosim [args] convert extracted file(s) to a sim format file; type \"exttosim help\" for information on options	CmdExtToSim	dbwind/DBWcommands.c:547
+DBW	ext2sim		ext2sim [args] convert extracted file(s) to a sim format file; type \"ext2sim help\" for information on options	CmdExtToSim	dbwind/DBWcommands.c:551
+DBW	exttospice		exttospice [args] convert extracted file(s) to a SPICE format file; type \"exttospice help\" for information on options	CmdAutoExtToSpice	dbwind/DBWcommands.c:557
+DBW	ext2spice		ext2spice [args] convert extracted file(s) to a SPICE format file; type \"ext2spice help\" for information on options	CmdAutoExtToSpice	dbwind/DBWcommands.c:561
+DBW	exttospice		exttospice [args] convert extracted file(s) to a SPICE format file; type \"exttospice help\" for information on options	CmdExtToSpice	dbwind/DBWcommands.c:566
+DBW	ext2spice		ext2spice [args] convert extracted file(s) to a SPICE format file; type \"ext2spice help\" for information on options	CmdExtToSpice	dbwind/DBWcommands.c:570
+DBW	exttosim		exttosim [args] convert extracted file(s) to a sim format file; type \"exttosim help\" for information on options	CmdExtToSim	dbwind/DBWcommands.c:577
+DBW	ext2sim		ext2sim [args] convert extracted file(s) to a sim format file; type \"ext2sim help\" for information on options	CmdExtToSim	dbwind/DBWcommands.c:581
+DBW	exttospice		exttospice [args] convert extracted file(s) to a SPICE format file; type \"exttospice help\" for information on options	CmdExtToSpice	dbwind/DBWcommands.c:585
+DBW	ext2spice		ext2spice [args] convert extracted file(s) to a SPICE format file; type \"ext2spice help\" for information on options	CmdExtToSpice	dbwind/DBWcommands.c:589
+DBW	history		history print out the command history list	CmdHistory	dbwind/DBWcommands.c:598
+DBW	makesw		makesw options generate scan window for LP apparatus	CmdMakeSW	dbwind/DBWcommands.c:605
+DBW	sgraph		sgraph [options] manipulate a cell's stretch graphs	CmdSgraph	dbwind/DBWcommands.c:608
+DBW	getnode		getnode option get node names of all selected paint	CmdGetnode	dbwind/DBWcommands.c:615
+DBW	rsim		rsim [options] filename run Rsim under Magic	CmdRsim	dbwind/DBWcommands.c:620
+DBW	simcmd		simcmd cmd send a command to Rsim, applying it to selected paint	CmdSimCmd	dbwind/DBWcommands.c:623
+DBW	startrsim		startrsim [options] file start Rsim and return to Magic	CmdStartRsim	dbwind/DBWcommands.c:626
+DBW	plot		plot type [args] hardcopy plotting; type \"plot help\" for information on types and args	CmdPlot	dbwind/DBWcommands.c:634
+DBW	plot		plot type [args] hardcopy plotting; type \"plot help\" for information on types and args	CmdAutoPlot	dbwind/DBWcommands.c:642
+DBW	lef		lef [options] LEF-format input/output; type \"lef help\" for information on options	CmdLef	dbwind/DBWcommands.c:650
+DBW	def		def [options] DEF-format input; type \"def help\" for information on options	CmdLef	dbwind/DBWcommands.c:654
+DBW	lef		lef [options] LEF-format input/output; type \"lef help\" for information on options	CmdAutoLef	dbwind/DBWcommands.c:661
+DBW	def		def [options] DEF-format input; type \"def help\" for information on options	CmdAutoLef	dbwind/DBWcommands.c:665
+DBW	garoute	debug	garoute [cmd [args]] debug the gate-array router	CmdGARouterTest	dbwind/DBWcommands.c:673
+DBW	groute	debug	groute [cmd [args]] debug the global router	CmdGRouterTest	dbwind/DBWcommands.c:676
+DBW	iroute	debug	iroute [cmd [args]] debug the interactive router	CmdIRouterTest	dbwind/DBWcommands.c:679
+DBW	mzroute	debug	mzroute [cmd [args]] debug the maze router	CmdMZRouterTest	dbwind/DBWcommands.c:682
+DBW	seeflags	debug	seeflags [flag] display channel flags over channel	CmdSeeFlags	dbwind/DBWcommands.c:685
+DBW	channels		channels see channels (feedback) without doing routing	CmdChannel	dbwind/DBWcommands.c:688
+DBW	garoute		garoute [cmd [args]] gate-array router	CmdGaRoute	dbwind/DBWcommands.c:691
+DBW	iroute		iroute [cmd [args]] do interactive point to point route	CmdIRoute	dbwind/DBWcommands.c:694
+DBW	route		route route the current cell	CmdRoute	dbwind/DBWcommands.c:697
+DBW	garoute	debug	garoute [cmd [args]] debug the gate-array router	CmdAutoRoute	dbwind/DBWcommands.c:703
+DBW	groute	debug	groute [cmd [args]] debug the global router	CmdAutoRoute	dbwind/DBWcommands.c:706
+DBW	iroute	debug	iroute [cmd [args]] debug the interactive router	CmdAutoRoute	dbwind/DBWcommands.c:709
+DBW	mzroute	debug	mzroute [cmd [args]] debug the maze router	CmdAutoRoute	dbwind/DBWcommands.c:712
+DBW	seeflags	debug	seeflags [flag] display channel flags over channel	CmdAutoRoute	dbwind/DBWcommands.c:715
+DBW	channels		channels see channels (feedback) without doing routing	CmdAutoRoute	dbwind/DBWcommands.c:718
+DBW	garoute		garoute [cmd [args]] gate-array router	CmdAutoRoute	dbwind/DBWcommands.c:721
+DBW	iroute		iroute [cmd [args]] do interactive point to point route	CmdAutoRoute	dbwind/DBWcommands.c:724
+DBW	route		route route the current cell	CmdAutoRoute	dbwind/DBWcommands.c:727
+wind	bypass	debug	bypass command run command independently of the command line	windBypassCmd	windows/windClient.c:690
+wind	crash	debug	crash cause a core dump	windCrashCmd	windows/windClient.c:694
+wind	files	debug	files print out currently open files	windFilesCmd	windows/windClient.c:697
+wind	grstats	debug	grstats print out stats on graphics	windGrstatsCmd	windows/windClient.c:700
+wind	pause	debug	pause [args] print args and wait for <cr>	windPauseCmd	windows/windClient.c:703
+wind	winddebug	debug	winddebug set debugging mode	windDebugCmd	windows/windClient.c:706
+wind	winddump	debug	winddump print out debugging info	windDumpCmd	windows/windClient.c:709
+wind	center		center [x y] center window on the cursor or indicated coordinate	windCenterCmd	windows/windClient.c:713
+wind	closewindow		closewindow [name] close a window	windCloseCmd	windows/windClient.c:716
+wind	cursor		cursor return magic coordinates of the cursor	windCursorCmd	windows/windClient.c:719
+wind	grow		grow blow a window up to full-screen size or back again	windGrowCmd	windows/windClient.c:722
+wind	help		help [pattern] print out synopses for all commands valid in the current window (or just those containing pattern)	windHelpCmd	windows/windClient.c:725
+wind	imacro		imacro [char [string]] define or print an interactive macro called char	windIntMacroCmd	windows/windClient.c:730
+wind	logcommands		logcommands [file [update]] log all commands into a file	windLogCommandsCmd	windows/windClient.c:733
+wind	macro		macro [char [string]] define or print a macro called char	windMacroCmd	windows/windClient.c:737
+wind	openwindow		openwindow [cell][name] open a new window with indicated name, bound to indicated cell	windOpenCmd	windows/windClient.c:740
+wind	over		over move a window over (on top of) the rest	windOverCmd	windows/windClient.c:744
+wind	pushbutton		pushbutton button act push a mouse button	windPushbuttonCmd	windows/windClient.c:747
+wind	redo		redo [count] redo commands	windRedoCmd	windows/windClient.c:750
+wind	redraw		redraw redraw the display	windRedrawCmd	windows/windClient.c:753
+wind	reset		reset reset the display	windResetCmd	windows/windClient.c:756
+wind	scroll		scroll dir [amount] scroll the window	windScrollCmd	windows/windClient.c:759
+wind	setpoint		setpoint [x y [WID]] force to cursor (point) to x,y in window WID	windSetpointCmd	windows/windClient.c:762
+wind	sleep		sleep seconds sleep for a number of seconds	windSleepCmd	windows/windClient.c:765
+wind	specialopen		specialopen [coords] type [args] open a special window	windSpecialOpenCmd	windows/windClient.c:768
+wind	quit		quit exit magic	windQuitCmd	windows/windClient.c:772
+wind	underneath		underneath move a window underneath the rest	windUnderCmd	windows/windClient.c:775
+wind	undo		undo [count] undo commands	windUndoCmd	windows/windClient.c:778
+wind	version		version print out version info	windVersionCmd	windows/windClient.c:789
+wind	view		view [get] zoom window out so everything is visible	windViewCmd	windows/windClient.c:792
+wind	windowborder		windowborder [on|off] toggle border drawing for new windows	windBorderCmd	windows/windClient.c:795
+wind	windowcaption		windowcaption [on|off] toggle title caption for new windows	windCaptionCmd	windows/windClient.c:798
+wind	windowscrollbars		windowscrollbars [on|off] toggle scroll bars for new windows	windScrollBarsCmd	windows/windClient.c:801
+wind	windowpositions		windowpositions [file] print out window positions	windPositionsCmd	windows/windClient.c:805
+wind	xview		xview zoom window out so everything is unexpanded	windXviewCmd	windows/windClient.c:808
+wind	zoom		zoom amount zoom window by amount	windZoomCmd	windows/windClient.c:811
+wind	windownames		windownames [all|type] get name of current or all windows	windNamesCmd	windows/windClient.c:814
+wind	echo		echo [-n] [strings] print text on the terminal	windEchoCmd	windows/windClient.c:818
+wind	send		send type command send a command to a certain window type	windSendCmd	windows/windClient.c:821
+wind	source		source filename read in commands from file	windSourceCmd	windows/windClient.c:824
+W3D	view		view [x y z] specify viewpoint angle	w3dView	graphics/W3Dmain.c:1852
+W3D	scroll		scroll [x y z] specify viewpoint position	w3dScroll	graphics/W3Dmain.c:1855
+W3D	zoom		zoom [xy z] specify render volume scale	w3dZoom	graphics/W3Dmain.c:1858
+W3D	refresh		refresh refresh 3D display	w3dRefresh	graphics/W3Dmain.c:1861
+W3D	cif		cif switch to/from CIF layers display	w3dToggleCIF	graphics/W3Dmain.c:1864
+W3D	level		level [<n>|up|down] set rendering level	w3dLevel	graphics/W3Dmain.c:1867
+W3D	defaults		defaults revert to defaults	w3dDefaults	graphics/W3Dmain.c:1870
+W3D	closewindow		closewindow close the 3D display	w3dClose	graphics/W3Dmain.c:1873
+W3D	render		render name [height thick [style]] properties of CIF layer rendering	w3dRenderValues	graphics/W3Dmain.c:1876
+W3D	see		see [no] layer view or hide layers from the 3D view	w3dSeeLayers	graphics/W3Dmain.c:1880
+W3D	cutbox		cutbox [none|box|llx lly urx ury] set clipping rectangle for 3D view	w3dCutBox	graphics/W3Dmain.c:1883
+W3D	help		help print this command list	w3dHelp	graphics/W3Dmain.c:1887

@@ -1,0 +1,4 @@
+destname	usage,doc,c	flatten.tcl	
+-nolabels -nosubcircuits -noports -novendor	doc	opts1.tcl	
+-dotoplabels -doproperty -dobox	doc	opts2.tcl	
+errors	c	errors.tcl	

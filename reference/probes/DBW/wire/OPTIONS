@@ -1,0 +1,5 @@
+type|width|values|show	c	settings.tcl	
+horizontal|vertical|leg|switch|segment	c	draw.tcl	
+increment|decrement	c	incdec.tcl	
+help	c	help.tcl	
+errors	c	errors.tcl	

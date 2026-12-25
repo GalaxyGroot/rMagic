@@ -1,0 +1,23 @@
+[package]
+name = "rmg-ui"
+description = "Native egui front end for rMagic"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+
+[dependencies]
+rmg-core.workspace = true
+rmg-sys.workspace = true
+rmg-driver.workspace = true
+rmg-mcp.workspace = true
+eframe.workspace = true
+
+[target.'cfg(target_os = "macos")'.dependencies]
+muda.workspace = true
+objc2.workspace = true
+objc2-app-kit.workspace = true
+
+[lints]
+workspace = true

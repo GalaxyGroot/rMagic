@@ -1,0 +1,1 @@
+file	usage,doc,c	source.tcl	Magic's source (Tcl's own source shadows it; called as magic::source)

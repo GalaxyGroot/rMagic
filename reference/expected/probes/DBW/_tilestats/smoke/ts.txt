@@ -1,0 +1,20 @@
+tut11a	tut11a	space	177	97
+tut11a	tut11a	polysilicon	30	30
+tut11a	tut11a	metal1	10	10
+tut11a	tut11a	metal2	9	9
+tut11a	tut11a	polycontact	8	8
+tut11a	tut11a	m2contact	18	18
+tut11a	tut11a	ALL	252	172
+tut11a	tut11b	space	20	10
+tut11a	tut11b	ALL	20	10
+tut11a	tut11d	space	10	10
+tut11a	tut11d	ALL	10	10
+tut11a	tut11c	space	20	10
+tut11a	tut11c	ALL	20	10
+tut11a	TOTAL	space	127
+tut11a	TOTAL	polysilicon	30
+tut11a	TOTAL	metal1	10
+tut11a	TOTAL	metal2	9
+tut11a	TOTAL	polycontact	8
+tut11a	TOTAL	m2contact	18
+tut11a	TOTAL	ALL	202

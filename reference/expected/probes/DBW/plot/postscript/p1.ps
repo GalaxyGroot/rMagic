@@ -1,0 +1,745 @@
+%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 72 72 540 596
+%%DocumentNeededResources: font /Helvetica font /HelveticaBold
+%%EndComments
+%%BeginProlog
+%
+%  PostScript prolog for output from magic plot
+%  Version: 1.0
+%  written by Tim Edwards 4/05/00  JHU Applied Physics Laboratory
+%
+%%BeginResource: procset MAGICproc 1.0 1
+% supporting definitions
+
+/MAGICsave save def
+
+/bop { 1 setlinecap 0 setlinejoin 6 setmiterlimit 0 setgray } def
+/ninit { /nChars matrix currentmatrix dup 0 get 0 eq {1} {0}
+   ifelse get abs 72 8.5 mul mul 64 div ceiling cvi def } def
+/minit { 1 1 dtransform abs dup 1 exch div /onePix exch def
+   dup /resY exch def 1 exch div /iresY exch def
+   abs dup /resX exch def 1 exch div /iresX exch def
+   /bX 64 iresX mul def /bY 64 iresY mul def
+   /pattFont StipplePattern definefont pop
+   /patterns /pattFont findfont [iresX 64 mul 0 0 iresY 64 mul 0 0] makefont def
+   /ca nChars 1 add string def
+   } def
+/StipplePattern 45 dict def
+StipplePattern begin
+ /FontType 3 def
+ /FontMatrix [1 0 0 1 0 0] def
+ /FontBBox [0 0 1 1] def
+ /Encoding 256 array def
+ /PattName (P000) def
+ /tmpStr 3 string def
+ /NoPatt {<00>} def
+ 0 1 255 { Encoding exch /NoPatt put } for
+ /BuildChar {
+   1 0 0 0 1 1 setcachedevice exch begin Encoding exch get load
+   64 64 true [64 0 0 64 0 0] 5 -1 roll imagemask end } def
+end  
+/dp { StipplePattern begin 
+   dup 10 tmpStr cvrs /num exch def 
+   PattName 1 num putinterval 
+   PattName 0 num length 1 add getinterval cvn 
+   dup Encoding exch 4 -1 roll exch put exch store end } def
+/sf { findfont exch scalefont setfont } bind def
+/sp { patterns setfont 2 setlinewidth } def
+/lb { gsave translate 0 0 moveto /just exch def gsave dup true charpath
+	flattenpath pathbbox grestore exch 4 -1 roll exch sub 3 1 roll sub
+	just 4 and 0 gt {just 8 and 0 eq {0.5 mul} if}{pop 0} ifelse exch
+	just 1 and 0 gt {just 2 and 0 eq {0.5 mul} if}{pop 0} ifelse exch
+	rmoveto show grestore } def
+/sl { 0 1 nChars { exch dup 3 1 roll ca 3 1 roll put } for pop } def
+/sc { setcmykcolor } bind def
+/l1 { onePix setlinewidth } def
+/l2 { onePix 2 mul setlinewidth } def
+/l3 { onePix 3 mul setlinewidth } def
+/ml { moveto lineto stroke } bind def
+/vl { moveto 0 exch rlineto stroke } bind def
+/hl { moveto 0 rlineto stroke } bind def
+/mr { rectstroke } bind def
+/ms { rectfill } bind def
+/mx { 4 copy rectstroke 4 -1 roll 4 -1 roll 4 copy moveto rlineto stroke
+   3 -1 roll dup neg 4 1 roll add moveto rlineto stroke } bind def
+/pl { gsave translate /d exch def 0 d neg moveto 0 d lineto stroke
+   d neg 0 moveto d 0 lineto stroke grestore } bind def
+/bx { x resX mul cvi 63 not and dup iresX mul exch
+   w resX mul sub abs 63 add cvi 64 idiv /w exch def
+   y resY mul cvi 63 not and dup iresY mul exch
+   h resY mul sub abs 63 add cvi 64 idiv /h exch def
+   /ch ca 0 w getinterval def
+   moveto h { ch gsave show grestore 0 bY rmoveto } repeat grestore } def
+/fb {/h exch def /w exch def /y exch def /x exch def gsave newpath
+   x y moveto w y lineto w h lineto x h lineto closepath clip bx } def
+/tb {1 sub 3 1 roll gsave newpath moveto {lineto} repeat closepath clip pathbbox
+   /h exch def /w exch def /y exch def /x exch def bx } def
+/f1 { 7.134 /Helvetica sf } def
+/f2 { 7.134 /HelveticaBold sf } def
+/f3 { 4.756 /Helvetica sf } def
+/col17 {0.090 0.686 0.718 0.000 sc} bind def
+/col16 {0.435 0.592 0.957 0.000 sc} bind def
+/col15 {0.749 0.498 0.247 0.000 sc} bind def
+/col14 {0.000 0.000 0.000 1.000 sc} bind def
+/col13 {0.373 0.875 0.247 0.000 sc} bind def
+/col12 {0.749 0.498 0.000 0.000 sc} bind def
+/col11 {0.000 0.000 1.000 0.000 sc} bind def
+/col10 {0.000 1.000 1.000 0.000 sc} bind def
+/col9 {0.875 0.184 0.875 0.000 sc} bind def
+/col8 {0.000 0.000 0.000 0.498 sc} bind def
+/col7 {1.000 0.247 1.000 0.000 sc} bind def
+/col6 {0.247 0.373 0.749 0.000 sc} bind def
+/col5 {0.122 0.435 1.000 0.000 sc} bind def
+/col4 {0.122 0.435 0.122 0.000 sc} bind def
+/col3 {0.000 0.000 0.000 0.753 sc} bind def
+/col2 {0.875 0.122 0.875 0.000 sc} bind def
+/col1 {0.184 0.373 0.435 0.000 sc} bind def
+{<000000000000000000000000000000003333333333333333333333333333333300000000000000000000000000000000cccccccccccccccccccccccccccccccc>} 13 dp
+{<00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000>} 12 dp
+{<010000800100008002000040020000400c0000300c000030f000000ff000000f000ff000000ff00000300c0000300c0000400200004002000080010000800100>} 11 dp
+{<f0f0f0f0f0f0f0f0606060606060606006060606060606060f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f06060606060606066060606060606060f0f0f0f0f0f0f0f0>} 10 dp
+{<18181818181818183c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c18181818181818188181818181818181c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c38181818181818181>} 9 dp
+{<18181818181818180c0c0c0c0c0c0c0c060606060606060603030303030303038181818181818181c0c0c0c0c0c0c0c060606060606060603030303030303030>} 8 dp
+{<181818181818181830303030303030306060606060606060c0c0c0c0c0c0c0c08181818181818181030303030303030306060606060606060c0c0c0c0c0c0c0c>} 7 dp
+{<07070707070707070e0e0e0e0e0e0e0e1c1c1c1c1c1c1c1c38383838383838387070707070707070e0e0e0e0e0e0e0e0c1c1c1c1c1c1c1c18383838383838383>} 6 dp
+{<ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff>} 5 dp
+{<00000000000000000000000000000000c0c0c0c0c0c0c0c00000000000000000000000000000000000000000000000000c0c0c0c0c0c0c0c0000000000000000>} 4 dp
+{<0003000300030003000c000c000c000c003000300030003000c000c000c000c003000300030003000c000c000c000c003000300030003000c000c000c000c000>} 3 dp
+{<a0a0a0a0a0a0a0a00a0a0a0a0a0a0a0aa0a0a0a0a0a0a0a00a0a0a0a0a0a0a0aa0a0a0a0a0a0a0a00a0a0a0a0a0a0a0aa0a0a0a0a0a0a0a00a0a0a0a0a0a0a0a>} 2 dp
+{<c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0000000000000000000000000000000000c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c00000000000000000000000000000000>} 1 dp
+%%EndResource
+%%EndProlog
+
+%%Page: 1 1
+/pgsave save def bop
+% 0 0 offsets
+ninit
+72 72 translate
+1.682 1.682 scale
+minit
+0 0 258 232 gsave rectclip
+l2
+sp
+
+col2
+4 sl
+col1
+4 sl
+col9
+5 sl
+col1
+5 sl
+col17
+5 sl
+col16
+5 sl
+col10
+5 sl
+l1
+9 224 221 hl
+2 224 221 vl
+11 224 223 hl
+224 221 235 223 fb
+2 235 221 vl
+18 233 203 vl
+233 203 235 221 fb
+18 235 203 vl
+2 224 201 hl
+2 224 201 vl
+224 201 226 203 fb
+2 224 203 hl
+4 226 199 hl
+2 226 199 vl
+4 226 203 hl
+226 199 230 203 fb
+4 230 199 vl
+4 233 199 hl
+4 233 199 vl
+2 235 203 hl
+233 199 237 203 fb
+4 237 199 vl
+9 224 132 hl
+2 224 132 vl
+224 132 233 134 fb
+9 224 134 hl
+4 233 132 hl
+2 233 134 vl
+4 233 136 hl
+233 132 237 136 fb
+2 237 134 vl
+4 237 132 hl
+4 237 134 hl
+237 132 241 134 fb
+2 241 132 vl
+17 224 116 hl
+2 224 116 vl
+17 224 118 hl
+224 116 241 118 fb
+2 241 116 vl
+6 231 96 vl
+10 231 102 hl
+231 96 241 102 fb
+6 241 96 vl
+7 224 94 hl
+2 224 94 vl
+7 224 96 hl
+224 94 241 96 fb
+2 241 94 vl
+10 231 91 hl
+3 231 91 vl
+231 91 241 94 fb
+3 241 91 vl
+17 224 86 hl
+2 224 86 vl
+17 224 88 hl
+224 86 241 88 fb
+2 241 86 vl
+3 224 70 hl
+2 224 70 vl
+224 70 227 72 fb
+3 224 72 hl
+4 227 70 hl
+2 227 72 vl
+4 227 74 hl
+227 70 231 74 fb
+2 231 72 vl
+10 231 70 hl
+10 231 72 hl
+231 70 241 72 fb
+2 241 70 vl
+7 44 19 hl
+2 42 19 vl
+11 42 21 hl
+42 19 53 21 fb
+2 53 19 vl
+7 42 12 vl
+42 12 44 19 fb
+7 44 12 vl
+7 51 12 vl
+51 12 53 19 fb
+7 53 12 vl
+5 44 10 hl
+2 51 10 hl
+2 42 10 vl
+7 44 12 hl
+42 10 53 12 fb
+2 53 10 vl
+2 42 1 hl
+9 42 1 vl
+42 1 44 10 fb
+9 44 1 vl
+2 49 8 vl
+49 8 51 10 fb
+2 51 8 vl
+2 49 6 hl
+2 49 6 vl
+2 51 8 hl
+49 6 53 8 fb
+2 53 6 vl
+1 51 5 vl
+51 5 53 6 fb
+1 53 5 vl
+2 51 3 hl
+2 51 3 vl
+2 53 5 hl
+51 3 55 5 fb
+2 55 3 vl
+2 53 1 hl
+2 53 1 vl
+53 1 55 3 fb
+2 55 1 vl
+18 58 3 vl
+2 58 21 hl
+58 3 60 21 fb
+18 60 3 vl
+7 72 19 hl
+2 70 19 vl
+11 70 21 hl
+70 19 81 21 fb
+2 81 19 vl
+7 70 12 vl
+70 12 72 19 fb
+7 72 12 vl
+7 79 12 vl
+79 12 81 19 fb
+7 81 12 vl
+7 72 10 hl
+2 70 10 vl
+7 72 12 hl
+70 10 81 12 fb
+2 81 10 vl
+9 58 1 hl
+2 58 1 vl
+7 60 3 hl
+58 1 67 3 fb
+2 67 1 vl
+2 70 1 hl
+9 70 1 vl
+70 1 72 10 fb
+9 72 1 vl
+2 79 1 hl
+9 79 1 vl
+79 1 81 10 fb
+9 81 1 vl
+4 226 199 hl
+4 226 199 vl
+4 226 203 hl
+226 199 230 203 fb
+4 230 199 vl
+4 233 199 hl
+4 233 199 vl
+4 233 203 hl
+233 199 237 203 fb
+4 237 199 vl
+4 233 132 hl
+4 233 132 vl
+4 233 136 hl
+233 132 237 136 fb
+4 237 132 vl
+4 227 70 hl
+4 227 70 vl
+4 227 74 hl
+227 70 231 74 fb
+4 231 70 vl
+col1
+7 sl
+col9
+8 sl
+col6
+1 sl
+col7
+1 sl
+col11
+7 sl
+col12
+9 sl
+4 226 199 hl
+4 226 199 vl
+4 226 203 hl
+226 199 230 203 fb
+4 230 199 vl
+4 233 199 hl
+4 233 199 vl
+4 233 203 hl
+233 199 237 203 fb
+4 237 199 vl
+4 233 132 hl
+4 233 132 vl
+4 233 136 hl
+233 132 237 136 fb
+4 237 132 vl
+4 227 70 hl
+4 227 70 vl
+4 227 74 hl
+227 70 231 74 fb
+4 231 70 vl
+6 2 226 hl
+6 2 226 vl
+6 2 232 hl
+102 8 226 hl
+102 8 232 hl
+6 110 226 hl
+6 110 232 hl
+102 116 226 hl
+102 116 232 hl
+6 218 226 hl
+6 218 232 hl
+2 226 224 232 fb
+6 224 226 vl
+4 248 217 vl
+10 248 221 hl
+248 217 258 221 fb
+4 258 217 vl
+24 224 213 hl
+4 224 213 vl
+24 224 217 hl
+224 213 258 217 fb
+4 258 213 vl
+10 248 210 hl
+3 248 210 vl
+248 210 258 213 fb
+3 258 210 vl
+1 226 199 hl
+4 226 199 vl
+4 226 203 hl
+226 199 230 203 fb
+4 230 199 vl
+125 227 74 vl
+227 74 230 199 fb
+125 230 74 vl
+1 236 199 hl
+4 233 199 vl
+4 233 203 hl
+233 199 237 203 fb
+4 237 199 vl
+63 233 136 vl
+233 136 236 199 fb
+63 236 136 vl
+4 233 132 hl
+4 233 132 vl
+1 236 136 hl
+233 132 237 136 fb
+4 237 132 vl
+4 227 70 hl
+4 227 70 vl
+1 230 74 hl
+227 70 231 74 fb
+4 231 70 vl
+4 30 48 hl
+4 30 48 vl
+4 30 52 hl
+30 48 34 52 fb
+4 34 48 vl
+4 84 48 hl
+4 84 48 vl
+4 84 52 hl
+84 48 88 52 fb
+4 88 48 vl
+4 138 48 hl
+4 138 48 vl
+4 138 52 hl
+138 48 142 52 fb
+4 142 48 vl
+4 192 48 hl
+4 192 48 vl
+4 192 52 hl
+192 48 196 52 fb
+4 196 48 vl
+56 0 23 hl
+6 0 23 vl
+56 0 29 hl
+6 56 23 hl
+6 56 29 hl
+102 62 23 hl
+102 62 29 hl
+6 164 23 hl
+6 164 29 hl
+55 170 23 hl
+55 170 29 hl
+0 23 225 29 fb
+6 225 23 vl
+6 2 226 hl
+6 2 226 vl
+6 2 232 hl
+2 226 8 232 fb
+6 8 226 vl
+6 110 226 hl
+6 110 226 vl
+6 110 232 hl
+110 226 116 232 fb
+6 116 226 vl
+6 218 226 hl
+6 218 226 vl
+6 218 232 hl
+218 226 224 232 fb
+6 224 226 vl
+4 30 48 hl
+4 30 48 vl
+4 30 52 hl
+30 48 34 52 fb
+4 34 48 vl
+4 84 48 hl
+4 84 48 vl
+4 84 52 hl
+84 48 88 52 fb
+4 88 48 vl
+6 56 23 hl
+6 56 23 vl
+6 56 29 hl
+56 23 62 29 fb
+6 62 23 vl
+4 138 48 hl
+4 138 48 vl
+4 138 52 hl
+138 48 142 52 fb
+4 142 48 vl
+4 192 48 hl
+4 192 48 vl
+4 192 52 hl
+192 48 196 52 fb
+4 196 48 vl
+6 164 23 hl
+6 164 23 vl
+6 164 29 hl
+164 23 170 29 fb
+6 170 23 vl
+col13
+10 sl
+6 2 226 hl
+6 2 226 vl
+6 2 232 hl
+2 226 8 232 fb
+6 8 226 vl
+6 110 226 hl
+6 110 226 vl
+6 110 232 hl
+110 226 116 232 fb
+6 116 226 vl
+6 218 226 hl
+6 218 226 vl
+6 218 232 hl
+218 226 224 232 fb
+6 224 226 vl
+4 30 48 hl
+4 30 48 vl
+4 30 52 hl
+30 48 34 52 fb
+4 34 48 vl
+4 84 48 hl
+4 84 48 vl
+4 84 52 hl
+84 48 88 52 fb
+4 88 48 vl
+4 138 48 hl
+4 138 48 vl
+4 138 52 hl
+138 48 142 52 fb
+4 142 48 vl
+4 192 48 hl
+4 192 48 vl
+4 192 52 hl
+192 48 196 52 fb
+4 196 48 vl
+6 56 23 hl
+6 56 23 vl
+6 56 29 hl
+56 23 62 29 fb
+6 62 23 vl
+6 164 23 hl
+6 164 23 vl
+6 164 29 hl
+164 23 170 29 fb
+6 170 23 vl
+6 2 226 vl
+6 2 232 hl
+6 8 226 vl
+6 2 223 hl
+3 2 223 vl
+2 223 8 232 fb
+3 8 223 vl
+6 110 226 vl
+6 110 232 hl
+6 116 226 vl
+6 110 223 hl
+3 110 223 vl
+110 223 116 232 fb
+3 116 223 vl
+6 218 226 vl
+6 218 232 hl
+6 224 226 vl
+6 218 223 hl
+3 218 223 vl
+218 223 224 232 fb
+3 224 223 vl
+4 30 48 vl
+4 30 52 hl
+4 34 48 vl
+4 30 0 hl
+48 30 0 vl
+30 0 34 52 fb
+48 34 0 vl
+4 84 48 vl
+4 84 52 hl
+84 48 88 52 fb
+4 88 48 vl
+17 56 29 vl
+6 56 46 hl
+17 62 29 vl
+6 56 23 hl
+6 56 23 vl
+56 23 62 46 fb
+6 62 23 vl
+4 84 0 hl
+48 84 0 vl
+84 0 88 48 fb
+48 88 0 vl
+4 138 48 vl
+4 138 52 hl
+4 142 48 vl
+4 138 0 hl
+48 138 0 vl
+138 0 142 52 fb
+48 142 0 vl
+4 192 48 vl
+4 192 52 hl
+192 48 196 52 fb
+4 196 48 vl
+17 164 29 vl
+6 164 46 hl
+17 170 29 vl
+6 164 23 hl
+6 164 23 vl
+164 23 170 46 fb
+6 170 23 vl
+4 192 0 hl
+48 192 0 vl
+192 0 196 48 fb
+48 196 0 vl
+col14
+13 sl
+6 2 226 hl
+6 2 226 vl
+6 2 232 hl
+2 226 8 232 fb
+6 8 226 vl
+6 110 226 hl
+6 110 226 vl
+6 110 232 hl
+110 226 116 232 fb
+6 116 226 vl
+6 218 226 hl
+6 218 226 vl
+6 218 232 hl
+218 226 224 232 fb
+6 224 226 vl
+4 30 48 hl
+4 30 48 vl
+4 30 52 hl
+30 48 34 52 fb
+4 34 48 vl
+4 84 48 hl
+4 84 48 vl
+4 84 52 hl
+84 48 88 52 fb
+4 88 48 vl
+4 138 48 hl
+4 138 48 vl
+4 138 52 hl
+138 48 142 52 fb
+4 142 48 vl
+4 192 48 hl
+4 192 48 vl
+4 192 52 hl
+192 48 196 52 fb
+4 196 48 vl
+6 56 23 hl
+6 56 23 vl
+6 56 29 hl
+56 23 62 29 fb
+6 62 23 vl
+6 164 23 hl
+6 164 23 vl
+6 164 29 hl
+164 23 170 29 fb
+6 170 23 vl
+6 2 226 hl
+6 2 226 vl
+6 2 232 hl
+2 226 8 232 fb
+6 8 226 vl
+6 110 226 hl
+6 110 226 vl
+6 110 232 hl
+110 226 116 232 fb
+6 116 226 vl
+6 218 226 hl
+6 218 226 vl
+6 218 232 hl
+218 226 224 232 fb
+6 224 226 vl
+4 30 48 hl
+4 30 48 vl
+4 30 52 hl
+30 48 34 52 fb
+4 34 48 vl
+4 84 48 hl
+4 84 48 vl
+4 84 52 hl
+84 48 88 52 fb
+4 88 48 vl
+6 56 23 hl
+6 56 23 vl
+6 56 29 hl
+56 23 62 29 fb
+6 62 23 vl
+4 138 48 hl
+4 138 48 vl
+4 138 52 hl
+138 48 142 52 fb
+4 142 48 vl
+4 192 48 hl
+4 192 48 vl
+4 192 52 hl
+192 48 196 52 fb
+4 196 48 vl
+6 164 23 hl
+6 164 23 vl
+6 164 29 hl
+164 23 170 29 fb
+6 170 23 vl
+col14
+11 sl
+col14
+l2
+2 226 6 6 mr
+110 226 6 6 mr
+218 226 6 6 mr
+30 48 4 4 mr
+84 48 4 4 mr
+138 48 4 4 mr
+192 48 4 4 mr
+56 23 6 6 mr
+164 23 6 6 mr
+2 226 6 6 mr
+110 226 6 6 mr
+218 226 6 6 mr
+30 48 4 4 mr
+84 48 4 4 mr
+56 23 6 6 mr
+138 48 4 4 mr
+192 48 4 4 mr
+164 23 6 6 mr
+col14
+226 199 4 4 mx
+233 199 4 4 mx
+233 132 4 4 mx
+227 70 4 4 mx
+226 199 4 4 mx
+233 199 4 4 mx
+233 132 4 4 mx
+227 70 4 4 mx
+l3
+164 46 60 177 mr
+f2 (tut11b) 5 194 164 lb
+f3 (bit_0) 5 194 105 lb
+110 46 60 177 mr
+f2 (tut11c) 5 140 164 lb
+f3 (bit_1) 5 140 105 lb
+56 46 60 177 mr
+f2 (tut11b) 5 86 164 lb
+f3 (bit_2) 5 86 105 lb
+2 46 60 177 mr
+f2 (tut11c) 5 32 164 lb
+f3 (bit_3) 5 32 105 lb
+l2
+11 258 210 vl
+2 241 132 vl
+6 225 23 vl
+6 224 226 vl
+2 241 116 vl
+2 241 86 vl
+1 194 0 pl
+1 140 0 pl
+1 86 0 pl
+1 32 0 pl
+1 236 102 pl
+2 241 70 vl
+grestore
+f1 0 setgray
+(hold) 7 257 216 lb
+(phi1) 7 240 133 lb
+(GND) 1 225 30 lb
+(Vdd) 13 224 225 lb
+(phi1_b) 7 240 117 lb
+(phi2) 7 240 87 lb
+(phi2_b) 7 240 71 lb
+(bit_0) 13 194 -1 lb
+(bit_1) 13 140 -1 lb
+(bit_2) 13 86 -1 lb
+(bit_3) 13 32 -1 lb
+(RESET_B) 1 236 103 lb
+pgsave restore showpage
+
+%%Trailer
+MAGICsave restore
+%%EOF

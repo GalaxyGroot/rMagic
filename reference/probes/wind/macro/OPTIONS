@@ -1,0 +1,3 @@
+[window_type] [key [value]]	usage,doc,c	macro.tcl	
+help|list|copy (Tcl options)	doc,c	list.tcl	
+errors	c	errors.tcl	

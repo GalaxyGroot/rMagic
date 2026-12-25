@@ -1,0 +1,22 @@
+magic
+tech scmos
+timestamp 1798072272
+<< checkpaint >>
+rect -48 -259 238 1
+use tut11b  bit_0
+timestamp 552706284
+transform 0 1 190 -1 0 -62
+box -40 -60 137 0
+use tut11c  bit_1
+timestamp 552706284
+transform 0 1 136 -1 0 -62
+box -40 -60 137 0
+use tut11b  bit_2
+timestamp 552706284
+transform 0 1 82 -1 0 -62
+box -40 -60 137 0
+use tut11c  bit_3
+timestamp 552706284
+transform 0 1 28 -1 0 -62
+box -40 -60 137 0
+<< end >>

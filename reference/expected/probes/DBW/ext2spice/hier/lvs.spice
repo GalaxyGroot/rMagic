@@ -1,0 +1,92 @@
+* NGSPICE file created from tut11a.ext - technology: scmos
+
+.global Vdd Gnd 
+
+.subckt tut11d Q_out phi2 phi1 reset_b phi1_b a_n11_n54# Vdd GND phi2_b
+M1000 a_77_n44# reset_b GND GND nfet w=6u l=2u
++  ad=6p pd=8u as=30p ps=22u
+M1001 GND A a_39_n39# GND nfet w=6u l=2u
++  ad=30p pd=22u as=6p ps=8u
+M1002 a_77_n40# reset_b Vdd Vdd pfet w=5u l=2u
++  ad=57p pd=36u as=28p ps=16u
+M1003 a_26_n39# A_b GND GND nfet w=6u l=2u
++  ad=9p pd=9u as=18p ps=12u
+M1004 GND a_n11_n54# A_b GND nfet w=6u l=2u
++  ad=21p pd=13u as=30p ps=22u
+M1005 Vdd a_101_n47# Q_out Vdd pfet w=12u l=2u
++  ad=60p pd=34u as=60p ps=34u
+M1006 a_31_n39# B_b a_26_n23# Vdd pfet w=6u l=2u
++  ad=18p pd=12u as=9p ps=9u
+M1007 Vdd A a_39_n23# Vdd pfet w=6u l=2u
++  ad=30p pd=22u as=6p ps=8u
+M1008 Vdd a_55_n47# a_77_n40# Vdd pfet w=6u l=2u
++  ad=28p pd=16u as=30p ps=22u
+M1009 a_39_n39# B_b a_31_n39# GND nfet w=6u l=2u
++  ad=6p pd=8u as=18p ps=12u
+M1010 a_26_n23# A_b Vdd Vdd pfet w=6u l=2u
++  ad=9p pd=9u as=18p ps=12u
+M1011 a_101_n47# phi2_b a_77_n40# Vdd pfet w=6u l=2u
++  ad=30p pd=22u as=30p ps=22u
+M1012 A_b a_n11_n54# Vdd Vdd pfet w=6u l=2u
++  ad=30p pd=22u as=48p ps=30u
+M1013 Vdd A_b A Vdd pfet w=5u l=2u
++  ad=25p pd=20u as=25p ps=20u
+M1014 Q_out a_101_n47# GND GND nfet w=12u l=2u
++  ad=60p pd=34u as=60p ps=34u
+M1015 a_77_n40# a_55_n47# a_77_n44# GND nfet w=6u l=2u
++  ad=30p pd=22u as=6p ps=8u
+M1016 a_39_n23# Q_out a_31_n39# Vdd pfet w=6u l=2u
++  ad=6p pd=8u as=18p ps=12u
+M1017 GND Q_out B_b GND nfet w=6u l=2u
++  ad=18p pd=12u as=30p ps=22u
+M1018 a_77_n40# phi2 a_101_n47# GND nfet w=6u l=2u
++  ad=30p pd=22u as=30p ps=22u
+M1019 a_55_n47# phi1_b a_31_n39# Vdd pfet w=6u l=2u
++  ad=30p pd=22u as=30p ps=22u
+M1020 a_31_n39# phi1 a_55_n47# GND nfet w=6u l=2u
++  ad=30p pd=22u as=30p ps=22u
+M1021 A A_b GND GND nfet w=6u l=2u
++  ad=30p pd=22u as=21p ps=13u
+M1022 Vdd Q_out B_b Vdd pfet w=6u l=2u
++  ad=18p pd=12u as=30p ps=22u
+M1023 a_31_n39# Q_out a_26_n39# GND nfet w=6u l=2u
++  ad=18p pd=12u as=9p ps=9u
+.ends
+
+.subckt tut11b tut11d_0/Q_out a_n34_n41# tut11d_0/GND tut11d_0/phi2_b tut11d_0/phi2
++ tut11d_0/phi1 a_n34_n52# tut11d_0/phi1_b a_n20_n60# tut11d_0/reset_b a_n40_n60#
++ tut11d_0/Vdd
+Xtut11d_0 tut11d_0/Q_out tut11d_0/phi2 tut11d_0/phi1 tut11d_0/reset_b tut11d_0/phi1_b
++ a_n34_n41# tut11d_0/Vdd tut11d_0/GND tut11d_0/phi2_b tut11d
+M1000 a_n34_n45# a_n40_n60# a_n34_n52# tut11d_0/GND nfet w=6u l=2u
++  ad=6p pd=8u as=24p ps=22u
+M1001 tut11d_0/Vdd a_n20_n60# a_n34_n52# Vdd pfet w=6u l=2u
++  ad=58p pd=36u as=24p ps=22u
+M1002 a_n34_n41# tut11d_0/Q_out a_n34_n45# tut11d_0/GND nfet w=6u l=2u
++  ad=24p pd=22u as=6p ps=8u
+.ends
+
+.subckt tut11c tut11d_0/Q_out a_n34_n24# tut11d_0/phi2_b a_n34_n13# tut11d_0/phi2
++ tut11d_0/phi1 tut11d_0/GND tut11d_0/phi1_b a_n20_n60# tut11d_0/reset_b a_n40_n60#
++ tut11d_0/Vdd
+Xtut11d_0 tut11d_0/Q_out tut11d_0/phi2 tut11d_0/phi1 tut11d_0/reset_b tut11d_0/phi1_b
++ a_n34_n13# tut11d_0/Vdd tut11d_0/GND tut11d_0/phi2_b tut11d
+M1000 a_n34_n13# a_n40_n60# a_n34_n17# tut11d_0/GND nfet w=6u l=2u
++  ad=24p pd=22u as=6p ps=8u
+M1001 a_n34_n17# tut11d_0/Q_out a_n34_n24# tut11d_0/GND nfet w=6u l=2u
++  ad=6p pd=8u as=24p ps=22u
+M1002 tut11d_0/Vdd a_n20_n60# a_n34_n24# Vdd pfet w=6u l=2u
++  ad=58p pd=36u as=24p ps=22u
+.ends
+
+.subckt tut11a
+Xbit_0 bit_0 hold GND phi2_b phi2 phi1 bit_1/a_n34_n13# phi1_b phi2_b RESET_B phi1
++ Vdd tut11b
+Xbit_1 bit_1 bit_2/a_n34_n41# phi2_b bit_1/a_n34_n13# phi2 phi1 GND phi1_b phi2_b
++ RESET_B phi1 Vdd tut11c
+Xbit_2 bit_2 bit_2/a_n34_n41# GND phi2_b phi2 phi1 bit_3/a_n34_n13# phi1_b phi2_b
++ RESET_B phi1 Vdd tut11b
+Xbit_3 bit_3 bit_3/a_n34_n24# phi2_b bit_3/a_n34_n13# phi2 phi1 GND phi1_b phi2_b
++ RESET_B phi1 Vdd tut11c
+.ends
+

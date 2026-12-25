@@ -1,0 +1,37 @@
+Patch: 0001-defwrite-blockages-uninitialized-free
+Why: defWriteBlockages() allocates blockMasks/blockData/baseNames only when the tech
+  file has LEF layers (LefInfo.ht_table != NULL), but always frees them at the end. With
+  a tech file without a lef section (e.g. scmos) it frees uninitialized stack values:
+  macOS aborts ("pointer being freed was not allocated"), glibc may corrupt the heap.
+  Fix: start the three pointers as NULL and free only what was allocated (freeMagic(NULL)
+  would print "freeMagic called with NULL argument").
+Affects: commands:DBW:def (def write); docs/plan/P2-tcl/debug/2026-12-23-c-magic-crashes-def-extresist.md
+Test: reference/flows/tcl.tcl (def write on all 77 corpus cells); probes DBW/def (P3)
+Upstreamable: yes
+Approved: user, 2026-12-23 (U5)
+
+--- a/lef/defWrite.c	2026-12-23 15:08:14
++++ b/lef/defWrite.c	2026-12-23 15:08:15
+@@ -2484,6 +2484,9 @@
+ 
+     defobsdata.def = rootDef;
+     defobsdata.nlayers = 0;
++    defobsdata.blockMasks = NULL;
++    defobsdata.blockData = NULL;
++    defobsdata.baseNames = NULL;
+ 
+     TTMaskZero(&ExtraObsLayersMask);
+ 
+@@ -2594,9 +2597,9 @@
+     	}
+     	fprintf(f, "END BLOCKAGES\n\n");
+     }
+-    freeMagic(defobsdata.blockData);
+-    freeMagic(defobsdata.blockMasks);
+-    freeMagic(defobsdata.baseNames);
++    if (defobsdata.blockData != NULL) freeMagic(defobsdata.blockData);
++    if (defobsdata.blockMasks != NULL) freeMagic(defobsdata.blockMasks);
++    if (defobsdata.baseNames != NULL) freeMagic(defobsdata.baseNames);
+ 
+ }
+ 

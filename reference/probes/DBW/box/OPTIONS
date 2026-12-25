@@ -1,0 +1,17 @@
+(no option): print box	usage,doc	print.tcl	also checks "Box tool must be present" before a box exists
+<direction> [distance]	usage,doc	direction.tcl	default case in C (first argument is a direction)
+width [value]	doc,c	width.tcl
+height [value]	doc,c	height.tcl
+size [width height]	doc,c	size.tcl
+position [llx lly] [-edit]	doc,c	position.tcl,edit.tcl
+values [llx lly urx ury] [-edit]	doc,c	values.tcl,edit.tcl
+remove	doc,c	remove.tcl
+select	c	select.tcl	not in doc/html/box.html
+move <direction> <distance>|cursor	doc,c	move.tcl,setpoint.tcl	cursor: pointer set with setpoint (as a click does; P5-8)
+grow <direction> <distance>	doc,c	grow.tcl
+shrink <direction> <distance>	doc,c	shrink.tcl
+corner <direction> <distance>|cursor	doc,c	corner.tcl,setpoint.tcl	cursor: pointer set with setpoint (P5-8)
+exists	doc,c	exists.tcl
+help	doc,c	help.tcl
+units (um, l, i, float)	doc	units.tcl	distance syntax from doc/html/distance.html
+errors	c	errors.tcl	bad option, bad direction, missing arguments

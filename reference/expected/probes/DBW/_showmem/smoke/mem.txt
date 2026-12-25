@@ -1,0 +1,315 @@
+Tile memory usage summary
+Technology scmos
+
+CIFPlanes:
+   Subtotal: 0 bytes
+
+CIFTotalPlanes
+   Subtotal: 0 bytes
+
+CIFComponentPlanes
+   Subtotal: 0 bytes
+
+Cell def __SELECT__
+   plane router: 56 bytes
+   plane designRuleCheck: 56 bytes
+   plane designRuleError: 56 bytes
+   plane mhint: 56 bytes
+   plane fhint: 56 bytes
+   plane rhint: 56 bytes
+   plane well: 56 bytes
+   plane implant: 56 bytes
+   plane active: 56 bytes
+   plane metal1: 56 bytes
+   plane metal2: 56 bytes
+   plane metal3: 56 bytes
+   plane oxide: 56 bytes
+   Subtotal: 728 bytes
+
+Cell def __BLOCK
+   plane router: 56 bytes
+   plane designRuleCheck: 56 bytes
+   plane designRuleError: 56 bytes
+   plane fhint: 56 bytes
+   plane rhint: 56 bytes
+   plane well: 56 bytes
+   plane implant: 56 bytes
+   plane active: 56 bytes
+   plane metal1: 56 bytes
+   plane metal2: 56 bytes
+   plane metal3: 56 bytes
+   plane oxide: 56 bytes
+   Subtotal: 672 bytes
+
+Cell def __HHINT
+   plane router: 56 bytes
+   plane designRuleCheck: 56 bytes
+   plane designRuleError: 56 bytes
+   plane mhint: 56 bytes
+   plane fhint: 56 bytes
+   plane rhint: 56 bytes
+   plane well: 56 bytes
+   plane implant: 56 bytes
+   plane active: 56 bytes
+   plane metal1: 56 bytes
+   plane metal2: 56 bytes
+   plane metal3: 56 bytes
+   plane oxide: 56 bytes
+   Subtotal: 728 bytes
+
+Cell def __HROTATE
+   plane router: 56 bytes
+   plane designRuleCheck: 56 bytes
+   plane designRuleError: 56 bytes
+   plane mhint: 56 bytes
+   plane fhint: 56 bytes
+   plane rhint: 56 bytes
+   plane well: 56 bytes
+   plane implant: 56 bytes
+   plane active: 56 bytes
+   plane metal1: 56 bytes
+   plane metal2: 56 bytes
+   plane metal3: 56 bytes
+   plane oxide: 56 bytes
+   Subtotal: 728 bytes
+
+Cell def __HBOUNDS
+   plane router: 56 bytes
+   plane designRuleCheck: 56 bytes
+   plane designRuleError: 56 bytes
+   plane mhint: 56 bytes
+   plane fhint: 56 bytes
+   plane rhint: 56 bytes
+   plane well: 56 bytes
+   plane implant: 56 bytes
+   plane active: 56 bytes
+   plane metal1: 56 bytes
+   plane metal2: 56 bytes
+   plane metal3: 56 bytes
+   plane oxide: 56 bytes
+   Subtotal: 728 bytes
+
+Cell def __SELECT2__
+   plane router: 56 bytes
+   plane designRuleCheck: 56 bytes
+   plane designRuleError: 56 bytes
+   plane mhint: 56 bytes
+   plane fhint: 56 bytes
+   plane rhint: 56 bytes
+   plane well: 56 bytes
+   plane implant: 56 bytes
+   plane active: 56 bytes
+   plane metal1: 56 bytes
+   plane metal2: 56 bytes
+   plane metal3: 56 bytes
+   plane oxide: 56 bytes
+   Subtotal: 728 bytes
+
+Cell def __ext_cumulative
+   plane router: 56 bytes
+   plane designRuleCheck: 56 bytes
+   plane designRuleError: 56 bytes
+   plane mhint: 56 bytes
+   plane fhint: 56 bytes
+   plane rhint: 56 bytes
+   plane well: 56 bytes
+   plane implant: 56 bytes
+   plane active: 56 bytes
+   plane metal1: 56 bytes
+   plane metal2: 56 bytes
+   plane metal3: 56 bytes
+   plane oxide: 56 bytes
+   Subtotal: 728 bytes
+
+Cell def tut11a
+   plane router: 56 bytes
+   plane designRuleCheck: 56 bytes
+   plane designRuleError: 56 bytes
+   plane mhint: 56 bytes
+   plane fhint: 56 bytes
+   plane rhint: 56 bytes
+   plane well: 56 bytes
+   plane implant: 56 bytes
+   plane active: 4424 bytes
+   plane metal1: 2800 bytes
+   plane metal2: 2016 bytes
+   plane metal3: 56 bytes
+   plane oxide: 56 bytes
+   Subtotal: 9800 bytes
+
+Cell def tut11b
+   plane router: 56 bytes
+   plane designRuleCheck: 56 bytes
+   plane designRuleError: 56 bytes
+   plane mhint: 56 bytes
+   plane fhint: 56 bytes
+   plane rhint: 56 bytes
+   plane well: 56 bytes
+   plane implant: 56 bytes
+   plane active: 56 bytes
+   plane metal1: 56 bytes
+   plane metal2: 56 bytes
+   plane metal3: 56 bytes
+   plane oxide: 56 bytes
+   Subtotal: 728 bytes
+
+Cell def __DESTAREAS
+   plane router: 56 bytes
+   plane designRuleCheck: 56 bytes
+   plane designRuleError: 56 bytes
+   plane mhint: 56 bytes
+   plane fhint: 56 bytes
+   plane rhint: 56 bytes
+   plane well: 56 bytes
+   plane implant: 56 bytes
+   plane active: 56 bytes
+   plane metal1: 56 bytes
+   plane metal2: 56 bytes
+   plane metal3: 56 bytes
+   plane oxide: 56 bytes
+   Subtotal: 728 bytes
+
+Cell def tut11c
+   plane router: 56 bytes
+   plane designRuleCheck: 56 bytes
+   plane designRuleError: 56 bytes
+   plane mhint: 56 bytes
+   plane fhint: 56 bytes
+   plane rhint: 56 bytes
+   plane well: 56 bytes
+   plane implant: 56 bytes
+   plane active: 56 bytes
+   plane metal1: 56 bytes
+   plane metal2: 56 bytes
+   plane metal3: 56 bytes
+   plane oxide: 56 bytes
+   Subtotal: 728 bytes
+
+Cell def __mz_result
+   plane router: 56 bytes
+   plane designRuleCheck: 56 bytes
+   plane designRuleError: 56 bytes
+   plane mhint: 56 bytes
+   plane fhint: 56 bytes
+   plane rhint: 56 bytes
+   plane well: 56 bytes
+   plane implant: 56 bytes
+   plane active: 56 bytes
+   plane metal1: 56 bytes
+   plane metal2: 56 bytes
+   plane metal3: 56 bytes
+   plane oxide: 56 bytes
+   Subtotal: 728 bytes
+
+Cell def __DRCYANK__
+   plane router: 56 bytes
+   plane designRuleCheck: 56 bytes
+   plane designRuleError: 56 bytes
+   plane mhint: 56 bytes
+   plane fhint: 56 bytes
+   plane rhint: 56 bytes
+   plane well: 56 bytes
+   plane implant: 56 bytes
+   plane active: 56 bytes
+   plane metal1: 56 bytes
+   plane metal2: 56 bytes
+   plane metal3: 56 bytes
+   plane oxide: 56 bytes
+   Subtotal: 728 bytes
+
+Cell def __ESTIMATE
+   plane router: 56 bytes
+   plane designRuleCheck: 56 bytes
+   plane designRuleError: 56 bytes
+   plane mhint: 56 bytes
+   plane fhint: 56 bytes
+   plane rhint: 56 bytes
+   plane well: 56 bytes
+   plane implant: 56 bytes
+   plane active: 56 bytes
+   plane metal1: 56 bytes
+   plane metal2: 56 bytes
+   plane metal3: 56 bytes
+   plane oxide: 56 bytes
+   Subtotal: 728 bytes
+
+Cell def __VROTATE
+   plane router: 56 bytes
+   plane designRuleCheck: 56 bytes
+   plane designRuleError: 56 bytes
+   plane mhint: 56 bytes
+   plane fhint: 56 bytes
+   plane rhint: 56 bytes
+   plane well: 56 bytes
+   plane implant: 56 bytes
+   plane active: 56 bytes
+   plane metal1: 56 bytes
+   plane metal2: 56 bytes
+   plane metal3: 56 bytes
+   plane oxide: 56 bytes
+   Subtotal: 728 bytes
+
+Cell def __VHINT
+   plane router: 56 bytes
+   plane designRuleCheck: 56 bytes
+   plane designRuleError: 56 bytes
+   plane mhint: 56 bytes
+   plane fhint: 56 bytes
+   plane rhint: 56 bytes
+   plane well: 56 bytes
+   plane implant: 56 bytes
+   plane active: 56 bytes
+   plane metal1: 56 bytes
+   plane metal2: 56 bytes
+   plane metal3: 56 bytes
+   plane oxide: 56 bytes
+   Subtotal: 728 bytes
+
+Cell def __VBOUNDS
+   plane router: 56 bytes
+   plane designRuleCheck: 56 bytes
+   plane designRuleError: 56 bytes
+   plane mhint: 56 bytes
+   plane fhint: 56 bytes
+   plane rhint: 56 bytes
+   plane well: 56 bytes
+   plane implant: 56 bytes
+   plane active: 56 bytes
+   plane metal1: 56 bytes
+   plane metal2: 56 bytes
+   plane metal3: 56 bytes
+   plane oxide: 56 bytes
+   Subtotal: 728 bytes
+
+Cell def __HFENCE
+   plane router: 56 bytes
+   plane designRuleCheck: 56 bytes
+   plane designRuleError: 56 bytes
+   plane mhint: 56 bytes
+   plane fhint: 56 bytes
+   plane rhint: 56 bytes
+   plane well: 56 bytes
+   plane implant: 56 bytes
+   plane active: 56 bytes
+   plane metal1: 56 bytes
+   plane metal2: 56 bytes
+   plane metal3: 56 bytes
+   plane oxide: 56 bytes
+   Subtotal: 728 bytes
+
+Cell def (UNNAMED)
+   plane router: 56 bytes
+   plane designRuleCheck: 56 bytes
+   plane designRuleError: 56 bytes
+   plane mhint: 56 bytes
+   plane fhint: 56 bytes
+   plane rhint: 56 bytes
+   plane well: 56 bytes
+   plane implant: 56 bytes
+   plane active: 56 bytes
+   plane metal1: 56 bytes
+   plane metal2: 56 bytes
+   plane metal3: 56 bytes
+   plane oxide: 56 bytes
+   Subtotal: 728 bytes
+   Grand total: 22848 bytes

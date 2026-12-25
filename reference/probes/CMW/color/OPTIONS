@@ -1,0 +1,1 @@
+[number [red green blue]]	usage	cmw.tcl	fails in both builds: the null display has no colour map

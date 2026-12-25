@@ -1,0 +1,96 @@
+| units: 100 tech: scmos format: MIT
+n tut11d_0/reset_b tut11d_0/GND tut11d_0/a_77_n44# 2 6 77 -45 s=30,22 d=6,8
+n tut11d_0/A tut11d_0/a_39_n39# tut11d_0/GND 2 6 41 -38 s=6,8 d=30,22
+p tut11d_0/reset_b tut11d_0/Vdd tut11d_0/a_77_n40# 2 5 87 -16 s=28,16 d=57,36
+n tut11d_0/A_b tut11d_0/GND tut11d_0/a_26_n39# 2 6 24 -38 s=18,12 d=9,9
+n a_n34_n41# tut11d_0/A_b tut11d_0/GND 2 6 -10 -51 s=30,22 d=21,13
+p tut11d_0/a_101_n47# tut11d_0/Q_out tut11d_0/Vdd 2 12 123 -19 s=60,34 d=60,34
+p tut11d_0/B_b tut11d_0/a_26_n23# tut11d_0/a_31_n39# 2 6 29 -22 s=9,9 d=18,12
+p tut11d_0/A tut11d_0/a_39_n23# tut11d_0/Vdd 2 6 41 -22 s=6,8 d=30,22
+p tut11d_0/a_55_n47# tut11d_0/a_77_n40# tut11d_0/Vdd 2 6 77 -19 s=30,22 d=28,16
+n tut11d_0/B_b tut11d_0/a_31_n39# tut11d_0/a_39_n39# 2 6 37 -38 s=18,12 d=6,8
+p tut11d_0/A_b tut11d_0/Vdd tut11d_0/a_26_n23# 2 6 24 -22 s=18,12 d=9,9
+p tut11d_0/phi2_b tut11d_0/a_77_n40# tut11d_0/a_101_n47# 2 6 101 -19 s=30,22 d=30,22
+p a_n34_n41# tut11d_0/Vdd tut11d_0/A_b 2 6 -10 -14 s=48,30 d=30,22
+p tut11d_0/A_b tut11d_0/A tut11d_0/Vdd 2 5 0 -17 s=25,20 d=25,20
+n tut11d_0/a_101_n47# tut11d_0/GND tut11d_0/Q_out 2 12 123 -41 s=60,34 d=60,34
+n tut11d_0/a_55_n47# tut11d_0/a_77_n44# tut11d_0/a_77_n40# 2 6 77 -41 s=6,8 d=30,22
+p tut11d_0/Q_out tut11d_0/a_31_n39# tut11d_0/a_39_n23# 2 6 37 -22 s=18,12 d=6,8
+n tut11d_0/Q_out tut11d_0/B_b tut11d_0/GND 2 6 16 -38 s=30,22 d=18,12
+n tut11d_0/phi2 tut11d_0/a_101_n47# tut11d_0/a_77_n40# 2 6 101 -41 s=30,22 d=30,22
+p tut11d_0/phi1_b tut11d_0/a_31_n39# tut11d_0/a_55_n47# 2 6 55 -17 s=30,22 d=30,22
+n tut11d_0/phi1 tut11d_0/a_55_n47# tut11d_0/a_31_n39# 2 6 55 -41 s=30,22 d=30,22
+n tut11d_0/A_b tut11d_0/GND tut11d_0/A 2 6 -1 -51 s=21,13 d=30,22
+p tut11d_0/Q_out tut11d_0/B_b tut11d_0/Vdd 2 6 16 -22 s=30,22 d=18,12
+n tut11d_0/Q_out tut11d_0/a_26_n39# tut11d_0/a_31_n39# 2 6 29 -38 s=9,9 d=18,12
+n a_n40_n60# a_n34_n52# a_n34_n45# 2 6 -33 -46 s=24,22 d=6,8
+p a_n20_n60# a_n34_n52# tut11d_0/Vdd 2 6 -19 -21 s=24,22 d=58,36
+n tut11d_0/Q_out a_n34_n45# a_n34_n41# 2 6 -33 -42 s=6,8 d=24,22
+C tut11d_0/Vdd tut11d_0/Q_out 2.5
+C tut11d_0/Q_out tut11d_0/a_31_n39# 2.5
+C tut11d_0/Q_out tut11d_0/a_55_n47# 3.2
+C tut11d_0/Q_out tut11d_0/a_77_n40# 2.2
+C tut11d_0/Q_out tut11d_0/GND 8.9
+C a_n34_n41# tut11d_0/GND 7.1
+C tut11d_0/A_b tut11d_0/GND 15.8
+C tut11d_0/B_b tut11d_0/GND 5.8
+C tut11d_0/A tut11d_0/GND 15.2
+C tut11d_0/phi1 tut11d_0/GND 9.0
+C tut11d_0/a_55_n47# tut11d_0/phi1_b 2.2
+C tut11d_0/a_55_n47# tut11d_0/GND 5.9
+C tut11d_0/phi1_b tut11d_0/GND 7.0
+C tut11d_0/reset_b tut11d_0/GND 8.7
+C tut11d_0/phi2 tut11d_0/GND 8.7
+C tut11d_0/a_101_n47# tut11d_0/GND 6.6
+C tut11d_0/phi2_b tut11d_0/GND 7.0
+C a_n40_n60# tut11d_0/GND 6.4
+C a_n20_n60# tut11d_0/GND 6.9
+C a_n34_n52# tut11d_0/GND 6.5
+R tut11d_0/GND 2046
+= tut11d_0/GND w_n40_n60#
+= tut11d_0/GND m2_n40_n60#
+R a_n34_n45# 80
+R a_n34_n52# 231
+C a_n20_n60# 0 6.8
+R a_n20_n60# 716
+C a_n40_n60# 0 10.2
+R a_n40_n60# 859
+C tut11d_0/phi2_b 0 9.7
+R tut11d_0/phi2_b 859
+C tut11d_0/a_101_n47# 0 7.7
+R tut11d_0/a_101_n47# 652
+C tut11d_0/phi2 0 7.9
+R tut11d_0/phi2 859
+R tut11d_0/a_77_n44# 80
+C tut11d_0/a_77_n40# 0 5.8
+R tut11d_0/a_77_n40# 848
+C tut11d_0/reset_b 0 7.1
+R tut11d_0/reset_b 859
+C tut11d_0/phi1_b 0 9.7
+R tut11d_0/phi1_b 859
+C tut11d_0/a_55_n47# 0 8.3
+R tut11d_0/a_55_n47# 605
+C tut11d_0/phi1 0 7.7
+R tut11d_0/phi1 859
+R tut11d_0/a_39_n39# 80
+R tut11d_0/a_26_n39# 53
+R tut11d_0/a_39_n23# 179
+C tut11d_0/a_31_n39# 0 5.1
+R tut11d_0/a_31_n39# 505
+R tut11d_0/a_26_n23# 119
+C tut11d_0/A 0 4.2
+R tut11d_0/A 939
+C tut11d_0/B_b 0 8.5
+R tut11d_0/B_b 545
+C tut11d_0/A_b 0 11.3
+R tut11d_0/A_b 1368
+C a_n34_n41# 0 11.7
+R a_n34_n41# 644
+= a_n34_n41# tut11d_0/a_n11_n54#
+C tut11d_0/Q_out 0 36.2
+R tut11d_0/Q_out 2069
+= tut11d_0/Q_out a_n36_n43#
+= tut11d_0/Q_out tut11d_0/B
+C tut11d_0/Vdd 0 36.8
+R tut11d_0/Vdd 2178
+= tut11d_0/Vdd a_n18_n22#

@@ -1,0 +1,280 @@
+| units: 100 tech: scmos format: SU
+n RESET_B GND bit_0/tut11d_0/a_77_n44# 2 6 145 -140 g=S_GND s=30,22,A_792,P_512 d=6,8,A_12,P_16
+n bit_0/tut11d_0/A bit_0/tut11d_0/a_39_n39# GND 2 6 152 -104 g=S_GND s=6,8,A_12,P_16 d=30,22,A_0,P_0
+p RESET_B Vdd bit_0/tut11d_0/a_77_n40# 2 5 174 -150 g=S_Vdd! s=28,16,A_1112,P_692 d=57,36,A_117,P_80
+n bit_0/tut11d_0/A_b GND bit_0/tut11d_0/a_26_n39# 2 6 152 -87 g=S_GND s=18,12,A_0,P_0 d=9,9,A_18,P_18
+n hold bit_0/tut11d_0/A_b GND 2 6 139 -53 g=S_GND s=30,22,A_30,P_22 d=21,13,A_0,P_0
+p bit_0/tut11d_0/a_101_n47# bit_0 Vdd 2 12 171 -186 g=S_Vdd! s=60,34,A_60,P_34 d=60,34,A_0,P_0
+p bit_0/tut11d_0/B_b bit_0/tut11d_0/a_26_n23# bit_0/tut11d_0/a_31_n39# 2 6 168 -92 g=S_Vdd! s=9,9,A_18,P_18 d=18,12,A_66,P_46
+p bit_0/tut11d_0/A bit_0/tut11d_0/a_39_n23# Vdd 2 6 168 -104 g=S_Vdd! s=6,8,A_12,P_16 d=30,22,A_0,P_0
+p bit_0/tut11d_0/a_55_n47# bit_0/tut11d_0/a_77_n40# Vdd 2 6 171 -140 g=S_Vdd! s=30,22,A_0,P_0 d=28,16,A_0,P_0
+n bit_0/tut11d_0/B_b bit_0/tut11d_0/a_31_n39# bit_0/tut11d_0/a_39_n39# 2 6 152 -100 g=S_GND s=18,12,A_66,P_46 d=6,8,A_0,P_0
+p bit_0/tut11d_0/A_b Vdd bit_0/tut11d_0/a_26_n23# 2 6 168 -87 g=S_Vdd! s=18,12,A_0,P_0 d=9,9,A_0,P_0
+p phi2_b bit_0/tut11d_0/a_77_n40# bit_0/tut11d_0/a_101_n47# 2 6 171 -164 g=S_Vdd! s=30,22,A_0,P_0 d=30,22,A_30,P_22
+p hold Vdd bit_0/tut11d_0/A_b 2 6 176 -53 g=S_Vdd! s=48,30,A_0,P_0 d=30,22,A_30,P_22
+p bit_0/tut11d_0/A_b bit_0/tut11d_0/A Vdd 2 5 173 -63 g=S_Vdd! s=25,20,A_25,P_20 d=25,20,A_0,P_0
+n bit_0/tut11d_0/a_101_n47# GND bit_0 2 12 149 -186 g=S_GND s=60,34,A_0,P_0 d=60,34,A_60,P_34
+n bit_0/tut11d_0/a_55_n47# bit_0/tut11d_0/a_77_n44# bit_0/tut11d_0/a_77_n40# 2 6 149 -140 g=S_GND s=6,8,A_0,P_0 d=30,22,A_60,P_44
+p bit_0 bit_0/tut11d_0/a_31_n39# bit_0/tut11d_0/a_39_n23# 2 6 168 -100 g=S_Vdd! s=18,12,A_0,P_0 d=6,8,A_0,P_0
+n bit_0 bit_0/tut11d_0/B_b GND 2 6 152 -79 g=S_GND s=30,22,A_30,P_22 d=18,12,A_0,P_0
+n phi2 bit_0/tut11d_0/a_101_n47# bit_0/tut11d_0/a_77_n40# 2 6 149 -164 g=S_GND s=30,22,A_30,P_22 d=30,22,A_0,P_0
+p phi1_b bit_0/tut11d_0/a_31_n39# bit_0/tut11d_0/a_55_n47# 2 6 173 -118 g=S_Vdd! s=30,22,A_0,P_0 d=30,22,A_30,P_22
+n phi1 bit_0/tut11d_0/a_55_n47# bit_0/tut11d_0/a_31_n39# 2 6 149 -118 g=S_GND s=30,22,A_30,P_22 d=30,22,A_0,P_0
+n bit_0/tut11d_0/A_b GND bit_0/tut11d_0/A 2 6 139 -62 g=S_GND s=21,13,A_0,P_0 d=30,22,A_30,P_22
+p bit_0 bit_0/tut11d_0/B_b Vdd 2 6 168 -79 g=S_Vdd! s=30,22,A_30,P_22 d=18,12,A_0,P_0
+n bit_0 bit_0/tut11d_0/a_26_n39# bit_0/tut11d_0/a_31_n39# 2 6 152 -92 g=S_GND s=9,9,A_0,P_0 d=18,12,A_0,P_0
+n phi1 bit_1/a_n34_n13# bit_0/a_n34_n45# 2 6 144 -30 g=S_GND s=24,22,A_48,P_44 d=6,8,A_12,P_16
+p phi2_b bit_1/a_n34_n13# Vdd 2 6 169 -44 g=S_Vdd! s=24,22,A_24,P_22 d=58,36,A_0,P_0
+n bit_0 bit_0/a_n34_n45# hold 2 6 148 -30 g=S_GND s=6,8,A_0,P_0 d=24,22,A_24,P_22
+n RESET_B GND bit_1/tut11d_0/a_77_n44# 2 6 120 -140 g=S_GND s=30,22,A_0,P_0 d=6,8,A_12,P_16
+n bit_1/tut11d_0/A bit_1/tut11d_0/a_39_n39# GND 2 6 113 -104 g=S_GND s=6,8,A_12,P_16 d=30,22,A_0,P_0
+p RESET_B Vdd bit_1/tut11d_0/a_77_n40# 2 5 91 -150 g=S_Vdd! s=28,16,A_0,P_0 d=57,36,A_117,P_80
+n bit_1/tut11d_0/A_b GND bit_1/tut11d_0/a_26_n39# 2 6 113 -87 g=S_GND s=18,12,A_0,P_0 d=9,9,A_18,P_18
+n bit_1/a_n34_n13# bit_1/tut11d_0/A_b GND 2 6 126 -53 g=S_GND s=30,22,A_30,P_22 d=21,13,A_0,P_0
+p bit_1/tut11d_0/a_101_n47# bit_1 Vdd 2 12 94 -186 g=S_Vdd! s=60,34,A_60,P_34 d=60,34,A_0,P_0
+p bit_1/tut11d_0/B_b bit_1/tut11d_0/a_26_n23# bit_1/tut11d_0/a_31_n39# 2 6 97 -92 g=S_Vdd! s=9,9,A_18,P_18 d=18,12,A_66,P_46
+p bit_1/tut11d_0/A bit_1/tut11d_0/a_39_n23# Vdd 2 6 97 -104 g=S_Vdd! s=6,8,A_12,P_16 d=30,22,A_0,P_0
+p bit_1/tut11d_0/a_55_n47# bit_1/tut11d_0/a_77_n40# Vdd 2 6 94 -140 g=S_Vdd! s=30,22,A_0,P_0 d=28,16,A_0,P_0
+n bit_1/tut11d_0/B_b bit_1/tut11d_0/a_31_n39# bit_1/tut11d_0/a_39_n39# 2 6 113 -100 g=S_GND s=18,12,A_66,P_46 d=6,8,A_0,P_0
+p bit_1/tut11d_0/A_b Vdd bit_1/tut11d_0/a_26_n23# 2 6 97 -87 g=S_Vdd! s=18,12,A_0,P_0 d=9,9,A_0,P_0
+p phi2_b bit_1/tut11d_0/a_77_n40# bit_1/tut11d_0/a_101_n47# 2 6 94 -164 g=S_Vdd! s=30,22,A_0,P_0 d=30,22,A_30,P_22
+p bit_1/a_n34_n13# Vdd bit_1/tut11d_0/A_b 2 6 89 -53 g=S_Vdd! s=48,30,A_0,P_0 d=30,22,A_30,P_22
+p bit_1/tut11d_0/A_b bit_1/tut11d_0/A Vdd 2 5 92 -63 g=S_Vdd! s=25,20,A_25,P_20 d=25,20,A_0,P_0
+n bit_1/tut11d_0/a_101_n47# GND bit_1 2 12 116 -186 g=S_GND s=60,34,A_0,P_0 d=60,34,A_60,P_34
+n bit_1/tut11d_0/a_55_n47# bit_1/tut11d_0/a_77_n44# bit_1/tut11d_0/a_77_n40# 2 6 116 -140 g=S_GND s=6,8,A_0,P_0 d=30,22,A_60,P_44
+p bit_1 bit_1/tut11d_0/a_31_n39# bit_1/tut11d_0/a_39_n23# 2 6 97 -100 g=S_Vdd! s=18,12,A_0,P_0 d=6,8,A_0,P_0
+n bit_1 bit_1/tut11d_0/B_b GND 2 6 113 -79 g=S_GND s=30,22,A_30,P_22 d=18,12,A_0,P_0
+n phi2 bit_1/tut11d_0/a_101_n47# bit_1/tut11d_0/a_77_n40# 2 6 116 -164 g=S_GND s=30,22,A_30,P_22 d=30,22,A_0,P_0
+p phi1_b bit_1/tut11d_0/a_31_n39# bit_1/tut11d_0/a_55_n47# 2 6 92 -118 g=S_Vdd! s=30,22,A_0,P_0 d=30,22,A_30,P_22
+n phi1 bit_1/tut11d_0/a_55_n47# bit_1/tut11d_0/a_31_n39# 2 6 116 -118 g=S_GND s=30,22,A_30,P_22 d=30,22,A_0,P_0
+n bit_1/tut11d_0/A_b GND bit_1/tut11d_0/A 2 6 126 -62 g=S_GND s=21,13,A_0,P_0 d=30,22,A_30,P_22
+p bit_1 bit_1/tut11d_0/B_b Vdd 2 6 97 -79 g=S_Vdd! s=30,22,A_30,P_22 d=18,12,A_0,P_0
+n bit_1 bit_1/tut11d_0/a_26_n39# bit_1/tut11d_0/a_31_n39# 2 6 113 -92 g=S_GND s=9,9,A_0,P_0 d=18,12,A_0,P_0
+n phi1 bit_1/a_n34_n17# bit_1/a_n34_n13# 2 6 122 -30 g=S_GND s=6,8,A_12,P_16 d=24,22,A_0,P_0
+n bit_1 bit_2/a_n34_n41# bit_1/a_n34_n17# 2 6 118 -30 g=S_GND s=24,22,A_48,P_44 d=6,8,A_0,P_0
+p phi2_b bit_2/a_n34_n41# Vdd 2 6 93 -44 g=S_Vdd! s=24,22,A_24,P_22 d=58,36,A_0,P_0
+n RESET_B GND bit_2/tut11d_0/a_77_n44# 2 6 37 -140 g=S_GND s=30,22,A_0,P_0 d=6,8,A_12,P_16
+n bit_2/tut11d_0/A bit_2/tut11d_0/a_39_n39# GND 2 6 44 -104 g=S_GND s=6,8,A_12,P_16 d=30,22,A_0,P_0
+p RESET_B Vdd bit_2/tut11d_0/a_77_n40# 2 5 66 -150 g=S_Vdd! s=28,16,A_0,P_0 d=57,36,A_117,P_80
+n bit_2/tut11d_0/A_b GND bit_2/tut11d_0/a_26_n39# 2 6 44 -87 g=S_GND s=18,12,A_0,P_0 d=9,9,A_18,P_18
+n bit_2/a_n34_n41# bit_2/tut11d_0/A_b GND 2 6 31 -53 g=S_GND s=30,22,A_30,P_22 d=21,13,A_0,P_0
+p bit_2/tut11d_0/a_101_n47# bit_2 Vdd 2 12 63 -186 g=S_Vdd! s=60,34,A_60,P_34 d=60,34,A_0,P_0
+p bit_2/tut11d_0/B_b bit_2/tut11d_0/a_26_n23# bit_2/tut11d_0/a_31_n39# 2 6 60 -92 g=S_Vdd! s=9,9,A_18,P_18 d=18,12,A_66,P_46
+p bit_2/tut11d_0/A bit_2/tut11d_0/a_39_n23# Vdd 2 6 60 -104 g=S_Vdd! s=6,8,A_12,P_16 d=30,22,A_0,P_0
+p bit_2/tut11d_0/a_55_n47# bit_2/tut11d_0/a_77_n40# Vdd 2 6 63 -140 g=S_Vdd! s=30,22,A_0,P_0 d=28,16,A_0,P_0
+n bit_2/tut11d_0/B_b bit_2/tut11d_0/a_31_n39# bit_2/tut11d_0/a_39_n39# 2 6 44 -100 g=S_GND s=18,12,A_66,P_46 d=6,8,A_0,P_0
+p bit_2/tut11d_0/A_b Vdd bit_2/tut11d_0/a_26_n23# 2 6 60 -87 g=S_Vdd! s=18,12,A_0,P_0 d=9,9,A_0,P_0
+p phi2_b bit_2/tut11d_0/a_77_n40# bit_2/tut11d_0/a_101_n47# 2 6 63 -164 g=S_Vdd! s=30,22,A_0,P_0 d=30,22,A_30,P_22
+p bit_2/a_n34_n41# Vdd bit_2/tut11d_0/A_b 2 6 68 -53 g=S_Vdd! s=48,30,A_0,P_0 d=30,22,A_30,P_22
+p bit_2/tut11d_0/A_b bit_2/tut11d_0/A Vdd 2 5 65 -63 g=S_Vdd! s=25,20,A_25,P_20 d=25,20,A_0,P_0
+n bit_2/tut11d_0/a_101_n47# GND bit_2 2 12 41 -186 g=S_GND s=60,34,A_0,P_0 d=60,34,A_60,P_34
+n bit_2/tut11d_0/a_55_n47# bit_2/tut11d_0/a_77_n44# bit_2/tut11d_0/a_77_n40# 2 6 41 -140 g=S_GND s=6,8,A_0,P_0 d=30,22,A_60,P_44
+p bit_2 bit_2/tut11d_0/a_31_n39# bit_2/tut11d_0/a_39_n23# 2 6 60 -100 g=S_Vdd! s=18,12,A_0,P_0 d=6,8,A_0,P_0
+n bit_2 bit_2/tut11d_0/B_b GND 2 6 44 -79 g=S_GND s=30,22,A_30,P_22 d=18,12,A_0,P_0
+n phi2 bit_2/tut11d_0/a_101_n47# bit_2/tut11d_0/a_77_n40# 2 6 41 -164 g=S_GND s=30,22,A_30,P_22 d=30,22,A_0,P_0
+p phi1_b bit_2/tut11d_0/a_31_n39# bit_2/tut11d_0/a_55_n47# 2 6 65 -118 g=S_Vdd! s=30,22,A_0,P_0 d=30,22,A_30,P_22
+n phi1 bit_2/tut11d_0/a_55_n47# bit_2/tut11d_0/a_31_n39# 2 6 41 -118 g=S_GND s=30,22,A_30,P_22 d=30,22,A_0,P_0
+n bit_2/tut11d_0/A_b GND bit_2/tut11d_0/A 2 6 31 -62 g=S_GND s=21,13,A_0,P_0 d=30,22,A_30,P_22
+p bit_2 bit_2/tut11d_0/B_b Vdd 2 6 60 -79 g=S_Vdd! s=30,22,A_30,P_22 d=18,12,A_0,P_0
+n bit_2 bit_2/tut11d_0/a_26_n39# bit_2/tut11d_0/a_31_n39# 2 6 44 -92 g=S_GND s=9,9,A_0,P_0 d=18,12,A_0,P_0
+n phi1 bit_3/a_n34_n13# bit_2/a_n34_n45# 2 6 36 -30 g=S_GND s=24,22,A_48,P_44 d=6,8,A_12,P_16
+p phi2_b bit_3/a_n34_n13# Vdd 2 6 61 -44 g=S_Vdd! s=24,22,A_24,P_22 d=58,36,A_0,P_0
+n bit_2 bit_2/a_n34_n45# bit_2/a_n34_n41# 2 6 40 -30 g=S_GND s=6,8,A_0,P_0 d=24,22,A_0,P_0
+n RESET_B GND bit_3/tut11d_0/a_77_n44# 2 6 12 -140 g=S_GND s=30,22,A_0,P_0 d=6,8,A_12,P_16
+n bit_3/tut11d_0/A bit_3/tut11d_0/a_39_n39# GND 2 6 5 -104 g=S_GND s=6,8,A_12,P_16 d=30,22,A_0,P_0
+p RESET_B Vdd bit_3/tut11d_0/a_77_n40# 2 5 -17 -150 g=S_Vdd! s=28,16,A_0,P_0 d=57,36,A_117,P_80
+n bit_3/tut11d_0/A_b GND bit_3/tut11d_0/a_26_n39# 2 6 5 -87 g=S_GND s=18,12,A_0,P_0 d=9,9,A_18,P_18
+n bit_3/a_n34_n13# bit_3/tut11d_0/A_b GND 2 6 18 -53 g=S_GND s=30,22,A_30,P_22 d=21,13,A_0,P_0
+p bit_3/tut11d_0/a_101_n47# bit_3 Vdd 2 12 -14 -186 g=S_Vdd! s=60,34,A_60,P_34 d=60,34,A_0,P_0
+p bit_3/tut11d_0/B_b bit_3/tut11d_0/a_26_n23# bit_3/tut11d_0/a_31_n39# 2 6 -11 -92 g=S_Vdd! s=9,9,A_18,P_18 d=18,12,A_66,P_46
+p bit_3/tut11d_0/A bit_3/tut11d_0/a_39_n23# Vdd 2 6 -11 -104 g=S_Vdd! s=6,8,A_12,P_16 d=30,22,A_0,P_0
+p bit_3/tut11d_0/a_55_n47# bit_3/tut11d_0/a_77_n40# Vdd 2 6 -14 -140 g=S_Vdd! s=30,22,A_0,P_0 d=28,16,A_0,P_0
+n bit_3/tut11d_0/B_b bit_3/tut11d_0/a_31_n39# bit_3/tut11d_0/a_39_n39# 2 6 5 -100 g=S_GND s=18,12,A_66,P_46 d=6,8,A_0,P_0
+p bit_3/tut11d_0/A_b Vdd bit_3/tut11d_0/a_26_n23# 2 6 -11 -87 g=S_Vdd! s=18,12,A_0,P_0 d=9,9,A_0,P_0
+p phi2_b bit_3/tut11d_0/a_77_n40# bit_3/tut11d_0/a_101_n47# 2 6 -14 -164 g=S_Vdd! s=30,22,A_0,P_0 d=30,22,A_30,P_22
+p bit_3/a_n34_n13# Vdd bit_3/tut11d_0/A_b 2 6 -19 -53 g=S_Vdd! s=48,30,A_0,P_0 d=30,22,A_30,P_22
+p bit_3/tut11d_0/A_b bit_3/tut11d_0/A Vdd 2 5 -16 -63 g=S_Vdd! s=25,20,A_25,P_20 d=25,20,A_0,P_0
+n bit_3/tut11d_0/a_101_n47# GND bit_3 2 12 8 -186 g=S_GND s=60,34,A_0,P_0 d=60,34,A_60,P_34
+n bit_3/tut11d_0/a_55_n47# bit_3/tut11d_0/a_77_n44# bit_3/tut11d_0/a_77_n40# 2 6 8 -140 g=S_GND s=6,8,A_0,P_0 d=30,22,A_60,P_44
+p bit_3 bit_3/tut11d_0/a_31_n39# bit_3/tut11d_0/a_39_n23# 2 6 -11 -100 g=S_Vdd! s=18,12,A_0,P_0 d=6,8,A_0,P_0
+n bit_3 bit_3/tut11d_0/B_b GND 2 6 5 -79 g=S_GND s=30,22,A_30,P_22 d=18,12,A_0,P_0
+n phi2 bit_3/tut11d_0/a_101_n47# bit_3/tut11d_0/a_77_n40# 2 6 8 -164 g=S_GND s=30,22,A_30,P_22 d=30,22,A_0,P_0
+p phi1_b bit_3/tut11d_0/a_31_n39# bit_3/tut11d_0/a_55_n47# 2 6 -16 -118 g=S_Vdd! s=30,22,A_0,P_0 d=30,22,A_30,P_22
+n phi1 bit_3/tut11d_0/a_55_n47# bit_3/tut11d_0/a_31_n39# 2 6 8 -118 g=S_GND s=30,22,A_30,P_22 d=30,22,A_0,P_0
+n bit_3/tut11d_0/A_b GND bit_3/tut11d_0/A 2 6 18 -62 g=S_GND s=21,13,A_0,P_0 d=30,22,A_30,P_22
+p bit_3 bit_3/tut11d_0/B_b Vdd 2 6 -11 -79 g=S_Vdd! s=30,22,A_30,P_22 d=18,12,A_0,P_0
+n bit_3 bit_3/tut11d_0/a_26_n39# bit_3/tut11d_0/a_31_n39# 2 6 5 -92 g=S_GND s=9,9,A_0,P_0 d=18,12,A_0,P_0
+n phi1 bit_3/a_n34_n17# bit_3/a_n34_n13# 2 6 14 -30 g=S_GND s=6,8,A_12,P_16 d=24,22,A_0,P_0
+n bit_3 bit_3/a_n34_n24# bit_3/a_n34_n17# 2 6 10 -30 g=S_GND s=24,22,A_24,P_22 d=6,8,A_0,P_0
+p phi2_b bit_3/a_n34_n24# Vdd 2 6 -15 -44 g=S_Vdd! s=24,22,A_24,P_22 d=58,36,A_0,P_0
+C bit_0 bit_0/tut11d_0/a_31_n39# 2.5
+C bit_0 bit_0/tut11d_0/a_55_n47# 3.2
+C bit_0 bit_0/tut11d_0/a_77_n40# 2.2
+C bit_0 GND 10.0
+C bit_0 Vdd 2.5
+C hold GND 7.1
+C bit_0/tut11d_0/A_b GND 15.8
+C bit_0/tut11d_0/B_b GND 5.8
+C bit_0/tut11d_0/A GND 15.2
+C bit_0/tut11d_0/a_55_n47# phi1_b 2.2
+C bit_0/tut11d_0/a_55_n47# GND 5.9
+C bit_0/tut11d_0/a_101_n47# GND 6.6
+C bit_1 bit_1/tut11d_0/a_31_n39# 2.5
+C bit_1 bit_1/tut11d_0/a_55_n47# 3.2
+C bit_1 bit_1/tut11d_0/a_77_n40# 2.2
+C bit_1 GND 10.5
+C bit_1 Vdd 2.5
+C bit_1/a_n34_n13# GND 17.2
+C bit_1/tut11d_0/A_b GND 15.8
+C bit_1/tut11d_0/B_b GND 5.8
+C bit_1/tut11d_0/A GND 15.2
+C phi1 GND 55.6
+C bit_1/tut11d_0/a_55_n47# phi1_b 2.2
+C bit_1/tut11d_0/a_55_n47# GND 5.9
+C phi1_b bit_2/tut11d_0/a_55_n47# 2.2
+C phi1_b GND 24.4
+C phi1_b bit_3/tut11d_0/a_55_n47# 2.2
+C RESET_B GND 31.4
+C phi2 GND 31.4
+C bit_1/tut11d_0/a_101_n47# GND 6.6
+C phi2_b GND 48.7
+C bit_2 bit_2/tut11d_0/a_31_n39# 2.5
+C bit_2 bit_2/tut11d_0/a_55_n47# 3.2
+C bit_2 bit_2/tut11d_0/a_77_n40# 2.2
+C bit_2 GND 10.0
+C bit_2 Vdd 2.5
+C bit_2/a_n34_n41# GND 7.8
+C bit_2/tut11d_0/A_b GND 15.8
+C bit_2/tut11d_0/B_b GND 5.8
+C bit_2/tut11d_0/A GND 15.2
+C bit_2/tut11d_0/a_55_n47# GND 5.9
+C bit_2/tut11d_0/a_101_n47# GND 6.6
+C GND bit_3 10.5
+C GND bit_3/a_n34_n13# 17.2
+C GND bit_3/tut11d_0/A_b 15.8
+C GND bit_3/tut11d_0/B_b 5.8
+C GND bit_3/tut11d_0/A 15.2
+C GND bit_3/tut11d_0/a_55_n47# 5.9
+C GND bit_3/tut11d_0/a_101_n47# 6.6
+C Vdd bit_3 2.5
+C bit_3 bit_3/tut11d_0/a_31_n39# 2.5
+C bit_3 bit_3/tut11d_0/a_55_n47# 3.2
+C bit_3 bit_3/tut11d_0/a_77_n40# 2.2
+C a_36_n244# 0 12.9
+R a_36_n244# 596
+C a_24_n244# 0 6.7
+R a_24_n244# 322
+C a_8_n244# 0 13.8
+R a_8_n244# 643
+C bit_3/a_n34_n24# 0 6.6
+R bit_3/a_n34_n24# 231
+R bit_3/a_n34_n17# 80
+C bit_3/tut11d_0/a_101_n47# 0 7.7
+R bit_3/tut11d_0/a_101_n47# 652
+R bit_3/tut11d_0/a_77_n44# 80
+C bit_3/tut11d_0/a_77_n40# 0 5.8
+R bit_3/tut11d_0/a_77_n40# 848
+C bit_3/tut11d_0/a_55_n47# 0 8.3
+R bit_3/tut11d_0/a_55_n47# 605
+R bit_3/tut11d_0/a_39_n39# 80
+R bit_3/tut11d_0/a_26_n39# 53
+R bit_3/tut11d_0/a_39_n23# 179
+C bit_3/tut11d_0/a_31_n39# 0 5.1
+R bit_3/tut11d_0/a_31_n39# 505
+R bit_3/tut11d_0/a_26_n23# 119
+C bit_3/tut11d_0/A 0 4.2
+R bit_3/tut11d_0/A 939
+C bit_3/tut11d_0/B_b 0 8.5
+R bit_3/tut11d_0/B_b 545
+C bit_3/tut11d_0/A_b 0 11.3
+R bit_3/tut11d_0/A_b 1368
+C bit_3/a_n34_n13# 0 7.9
+R bit_3/a_n34_n13# 944
+C bit_3 0 38.9
+R bit_3 2070
+C Vdd 0 209.1
+R Vdd 9244
+C GND 0 66.8
+R GND 5393
+R bit_2/a_n34_n45# 80
+C bit_2/tut11d_0/a_101_n47# 0 7.7
+R bit_2/tut11d_0/a_101_n47# 652
+R bit_2/tut11d_0/a_77_n44# 80
+C bit_2/tut11d_0/a_77_n40# 0 5.8
+R bit_2/tut11d_0/a_77_n40# 848
+C bit_2/tut11d_0/a_55_n47# 0 8.3
+R bit_2/tut11d_0/a_55_n47# 605
+R bit_2/tut11d_0/a_39_n39# 80
+R bit_2/tut11d_0/a_26_n39# 53
+R bit_2/tut11d_0/a_39_n23# 179
+C bit_2/tut11d_0/a_31_n39# 0 5.1
+R bit_2/tut11d_0/a_31_n39# 505
+R bit_2/tut11d_0/a_26_n23# 119
+C bit_2/tut11d_0/A 0 4.2
+R bit_2/tut11d_0/A 939
+C bit_2/tut11d_0/B_b 0 8.5
+R bit_2/tut11d_0/B_b 545
+C bit_2/tut11d_0/A_b 0 11.3
+R bit_2/tut11d_0/A_b 1368
+C bit_2/a_n34_n41# 0 17.1
+R bit_2/a_n34_n41# 945
+C bit_2 0 39.4
+R bit_2 2070
+R bit_1/a_n34_n17# 80
+C phi2_b 0 69.7
+R phi2_b 6425
+C bit_1/tut11d_0/a_101_n47# 0 7.7
+R bit_1/tut11d_0/a_101_n47# 652
+C phi2 0 33.7
+R phi2 3550
+R bit_1/tut11d_0/a_77_n44# 80
+C bit_1/tut11d_0/a_77_n40# 0 5.8
+R bit_1/tut11d_0/a_77_n40# 848
+C RESET_B 0 35.2
+R RESET_B 3263
+C phi1_b 0 40.7
+R phi1_b 3550
+C bit_1/tut11d_0/a_55_n47# 0 8.3
+R bit_1/tut11d_0/a_55_n47# 605
+C phi1 0 81.3
+R phi1 7047
+R bit_1/tut11d_0/a_39_n39# 80
+R bit_1/tut11d_0/a_26_n39# 53
+R bit_1/tut11d_0/a_39_n23# 179
+C bit_1/tut11d_0/a_31_n39# 0 5.1
+R bit_1/tut11d_0/a_31_n39# 505
+R bit_1/tut11d_0/a_26_n23# 119
+C bit_1/tut11d_0/A 0 4.2
+R bit_1/tut11d_0/A 939
+C bit_1/tut11d_0/B_b 0 8.5
+R bit_1/tut11d_0/B_b 545
+C bit_1/tut11d_0/A_b 0 11.3
+R bit_1/tut11d_0/A_b 1368
+C bit_1/a_n34_n13# 0 7.9
+R bit_1/a_n34_n13# 944
+C bit_1 0 38.9
+R bit_1 2070
+R bit_0/a_n34_n45# 80
+C bit_0/tut11d_0/a_101_n47# 0 7.7
+R bit_0/tut11d_0/a_101_n47# 652
+R bit_0/tut11d_0/a_77_n44# 80
+C bit_0/tut11d_0/a_77_n40# 0 5.8
+R bit_0/tut11d_0/a_77_n40# 848
+C bit_0/tut11d_0/a_55_n47# 0 8.3
+R bit_0/tut11d_0/a_55_n47# 605
+R bit_0/tut11d_0/a_39_n39# 80
+R bit_0/tut11d_0/a_26_n39# 53
+R bit_0/tut11d_0/a_39_n23# 179
+C bit_0/tut11d_0/a_31_n39# 0 5.1
+R bit_0/tut11d_0/a_31_n39# 505
+R bit_0/tut11d_0/a_26_n23# 119
+C bit_0/tut11d_0/A 0 4.2
+R bit_0/tut11d_0/A 939
+C bit_0/tut11d_0/B_b 0 8.5
+R bit_0/tut11d_0/B_b 545
+C bit_0/tut11d_0/A_b 0 11.3
+R bit_0/tut11d_0/A_b 1368
+C hold 0 10.3
+R hold 644
+C bit_0 0 39.4
+R bit_0 2070

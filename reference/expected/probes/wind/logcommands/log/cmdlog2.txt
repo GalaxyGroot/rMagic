@@ -1,0 +1,8 @@
+# Magic command log file
+# Using technology: scmos
+# Title: tut11a EDITING tut11a
+# Date: Wed Dec 23 16:31:17 2026
+view -60i -275i 251i 18i
+box values 0i 0i 5i 5i
+box values 0 0 6 6
+updatedisplay

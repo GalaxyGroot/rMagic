@@ -1,0 +1,40 @@
+exit: 0
+
+Magic 8.3 revision 717 - Compiled on Wed Dec 23 16:23:03 PST 2026.
+Starting magic under Tcl interpreter
+Using the terminal as the console.
+Using NULL graphics device.
+Input style lambda=1.0(gen): scaleFactor=100, multiplier=1
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+The following types are not handled by extraction and will be treated as non-electrical types:
+    bccdiffusion substrateopen glass 
+Processing system .magicrc file
+Switching to WIRING tool.
+Switching to NETLIST tool.
+Switching to PICK tool.
+Switching to BOX tool.
+Loading "<TMP>/probe.tcl" from command line.
+Cell tut11a read from current working directory
+== {box values -34 -245 224 -13} -> 0 {}
+== {select area} -> 0 {}
+Cell tut11c read from current working directory
+Cell tut11d read from current working directory
+Cell tut11b read from current working directory
+== {drop m1} -> 0 {}
+== {drop m1,poly} -> 0 {}
+== dump box values -> 0 {-34 -245 224 -13}
+== dump cellname list self -> 0 {tut11b tut11c}
+== dump lsort [cellname list allcells] -> 0 {(UNNAMED) tut11a tut11b tut11c tut11d}
+== dump cellname list window -> 0 tut11a
+== dump what -list -> 0 {{polysilicon metal1 metal2 polycontact m2contact} {{GND metal1 {}} {RESET_B polysilicon {}} {Vdd m2contact {}} {bit_0 metal2 {}} {bit_1 metal2 {}} {bit_2 metal2 {}} {bit_3 metal2 {}} {hold metal1 {}} {phi1 polysilicon {}} {phi1_b polysilicon {}} {phi2 polysilicon {}} {phi2_b polysilicon {}}} {{bit_3 tut11c} {bit_2 tut11b} {bit_1 tut11c} {bit_0 tut11b}}}
+== dump drc list count total -> 0 0
+== dump windownames -> 0 0
+Writing 'tut11a'
+Writing 'tut11b'
+Writing 'tut11c'
+Writing 'tut11d'
+== dump writeall force -> 0 {}

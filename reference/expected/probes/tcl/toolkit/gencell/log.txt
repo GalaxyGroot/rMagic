@@ -1,0 +1,51 @@
+exit: 0
+
+Magic 8.3 revision 717 - Compiled on Wed Dec 23 16:23:03 PST 2026.
+Starting magic under Tcl interpreter
+Using the terminal as the console.
+Using NULL graphics device.
+Input style lambda=1.0(gen): scaleFactor=100, multiplier=1
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+The following types are not handled by extraction and will be treated as non-electrical types:
+    bccdiffusion substrateopen glass 
+Processing system .magicrc file
+Switching to WIRING tool.
+Switching to NETLIST tool.
+Switching to PICK tool.
+Switching to BOX tool.
+Loading "<TMP>/probe.tcl" from command line.
+Cell tut11a read from current working directory
+== {expr {srand(1)}} -> 0 7.826369259425611e-6
+== {namespace eval toolkit {}} -> 0 {}
+== {proc toolkit::mytype_defaults {} {return {w 2 l 3 nf 1}}} -> 0 {}
+== {proc toolkit::mytype_convert {parameters} {return $parameters}} -> 0 {}
+== {proc toolkit::mytype_check {parameters} {return $parameters}} -> 0 {}
+== {proc toolkit::mytype_draw {parameters} {array set p $parameters; box values 0 0 [expr {$p(w)*10}] [expr {$p(l)*10}]; paint m1; return [cellname list self]}} -> 0 {}
+== {proc toolkit::mytype_dialog {parameters} {return}} -> 0 {}
+== {box values 0 0 1 1} -> 0 {}
+== {magic::gencell toolkit::mytype g1} -> 0 0
+== {magic::gencell toolkit::mytype g2 w 4 l 5} -> 0 0
+== {lsort [cellname list allcells]} -> 0 {(UNNAMED) mytype_F8B4AB mytype_V5K5CB tut11a tut11b tut11c}
+== {select cell g2} -> 0 g2
+== {magic::gencell toolkit::mytype g2 w 1} -> 1 {invalid command name ".params.title.ient"}
+== dump box values -> 0 {0 0 40 50}
+== dump cellname list self -> 0 mytype_V5K5CB
+== dump lsort [cellname list allcells] -> 0 {(UNNAMED) mytype_F8B4AB mytype_V5K5CB tut11a tut11b tut11c}
+== dump cellname list window -> 0 tut11a
+== dump what -list -> 0 {{} {} {{g2 mytype_V5K5CB}}}
+== dump drc list count total -> 0 0
+== dump windownames -> 0 0
+Writing 'tut11a'
+Writing 'tut11b'
+Cell tut11b read from current working directory
+Writing 'tut11c'
+Cell tut11c read from current working directory
+Writing 'tut11d'
+Cell tut11d read from current working directory
+Writing 'mytype_F8B4AB'
+Writing 'mytype_V5K5CB'
+== dump writeall force -> 0 {}

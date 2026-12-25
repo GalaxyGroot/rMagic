@@ -1,0 +1,37 @@
+exit: 0
+
+Magic 8.3 revision 717 - Compiled on Wed Dec 23 16:23:03 PST 2026.
+Starting magic under Tcl interpreter
+Using the terminal as the console.
+Using NULL graphics device.
+Input style lambda=1.0(gen): scaleFactor=100, multiplier=1
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+The following types are not handled by extraction and will be treated as non-electrical types:
+    bccdiffusion substrateopen glass 
+Processing system .magicrc file
+Switching to WIRING tool.
+Switching to NETLIST tool.
+Switching to PICK tool.
+Switching to BOX tool.
+Loading "<TMP>/probe.tcl" from command line.
+Cell tut7b read from current working directory
+== {specialopen netlist} -> 0 {}
+== {setpoint 5 5 [windownames netlist]} -> 0 {}
+== {netlist tut7b} -> 0 {}
+== ripup -> 0 {}
+Cell tut7c read from current working directory
+== {ripup netlist} -> 0 {}
+== dump box values -> 1 {}
+== dump cellname list self -> 1 {}
+== dump lsort [cellname list allcells] -> 1 {}
+== dump cellname list window -> 1 {}
+== dump what -list -> 1 {}
+== dump drc list count total -> 1 {}
+== dump windownames -> 0 1
+== dump writeall force -> 0 {}
+Box must be present
+Usage: writeall

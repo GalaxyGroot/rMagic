@@ -1,0 +1,10 @@
+write [file] (.gds .gds.gz .gds2 .strm)	usage,doc,c	write.tcl	
+read file	doc,c	read.tcl	
+help	c	help.tcl	
+labels|lower|merge|arrays|contacts	c	flags1.tcl	
+datestamp|nodatestamp|compress|library|properties	c	flags2.tcl	
+polygon|flatten|flatglob|stripglob|unique|noduplicates	c	read_opts.tcl	
+readonly|rescale|savepaths|magscale|ordering	c	read_opts2.tcl	
+abstract|addendum|undefined|drccheck|maskhints	c	misc.tcl	
+warning default|align|limit|redirect|none	c	warning.tcl	
+errors	c	errors.tcl	

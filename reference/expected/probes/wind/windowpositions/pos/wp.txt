@@ -1,0 +1,2 @@
+specialopen -39 -39 246 246 layout
+specialopen 11 11 507 479 layout

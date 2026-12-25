@@ -1,0 +1,120 @@
+# SPDX-License-Identifier: MIT
+# rMagic CI.
+#  - macos:   build, `cargo xtask ci` (fmt, clippy -D warnings, tests, layering, licences,
+#             audit), parity with C Magic (ci_parity.sh)
+#  - linux:   the same on Ubuntu, with Tcl 9 built from source (plan P7-3)
+#  - windows: build with MSYS2/MinGW and Tcl 9 from source (plan P7-1/P7-2). Magic's C code
+#             does not build on Windows yet: this job shows what is left to port, and does
+#             not fail the run (continue-on-error) until the port is done.
+# Rust is pinned (RUST_VERSION): clippy runs with -D warnings, and a newer release can add
+# lints. Raise it on purpose, after `cargo xtask ci` passes with the new release.
+name: ci
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+env:
+  RUST_VERSION: "1.100.1"
+  TCL_VERSION: "9.0.2"
+jobs:
+  macos:
+    runs-on: macos-14   # Apple silicon: Homebrew in /opt/homebrew
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tcl 9 (Homebrew tcl-tk@9; Magic is built against it, without Tk)
+        run: brew install tcl-tk@9
+      - name: Rust ${{ env.RUST_VERSION }}
+        run: |
+          rustup toolchain install "$RUST_VERSION" --profile minimal --component rustfmt,clippy
+          rustup default "$RUST_VERSION"
+      - uses: Swatinem/rust-cache@v2
+      - name: Build
+        run: cargo build --workspace
+      - name: cargo xtask ci
+        run: cargo xtask ci
+      - name: Parity with C Magic
+        run: sh docs/plan/P7-platforms/scripts/ci_parity.sh
+
+  linux:
+    runs-on: ubuntu-24.04
+    env:
+      TCL_PREFIX: /home/runner/tcl9
+      LD_LIBRARY_PATH: /home/runner/tcl9/lib   # the test programs load libtcl9.0.so
+    steps:
+      - uses: actions/checkout@v4
+      - name: System packages (C compiler; window-system libraries for the GUI crates)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential zlib1g-dev m4 python3 \
+            libxkbcommon-dev libwayland-dev libx11-dev libxcursor-dev libxrandr-dev \
+            libxi-dev libgl1-mesa-dev
+      - name: Cache Tcl ${{ env.TCL_VERSION }}
+        id: tcl
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.TCL_PREFIX }}
+          key: tcl-${{ env.TCL_VERSION }}-ubuntu-24.04
+      - name: Tcl ${{ env.TCL_VERSION }} from source
+        if: steps.tcl.outputs.cache-hit != 'true'
+        run: sh docs/plan/P7-platforms/scripts/build_tcl.sh "$TCL_PREFIX" "$TCL_VERSION"
+      - name: Rust ${{ env.RUST_VERSION }}
+        run: |
+          rustup toolchain install "$RUST_VERSION" --profile minimal --component rustfmt,clippy
+          rustup default "$RUST_VERSION"
+      - uses: Swatinem/rust-cache@v2
+      - name: Build
+        run: cargo build --workspace
+      - name: cargo xtask ci
+        run: cargo xtask ci
+      - name: Parity with C Magic
+        run: sh docs/plan/P7-platforms/scripts/ci_parity.sh
+
+  windows:
+    runs-on: windows-2022
+    continue-on-error: true
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          path-type: inherit
+          install: >-
+            make tar curl
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-zlib
+      - name: Cache Tcl ${{ env.TCL_VERSION }}
+        id: tcl
+        uses: actions/cache@v4
+        with:
+          path: D:/tcl9
+          key: tcl-${{ env.TCL_VERSION }}-ucrt64
+      - name: Tcl ${{ env.TCL_VERSION }} from source (MinGW)
+        if: steps.tcl.outputs.cache-hit != 'true'
+        run: sh docs/plan/P7-platforms/scripts/build_tcl.sh /d/tcl9 "$TCL_VERSION"
+      - name: Rust ${{ env.RUST_VERSION }} (GNU target, MinGW's gcc)
+        run: |
+          rustup toolchain install "$RUST_VERSION-x86_64-pc-windows-gnu" --profile minimal
+          rustup default "$RUST_VERSION-x86_64-pc-windows-gnu"
+      - name: Build
+        env:
+          TCL_PREFIX: D:/tcl9
+        run: |
+          export PATH="/d/tcl9/bin:$PATH"
+          cargo build --workspace 2>&1 | tee build.log
+          exit "${PIPESTATUS[0]}"
+      - name: Test
+        env:
+          TCL_PREFIX: D:/tcl9
+        run: |
+          export PATH="/d/tcl9/bin:$PATH"
+          cargo test --workspace
+      - name: Keep the build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-build-log
+          path: build.log

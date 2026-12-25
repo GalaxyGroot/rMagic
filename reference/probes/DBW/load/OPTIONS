@@ -1,0 +1,6 @@
+(no option)	usage,doc	noarg.tcl	
+cellname	usage,doc,c	cellname.tcl	
+scaled n [d]	doc	scaled.tcl	doc only
+-force -nowindow -dereference	doc,c	flags1.tcl	
+-quiet -silent -fail	doc,c	flags2.tcl	
+errors	c	errors.tcl	

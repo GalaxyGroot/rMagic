@@ -1,0 +1,2538 @@
+Technology scmos
+13 tile planes, 66 tile types
+
+Planes:
+router	router
+designRuleCheck	designRuleCheck
+designRuleError	designRuleError
+mhint	mhint
+fhint	fhint
+rhint	rhint
+w	well
+i	implant
+a	active
+m1	metal1
+m2	metal2
+m3	metal3
+ox	oxide
+
+Types:
+??	space	space
+designRuleCheck	CP	checkpaint
+designRuleCheck	CS	checksubcell
+designRuleError	EP	error_p
+designRuleError	ES	error_s
+designRuleError	EPS	error_ps
+mhint	mag	magnet
+fhint	f	fence
+rhint	r	rotate
+well	pw	pwell
+well	nw	nwell
+well	cw	capwell
+well	hnw	highvoltnwell
+well	hpw	highvoltpwell
+active	p	polysilicon
+active	el	electrode
+active	cap	capacitor
+active	wcap	wellcapacitor
+active	ndiff	ndiffusion
+active	pdiff	pdiffusion
+active	hndiff	highvoltndiffusion
+active	hpdiff	highvoltpdiffusion
+metal1	m1	metal1
+metal2	m2	metal2
+metal3	m3	metal3
+active	nfet	ntransistor
+active	pfet	ptransistor
+active	enfet	entransistor
+active	epfet	eptransistor
+active	nfg	doublentransistor
+active	pfg	doubleptransistor
+active	hnfet	highvoltntransistor
+active	hpfet	highvoltptransistor
+active	co	collector
+active	em	emitter
+active	pb	pbase
+implant	bd	bccdiffusion
+active	nbd	nbccdiffusion
+active	pc	polycontact
+active	ndc	ndcontact
+active	pdc	pdcontact
+active	hndc	highvoltndcontact
+active	hpdc	highvoltpdcontact
+active	cc	capcontact
+active	ec	electrodecontact
+active	coc	collectorcontact
+active	emc	emittercontact
+active	pbc	pbasecontact
+active	nbdc	nbccdiffcontact
+metal1	v	m2contact
+metal2	v2	m3contact
+active	ppc	psubstratepcontact
+active	nnc	nsubstratencontact
+active	ppd	psubstratepdiff
+active	nnd	nsubstratendiff
+active	hpsc	highvoltpsubcontact
+active	hnsc	highvoltnsubcontact
+active	hpsd	highvoltpsubdiff
+active	hnsd	highvoltnsubdiff
+active	ndop	nplusdoping
+active	pdop	pplusdoping
+metal1	gc	genericcontact
+oxide	open	substrateopen
+oxide	pstop	pdiffusionstop
+metal2	pad	pad
+oxide	glass	glass
+
+Connectivity:
+capacitor :: electrode
+wellcapacitor :: polysilicon
+ndiffusion :: capwell
+ntransistor :: polysilicon
+ntransistor :: wellcapacitor
+ptransistor :: polysilicon
+ptransistor :: wellcapacitor
+ptransistor :: ntransistor
+entransistor :: electrode
+entransistor :: capacitor
+eptransistor :: electrode
+eptransistor :: capacitor
+eptransistor :: entransistor
+doublentransistor :: electrode
+doublentransistor :: capacitor
+doublentransistor :: entransistor
+doublentransistor :: eptransistor
+doubleptransistor :: electrode
+doubleptransistor :: capacitor
+doubleptransistor :: entransistor
+doubleptransistor :: eptransistor
+doubleptransistor :: doublentransistor
+highvoltntransistor :: electrode
+highvoltntransistor :: capacitor
+highvoltntransistor :: entransistor
+highvoltntransistor :: eptransistor
+highvoltntransistor :: doublentransistor
+highvoltntransistor :: doubleptransistor
+highvoltptransistor :: electrode
+highvoltptransistor :: capacitor
+highvoltptransistor :: entransistor
+highvoltptransistor :: eptransistor
+highvoltptransistor :: doublentransistor
+highvoltptransistor :: doubleptransistor
+highvoltptransistor :: highvoltntransistor
+collector :: nwell
+polycontact :: polysilicon
+polycontact :: wellcapacitor
+polycontact :: metal1
+polycontact :: ntransistor
+polycontact :: ptransistor
+ndcontact :: capwell
+ndcontact :: ndiffusion
+ndcontact :: metal1
+ndcontact :: polycontact
+pdcontact :: pdiffusion
+pdcontact :: metal1
+pdcontact :: polycontact
+pdcontact :: ndcontact
+highvoltndcontact :: highvoltndiffusion
+highvoltndcontact :: metal1
+highvoltndcontact :: polycontact
+highvoltndcontact :: ndcontact
+highvoltndcontact :: pdcontact
+highvoltpdcontact :: highvoltpdiffusion
+highvoltpdcontact :: metal1
+highvoltpdcontact :: polycontact
+highvoltpdcontact :: ndcontact
+highvoltpdcontact :: pdcontact
+highvoltpdcontact :: highvoltndcontact
+capcontact :: electrode
+capcontact :: capacitor
+capcontact :: metal1
+capcontact :: entransistor
+capcontact :: eptransistor
+capcontact :: doublentransistor
+capcontact :: doubleptransistor
+capcontact :: highvoltntransistor
+capcontact :: highvoltptransistor
+capcontact :: polycontact
+capcontact :: ndcontact
+capcontact :: pdcontact
+capcontact :: highvoltndcontact
+capcontact :: highvoltpdcontact
+electrodecontact :: electrode
+electrodecontact :: capacitor
+electrodecontact :: metal1
+electrodecontact :: entransistor
+electrodecontact :: eptransistor
+electrodecontact :: doublentransistor
+electrodecontact :: doubleptransistor
+electrodecontact :: highvoltntransistor
+electrodecontact :: highvoltptransistor
+electrodecontact :: polycontact
+electrodecontact :: ndcontact
+electrodecontact :: pdcontact
+electrodecontact :: highvoltndcontact
+electrodecontact :: highvoltpdcontact
+electrodecontact :: capcontact
+collectorcontact :: metal1
+collectorcontact :: collector
+collectorcontact :: polycontact
+collectorcontact :: ndcontact
+collectorcontact :: pdcontact
+collectorcontact :: highvoltndcontact
+collectorcontact :: highvoltpdcontact
+collectorcontact :: capcontact
+collectorcontact :: electrodecontact
+emittercontact :: metal1
+emittercontact :: emitter
+emittercontact :: polycontact
+emittercontact :: ndcontact
+emittercontact :: pdcontact
+emittercontact :: highvoltndcontact
+emittercontact :: highvoltpdcontact
+emittercontact :: capcontact
+emittercontact :: electrodecontact
+emittercontact :: collectorcontact
+pbasecontact :: metal1
+pbasecontact :: pbase
+pbasecontact :: polycontact
+pbasecontact :: ndcontact
+pbasecontact :: pdcontact
+pbasecontact :: highvoltndcontact
+pbasecontact :: highvoltpdcontact
+pbasecontact :: capcontact
+pbasecontact :: electrodecontact
+pbasecontact :: collectorcontact
+pbasecontact :: emittercontact
+nbccdiffcontact :: metal1
+nbccdiffcontact :: nbccdiffusion
+nbccdiffcontact :: polycontact
+nbccdiffcontact :: ndcontact
+nbccdiffcontact :: pdcontact
+nbccdiffcontact :: highvoltndcontact
+nbccdiffcontact :: highvoltpdcontact
+nbccdiffcontact :: capcontact
+nbccdiffcontact :: electrodecontact
+nbccdiffcontact :: collectorcontact
+nbccdiffcontact :: emittercontact
+nbccdiffcontact :: pbasecontact
+m2contact :: metal1
+m2contact :: metal2
+m2contact :: polycontact
+m2contact :: ndcontact
+m2contact :: pdcontact
+m2contact :: highvoltndcontact
+m2contact :: highvoltpdcontact
+m2contact :: capcontact
+m2contact :: electrodecontact
+m2contact :: collectorcontact
+m2contact :: emittercontact
+m2contact :: pbasecontact
+m2contact :: nbccdiffcontact
+m3contact :: metal2
+m3contact :: metal3
+m3contact :: m2contact
+psubstratepcontact :: pwell
+psubstratepcontact :: ndiffusion
+psubstratepcontact :: metal1
+psubstratepcontact :: polycontact
+psubstratepcontact :: ndcontact
+psubstratepcontact :: pdcontact
+psubstratepcontact :: highvoltndcontact
+psubstratepcontact :: highvoltpdcontact
+psubstratepcontact :: capcontact
+psubstratepcontact :: electrodecontact
+psubstratepcontact :: collectorcontact
+psubstratepcontact :: emittercontact
+psubstratepcontact :: pbasecontact
+psubstratepcontact :: nbccdiffcontact
+psubstratepcontact :: m2contact
+nsubstratencontact :: nwell
+nsubstratencontact :: pdiffusion
+nsubstratencontact :: metal1
+nsubstratencontact :: polycontact
+nsubstratencontact :: ndcontact
+nsubstratencontact :: pdcontact
+nsubstratencontact :: highvoltndcontact
+nsubstratencontact :: highvoltpdcontact
+nsubstratencontact :: capcontact
+nsubstratencontact :: electrodecontact
+nsubstratencontact :: collectorcontact
+nsubstratencontact :: emittercontact
+nsubstratencontact :: pbasecontact
+nsubstratencontact :: nbccdiffcontact
+nsubstratencontact :: m2contact
+nsubstratencontact :: psubstratepcontact
+psubstratepdiff :: pwell
+psubstratepdiff :: ndiffusion
+psubstratepdiff :: ndcontact
+psubstratepdiff :: psubstratepcontact
+nsubstratendiff :: nwell
+nsubstratendiff :: pdiffusion
+nsubstratendiff :: pdcontact
+nsubstratendiff :: nsubstratencontact
+highvoltpsubcontact :: highvoltpwell
+highvoltpsubcontact :: highvoltndiffusion
+highvoltpsubcontact :: metal1
+highvoltpsubcontact :: polycontact
+highvoltpsubcontact :: ndcontact
+highvoltpsubcontact :: pdcontact
+highvoltpsubcontact :: highvoltndcontact
+highvoltpsubcontact :: highvoltpdcontact
+highvoltpsubcontact :: capcontact
+highvoltpsubcontact :: electrodecontact
+highvoltpsubcontact :: collectorcontact
+highvoltpsubcontact :: emittercontact
+highvoltpsubcontact :: pbasecontact
+highvoltpsubcontact :: nbccdiffcontact
+highvoltpsubcontact :: m2contact
+highvoltpsubcontact :: psubstratepcontact
+highvoltpsubcontact :: nsubstratencontact
+highvoltnsubcontact :: highvoltnwell
+highvoltnsubcontact :: highvoltpdiffusion
+highvoltnsubcontact :: metal1
+highvoltnsubcontact :: polycontact
+highvoltnsubcontact :: ndcontact
+highvoltnsubcontact :: pdcontact
+highvoltnsubcontact :: highvoltndcontact
+highvoltnsubcontact :: highvoltpdcontact
+highvoltnsubcontact :: capcontact
+highvoltnsubcontact :: electrodecontact
+highvoltnsubcontact :: collectorcontact
+highvoltnsubcontact :: emittercontact
+highvoltnsubcontact :: pbasecontact
+highvoltnsubcontact :: nbccdiffcontact
+highvoltnsubcontact :: m2contact
+highvoltnsubcontact :: psubstratepcontact
+highvoltnsubcontact :: nsubstratencontact
+highvoltnsubcontact :: highvoltpsubcontact
+highvoltpsubdiff :: highvoltpwell
+highvoltpsubdiff :: highvoltndiffusion
+highvoltpsubdiff :: highvoltndcontact
+highvoltpsubdiff :: highvoltpsubcontact
+highvoltnsubdiff :: highvoltnwell
+highvoltnsubdiff :: highvoltpdiffusion
+highvoltnsubdiff :: highvoltpdcontact
+highvoltnsubdiff :: highvoltnsubcontact
+nplusdoping :: pdiffusion
+nplusdoping :: highvoltpdiffusion
+nplusdoping :: pdcontact
+nplusdoping :: highvoltpdcontact
+nplusdoping :: psubstratepcontact
+nplusdoping :: psubstratepdiff
+nplusdoping :: highvoltpsubcontact
+nplusdoping :: highvoltpsubdiff
+pplusdoping :: ndiffusion
+pplusdoping :: highvoltndiffusion
+pplusdoping :: ndcontact
+pplusdoping :: highvoltndcontact
+pplusdoping :: nsubstratencontact
+pplusdoping :: nsubstratendiff
+pplusdoping :: highvoltnsubcontact
+pplusdoping :: highvoltnsubdiff
+pplusdoping :: nplusdoping
+genericcontact :: polysilicon
+genericcontact :: electrode
+genericcontact :: capacitor
+genericcontact :: wellcapacitor
+genericcontact :: ndiffusion
+genericcontact :: pdiffusion
+genericcontact :: highvoltndiffusion
+genericcontact :: highvoltpdiffusion
+genericcontact :: metal1
+genericcontact :: ntransistor
+genericcontact :: ptransistor
+genericcontact :: entransistor
+genericcontact :: eptransistor
+genericcontact :: doublentransistor
+genericcontact :: doubleptransistor
+genericcontact :: highvoltntransistor
+genericcontact :: highvoltptransistor
+genericcontact :: polycontact
+genericcontact :: ndcontact
+genericcontact :: pdcontact
+genericcontact :: highvoltndcontact
+genericcontact :: highvoltpdcontact
+genericcontact :: capcontact
+genericcontact :: electrodecontact
+genericcontact :: collectorcontact
+genericcontact :: emittercontact
+genericcontact :: pbasecontact
+genericcontact :: nbccdiffcontact
+genericcontact :: m2contact
+genericcontact :: psubstratepcontact
+genericcontact :: nsubstratencontact
+genericcontact :: psubstratepdiff
+genericcontact :: nsubstratendiff
+genericcontact :: highvoltpsubcontact
+genericcontact :: highvoltnsubcontact
+pdiffusionstop :: ndiffusion
+pdiffusionstop :: highvoltndiffusion
+pdiffusionstop :: ndcontact
+pdiffusionstop :: highvoltndcontact
+pdiffusionstop :: nsubstratencontact
+pdiffusionstop :: nsubstratendiff
+pdiffusionstop :: highvoltnsubcontact
+pdiffusionstop :: highvoltnsubdiff
+pdiffusionstop :: nplusdoping
+pad :: metal1
+pad :: metal2
+pad :: metal3
+pad :: polycontact
+pad :: ndcontact
+pad :: pdcontact
+pad :: highvoltndcontact
+pad :: highvoltpdcontact
+pad :: capcontact
+pad :: electrodecontact
+pad :: collectorcontact
+pad :: emittercontact
+pad :: pbasecontact
+pad :: nbccdiffcontact
+pad :: m2contact
+pad :: m3contact
+pad :: psubstratepcontact
+pad :: nsubstratencontact
+pad :: highvoltpsubcontact
+pad :: highvoltnsubcontact
+pad :: genericcontact
+
+
+Component Layers:
+polysilicon is a component of polycontact
+electrode is a component of electrodecontact
+capacitor is a component of capcontact
+ndiffusion is a component of ndcontact
+pdiffusion is a component of pdcontact
+highvoltndiffusion is a component of highvoltndcontact
+highvoltpdiffusion is a component of highvoltpdcontact
+metal1 is a component of polycontact
+metal1 is a component of ndcontact
+metal1 is a component of pdcontact
+metal1 is a component of highvoltndcontact
+metal1 is a component of highvoltpdcontact
+metal1 is a component of capcontact
+metal1 is a component of electrodecontact
+metal1 is a component of collectorcontact
+metal1 is a component of emittercontact
+metal1 is a component of pbasecontact
+metal1 is a component of nbccdiffcontact
+metal1 is a component of m2contact
+metal1 is a component of psubstratepcontact
+metal1 is a component of nsubstratencontact
+metal1 is a component of highvoltpsubcontact
+metal1 is a component of highvoltnsubcontact
+metal2 is a component of m2contact
+metal2 is a component of m3contact
+metal3 is a component of m3contact
+collector is a component of collectorcontact
+emitter is a component of emittercontact
+pbase is a component of pbasecontact
+nbccdiffusion is a component of nbccdiffcontact
+psubstratepdiff is a component of psubstratepcontact
+nsubstratendiff is a component of nsubstratencontact
+highvoltpsubdiff is a component of highvoltpsubcontact
+highvoltnsubdiff is a component of highvoltnsubcontact
+
+Planes affected by painting:
+Type                  Planes
+----                  ------
+space                 designRuleCheck, designRuleError, mhint, fhint, rhint, well, implant, active, metal1, metal2, metal3, oxide
+checkpaint            designRuleCheck
+checksubcell          designRuleCheck
+error_p               designRuleError
+error_s               designRuleError
+error_ps              designRuleError
+magnet                mhint
+fence                 fhint
+rotate                rhint
+pwell                 well, active, metal1
+nwell                 well, active, metal1
+capwell               well, active
+highvoltnwell         well, active, metal1
+highvoltpwell         well, active, metal1
+polysilicon           active, metal1
+electrode             active, metal1
+capacitor             active, metal1
+wellcapacitor         active, metal1
+ndiffusion            active, metal1
+pdiffusion            active, metal1
+highvoltndiffusion    active, metal1
+highvoltpdiffusion    active, metal1
+metal1                metal1
+metal2                metal2
+metal3                metal3
+ntransistor           active, metal1
+ptransistor           active, metal1
+entransistor          active, metal1
+eptransistor          active, metal1
+doublentransistor     active, metal1
+doubleptransistor     active, metal1
+highvoltntransistor   active, metal1
+highvoltptransistor   active, metal1
+collector             active, metal1
+emitter               active, metal1
+pbase                 active, metal1
+bccdiffusion          implant
+nbccdiffusion         active, metal1
+polycontact           active, metal1, metal2
+ndcontact             active, metal1, metal2
+pdcontact             active, metal1, metal2
+highvoltndcontact     active, metal1, metal2
+highvoltpdcontact     active, metal1, metal2
+capcontact            active, metal1, metal2
+electrodecontact      active, metal1, metal2
+collectorcontact      active, metal1, metal2
+emittercontact        active, metal1, metal2
+pbasecontact          active, metal1, metal2
+nbccdiffcontact       active, metal1, metal2
+m2contact             active, metal1, metal2, metal3
+m3contact             metal1, metal2, metal3
+psubstratepcontact    active, metal1, metal2
+nsubstratencontact    active, metal1, metal2
+psubstratepdiff       active, metal1
+nsubstratendiff       active, metal1
+highvoltpsubcontact   active, metal1, metal2
+highvoltnsubcontact   active, metal1, metal2
+highvoltpsubdiff      active, metal1
+highvoltnsubdiff      active, metal1
+nplusdoping           active, metal1
+pplusdoping           active, metal1
+genericcontact        active, metal1, metal2
+substrateopen         oxide
+pdiffusionstop        oxide
+pad                   metal1, metal2, metal3
+glass                 oxide
+Planes affected by erasing:
+Type                  Planes
+----                  ------
+space                 designRuleCheck, designRuleError, mhint, fhint, rhint, well, implant, active, metal1, metal2, metal3, oxide
+checkpaint            designRuleCheck
+checksubcell          designRuleCheck
+error_p               designRuleError
+error_s               designRuleError
+error_ps              designRuleError
+magnet                mhint
+fence                 fhint
+rotate                rhint
+pwell                 well
+nwell                 well
+capwell               well, active
+highvoltnwell         well
+highvoltpwell         well
+polysilicon           active, metal1
+electrode             active, metal1
+capacitor             active, metal1
+wellcapacitor         active
+ndiffusion            active, metal1
+pdiffusion            active, metal1
+highvoltndiffusion    active, metal1
+highvoltpdiffusion    active, metal1
+metal1                active, metal1, metal2
+metal2                metal1, metal2, metal3
+metal3                metal2, metal3
+ntransistor           well, active
+ptransistor           active
+entransistor          active
+eptransistor          active
+doublentransistor     active
+doubleptransistor     active
+highvoltntransistor   active
+highvoltptransistor   active
+collector             active, metal1
+emitter               active, metal1
+pbase                 active, metal1
+bccdiffusion          implant
+nbccdiffusion         active, metal1
+polycontact           active, metal1
+ndcontact             active, metal1
+pdcontact             active, metal1
+highvoltndcontact     active, metal1
+highvoltpdcontact     active, metal1
+capcontact            active, metal1
+electrodecontact      active, metal1
+collectorcontact      active, metal1
+emittercontact        active, metal1
+pbasecontact          active, metal1
+nbccdiffcontact       active, metal1
+m2contact             metal1, metal2
+m3contact             metal2, metal3
+psubstratepcontact    active, metal1
+nsubstratencontact    active, metal1
+psubstratepdiff       active, metal1
+nsubstratendiff       active, metal1
+highvoltpsubcontact   active, metal1
+highvoltnsubcontact   active, metal1
+highvoltpsubdiff      active, metal1
+highvoltnsubdiff      active, metal1
+nplusdoping           active
+pplusdoping           active
+genericcontact        metal1
+substrateopen         oxide
+pdiffusionstop        oxide
+pad                   metal2
+glass                 oxide
+Paint: designRuleCheck
+=======================================
+checksubcell + checkpaint --> checkpaint
+--------------------------------------
+Paint: designRuleError
+=======================================
+error_p + error_s --> error_ps
+error_p + error_ps --> error_ps
+--------------------------------------
+error_s + error_p --> error_ps
+error_s + error_ps --> error_ps
+--------------------------------------
+Paint: mhint
+=======================================
+Paint: fhint
+=======================================
+Paint: rhint
+=======================================
+Paint: well
+=======================================
+pwell + nwell --> nwell
+pwell + capwell --> capwell
+pwell + highvoltnwell --> highvoltnwell
+pwell + highvoltpwell --> highvoltpwell
+--------------------------------------
+nwell + pwell --> pwell
+nwell + capwell --> capwell
+nwell + highvoltnwell --> highvoltnwell
+nwell + highvoltpwell --> highvoltpwell
+--------------------------------------
+capwell + pwell --> pwell
+capwell + nwell --> nwell
+capwell + highvoltnwell --> highvoltnwell
+capwell + highvoltpwell --> highvoltpwell
+--------------------------------------
+highvoltnwell + pwell --> pwell
+highvoltnwell + nwell --> nwell
+highvoltnwell + capwell --> capwell
+highvoltnwell + highvoltpwell --> highvoltpwell
+--------------------------------------
+highvoltpwell + pwell --> pwell
+highvoltpwell + nwell --> nwell
+highvoltpwell + capwell --> capwell
+highvoltpwell + highvoltnwell --> highvoltnwell
+--------------------------------------
+Paint: implant
+=======================================
+Paint: active
+=======================================
+polysilicon + electrode --> capacitor
+polysilicon + capacitor --> capacitor
+polysilicon + wellcapacitor --> wellcapacitor
+polysilicon + ndiffusion --> ntransistor
+polysilicon + pdiffusion --> ptransistor
+polysilicon + highvoltndiffusion --> ntransistor
+polysilicon + highvoltpdiffusion --> ptransistor
+polysilicon + ntransistor --> ntransistor
+polysilicon + ptransistor --> ptransistor
+polysilicon + entransistor --> doublentransistor
+polysilicon + eptransistor --> doubleptransistor
+polysilicon + doublentransistor --> doublentransistor
+polysilicon + doubleptransistor --> doubleptransistor
+polysilicon + highvoltntransistor --> highvoltntransistor
+polysilicon + highvoltptransistor --> highvoltptransistor
+polysilicon + collector --> collector
+polysilicon + emitter --> emitter
+polysilicon + pbase --> pbase
+polysilicon + nbccdiffusion --> nbccdiffusion
+polysilicon + polycontact --> polycontact
+polysilicon + ndcontact --> ndcontact
+polysilicon + pdcontact --> pdcontact
+polysilicon + highvoltndcontact --> highvoltndcontact
+polysilicon + highvoltpdcontact --> highvoltpdcontact
+polysilicon + capcontact --> capcontact
+polysilicon + electrodecontact --> electrodecontact
+polysilicon + collectorcontact --> collectorcontact
+polysilicon + emittercontact --> emittercontact
+polysilicon + pbasecontact --> pbasecontact
+polysilicon + nbccdiffcontact --> nbccdiffcontact
+polysilicon + psubstratepcontact --> psubstratepcontact
+polysilicon + nsubstratencontact --> nsubstratencontact
+polysilicon + psubstratepdiff --> psubstratepdiff
+polysilicon + nsubstratendiff --> nsubstratendiff
+polysilicon + highvoltpsubcontact --> highvoltpsubcontact
+polysilicon + highvoltnsubcontact --> highvoltnsubcontact
+polysilicon + highvoltpsubdiff --> highvoltpsubdiff
+polysilicon + highvoltnsubdiff --> highvoltnsubdiff
+polysilicon + nplusdoping --> nplusdoping
+polysilicon + pplusdoping --> pplusdoping
+--------------------------------------
+electrode + polysilicon --> capacitor
+electrode + capacitor --> capacitor
+electrode + wellcapacitor --> wellcapacitor
+electrode + ndiffusion --> entransistor
+electrode + pdiffusion --> eptransistor
+electrode + highvoltndiffusion --> highvoltntransistor
+electrode + highvoltpdiffusion --> highvoltptransistor
+electrode + ntransistor --> doublentransistor
+electrode + ptransistor --> doubleptransistor
+electrode + entransistor --> entransistor
+electrode + eptransistor --> eptransistor
+electrode + doublentransistor --> doublentransistor
+electrode + doubleptransistor --> doubleptransistor
+electrode + highvoltntransistor --> highvoltntransistor
+electrode + highvoltptransistor --> highvoltptransistor
+electrode + collector --> collector
+electrode + emitter --> emitter
+electrode + pbase --> pbase
+electrode + nbccdiffusion --> nbccdiffusion
+electrode + polycontact --> polycontact
+electrode + ndcontact --> ndcontact
+electrode + pdcontact --> pdcontact
+electrode + highvoltndcontact --> highvoltndcontact
+electrode + highvoltpdcontact --> highvoltpdcontact
+electrode + capcontact --> capcontact
+electrode + electrodecontact --> electrodecontact
+electrode + collectorcontact --> collectorcontact
+electrode + emittercontact --> emittercontact
+electrode + pbasecontact --> pbasecontact
+electrode + nbccdiffcontact --> nbccdiffcontact
+electrode + psubstratepcontact --> psubstratepcontact
+electrode + nsubstratencontact --> nsubstratencontact
+electrode + psubstratepdiff --> psubstratepdiff
+electrode + nsubstratendiff --> nsubstratendiff
+electrode + highvoltpsubcontact --> highvoltpsubcontact
+electrode + highvoltnsubcontact --> highvoltnsubcontact
+electrode + highvoltpsubdiff --> highvoltpsubdiff
+electrode + highvoltnsubdiff --> highvoltnsubdiff
+electrode + nplusdoping --> nplusdoping
+electrode + pplusdoping --> pplusdoping
+--------------------------------------
+capacitor + wellcapacitor --> wellcapacitor
+capacitor + ndiffusion --> ndiffusion
+capacitor + pdiffusion --> pdiffusion
+capacitor + highvoltndiffusion --> highvoltndiffusion
+capacitor + highvoltpdiffusion --> highvoltpdiffusion
+capacitor + ntransistor --> ntransistor
+capacitor + ptransistor --> ptransistor
+capacitor + entransistor --> entransistor
+capacitor + eptransistor --> eptransistor
+capacitor + doublentransistor --> doublentransistor
+capacitor + doubleptransistor --> doubleptransistor
+capacitor + highvoltntransistor --> highvoltntransistor
+capacitor + highvoltptransistor --> highvoltptransistor
+capacitor + collector --> collector
+capacitor + emitter --> emitter
+capacitor + pbase --> pbase
+capacitor + nbccdiffusion --> nbccdiffusion
+capacitor + polycontact --> polycontact
+capacitor + ndcontact --> ndcontact
+capacitor + pdcontact --> pdcontact
+capacitor + highvoltndcontact --> highvoltndcontact
+capacitor + highvoltpdcontact --> highvoltpdcontact
+capacitor + capcontact --> capcontact
+capacitor + electrodecontact --> electrodecontact
+capacitor + collectorcontact --> collectorcontact
+capacitor + emittercontact --> emittercontact
+capacitor + pbasecontact --> pbasecontact
+capacitor + nbccdiffcontact --> nbccdiffcontact
+capacitor + psubstratepcontact --> psubstratepcontact
+capacitor + nsubstratencontact --> nsubstratencontact
+capacitor + psubstratepdiff --> psubstratepdiff
+capacitor + nsubstratendiff --> nsubstratendiff
+capacitor + highvoltpsubcontact --> highvoltpsubcontact
+capacitor + highvoltnsubcontact --> highvoltnsubcontact
+capacitor + highvoltpsubdiff --> highvoltpsubdiff
+capacitor + highvoltnsubdiff --> highvoltnsubdiff
+capacitor + nplusdoping --> nplusdoping
+capacitor + pplusdoping --> pplusdoping
+--------------------------------------
+wellcapacitor + electrode --> electrode
+wellcapacitor + capacitor --> capacitor
+wellcapacitor + pdiffusion --> pdiffusion
+wellcapacitor + highvoltndiffusion --> highvoltndiffusion
+wellcapacitor + highvoltpdiffusion --> highvoltpdiffusion
+wellcapacitor + ntransistor --> ntransistor
+wellcapacitor + ptransistor --> ptransistor
+wellcapacitor + entransistor --> entransistor
+wellcapacitor + eptransistor --> eptransistor
+wellcapacitor + doublentransistor --> doublentransistor
+wellcapacitor + doubleptransistor --> doubleptransistor
+wellcapacitor + highvoltntransistor --> highvoltntransistor
+wellcapacitor + highvoltptransistor --> highvoltptransistor
+wellcapacitor + collector --> collector
+wellcapacitor + emitter --> emitter
+wellcapacitor + pbase --> pbase
+wellcapacitor + nbccdiffusion --> nbccdiffusion
+wellcapacitor + polycontact --> polycontact
+wellcapacitor + ndcontact --> ndcontact
+wellcapacitor + pdcontact --> pdcontact
+wellcapacitor + highvoltndcontact --> highvoltndcontact
+wellcapacitor + highvoltpdcontact --> highvoltpdcontact
+wellcapacitor + capcontact --> capcontact
+wellcapacitor + electrodecontact --> electrodecontact
+wellcapacitor + collectorcontact --> collectorcontact
+wellcapacitor + emittercontact --> emittercontact
+wellcapacitor + pbasecontact --> pbasecontact
+wellcapacitor + nbccdiffcontact --> nbccdiffcontact
+wellcapacitor + psubstratepcontact --> psubstratepcontact
+wellcapacitor + nsubstratencontact --> nsubstratencontact
+wellcapacitor + psubstratepdiff --> psubstratepdiff
+wellcapacitor + nsubstratendiff --> nsubstratendiff
+wellcapacitor + highvoltpsubcontact --> highvoltpsubcontact
+wellcapacitor + highvoltnsubcontact --> highvoltnsubcontact
+wellcapacitor + highvoltpsubdiff --> highvoltpsubdiff
+wellcapacitor + highvoltnsubdiff --> highvoltnsubdiff
+wellcapacitor + nplusdoping --> nplusdoping
+wellcapacitor + pplusdoping --> pplusdoping
+--------------------------------------
+ndiffusion + nwell --> pdiffusion
+ndiffusion + highvoltnwell --> highvoltpdiffusion
+ndiffusion + polysilicon --> ntransistor
+ndiffusion + electrode --> entransistor
+ndiffusion + capacitor --> capacitor
+ndiffusion + wellcapacitor --> wellcapacitor
+ndiffusion + pdiffusion --> pdiffusion
+ndiffusion + highvoltndiffusion --> highvoltndiffusion
+ndiffusion + highvoltpdiffusion --> highvoltpdiffusion
+ndiffusion + ntransistor --> ntransistor
+ndiffusion + ptransistor --> ptransistor
+ndiffusion + entransistor --> entransistor
+ndiffusion + eptransistor --> eptransistor
+ndiffusion + doublentransistor --> doublentransistor
+ndiffusion + doubleptransistor --> doubleptransistor
+ndiffusion + highvoltntransistor --> highvoltntransistor
+ndiffusion + highvoltptransistor --> highvoltptransistor
+ndiffusion + collector --> collector
+ndiffusion + emitter --> emitter
+ndiffusion + pbase --> pbase
+ndiffusion + nbccdiffusion --> nbccdiffusion
+ndiffusion + polycontact --> polycontact
+ndiffusion + ndcontact --> ndcontact
+ndiffusion + pdcontact --> pdcontact
+ndiffusion + highvoltndcontact --> highvoltndcontact
+ndiffusion + highvoltpdcontact --> highvoltpdcontact
+ndiffusion + capcontact --> capcontact
+ndiffusion + electrodecontact --> electrodecontact
+ndiffusion + collectorcontact --> collectorcontact
+ndiffusion + emittercontact --> emittercontact
+ndiffusion + pbasecontact --> pbasecontact
+ndiffusion + nbccdiffcontact --> nbccdiffcontact
+ndiffusion + psubstratepcontact --> psubstratepcontact
+ndiffusion + nsubstratencontact --> nsubstratencontact
+ndiffusion + psubstratepdiff --> psubstratepdiff
+ndiffusion + nsubstratendiff --> nsubstratendiff
+ndiffusion + highvoltpsubcontact --> highvoltpsubcontact
+ndiffusion + highvoltnsubcontact --> highvoltnsubcontact
+ndiffusion + highvoltpsubdiff --> highvoltpsubdiff
+ndiffusion + highvoltnsubdiff --> highvoltnsubdiff
+ndiffusion + nplusdoping --> nplusdoping
+ndiffusion + pplusdoping --> pplusdoping
+--------------------------------------
+pdiffusion + pwell --> ndiffusion
+pdiffusion + highvoltpwell --> highvoltndiffusion
+pdiffusion + polysilicon --> ptransistor
+pdiffusion + electrode --> eptransistor
+pdiffusion + capacitor --> capacitor
+pdiffusion + wellcapacitor --> wellcapacitor
+pdiffusion + ndiffusion --> ndiffusion
+pdiffusion + highvoltndiffusion --> highvoltndiffusion
+pdiffusion + highvoltpdiffusion --> highvoltpdiffusion
+pdiffusion + ntransistor --> ntransistor
+pdiffusion + ptransistor --> ptransistor
+pdiffusion + entransistor --> entransistor
+pdiffusion + eptransistor --> eptransistor
+pdiffusion + doublentransistor --> doublentransistor
+pdiffusion + doubleptransistor --> doubleptransistor
+pdiffusion + highvoltntransistor --> highvoltntransistor
+pdiffusion + highvoltptransistor --> highvoltptransistor
+pdiffusion + collector --> collector
+pdiffusion + emitter --> emitter
+pdiffusion + pbase --> pbase
+pdiffusion + nbccdiffusion --> nbccdiffusion
+pdiffusion + polycontact --> polycontact
+pdiffusion + ndcontact --> ndcontact
+pdiffusion + pdcontact --> pdcontact
+pdiffusion + highvoltndcontact --> highvoltndcontact
+pdiffusion + highvoltpdcontact --> highvoltpdcontact
+pdiffusion + capcontact --> capcontact
+pdiffusion + electrodecontact --> electrodecontact
+pdiffusion + collectorcontact --> collectorcontact
+pdiffusion + emittercontact --> emittercontact
+pdiffusion + pbasecontact --> pbasecontact
+pdiffusion + nbccdiffcontact --> nbccdiffcontact
+pdiffusion + psubstratepcontact --> psubstratepcontact
+pdiffusion + nsubstratencontact --> nsubstratencontact
+pdiffusion + psubstratepdiff --> psubstratepdiff
+pdiffusion + nsubstratendiff --> nsubstratendiff
+pdiffusion + highvoltpsubcontact --> highvoltpsubcontact
+pdiffusion + highvoltnsubcontact --> highvoltnsubcontact
+pdiffusion + highvoltpsubdiff --> highvoltpsubdiff
+pdiffusion + highvoltnsubdiff --> highvoltnsubdiff
+pdiffusion + nplusdoping --> nplusdoping
+pdiffusion + pplusdoping --> pplusdoping
+--------------------------------------
+highvoltndiffusion + nwell --> pdiffusion
+highvoltndiffusion + highvoltnwell --> highvoltpdiffusion
+highvoltndiffusion + polysilicon --> ntransistor
+highvoltndiffusion + electrode --> highvoltntransistor
+highvoltndiffusion + capacitor --> capacitor
+highvoltndiffusion + wellcapacitor --> wellcapacitor
+highvoltndiffusion + ndiffusion --> ndiffusion
+highvoltndiffusion + pdiffusion --> pdiffusion
+highvoltndiffusion + highvoltpdiffusion --> highvoltpdiffusion
+highvoltndiffusion + ntransistor --> ntransistor
+highvoltndiffusion + ptransistor --> ptransistor
+highvoltndiffusion + entransistor --> entransistor
+highvoltndiffusion + eptransistor --> eptransistor
+highvoltndiffusion + doublentransistor --> doublentransistor
+highvoltndiffusion + doubleptransistor --> doubleptransistor
+highvoltndiffusion + highvoltntransistor --> highvoltntransistor
+highvoltndiffusion + highvoltptransistor --> highvoltptransistor
+highvoltndiffusion + collector --> collector
+highvoltndiffusion + emitter --> emitter
+highvoltndiffusion + pbase --> pbase
+highvoltndiffusion + nbccdiffusion --> nbccdiffusion
+highvoltndiffusion + polycontact --> polycontact
+highvoltndiffusion + ndcontact --> ndcontact
+highvoltndiffusion + pdcontact --> pdcontact
+highvoltndiffusion + highvoltndcontact --> highvoltndcontact
+highvoltndiffusion + highvoltpdcontact --> highvoltpdcontact
+highvoltndiffusion + capcontact --> capcontact
+highvoltndiffusion + electrodecontact --> electrodecontact
+highvoltndiffusion + collectorcontact --> collectorcontact
+highvoltndiffusion + emittercontact --> emittercontact
+highvoltndiffusion + pbasecontact --> pbasecontact
+highvoltndiffusion + nbccdiffcontact --> nbccdiffcontact
+highvoltndiffusion + psubstratepcontact --> psubstratepcontact
+highvoltndiffusion + nsubstratencontact --> nsubstratencontact
+highvoltndiffusion + psubstratepdiff --> psubstratepdiff
+highvoltndiffusion + nsubstratendiff --> nsubstratendiff
+highvoltndiffusion + highvoltpsubcontact --> highvoltpsubcontact
+highvoltndiffusion + highvoltnsubcontact --> highvoltnsubcontact
+highvoltndiffusion + highvoltpsubdiff --> highvoltpsubdiff
+highvoltndiffusion + highvoltnsubdiff --> highvoltnsubdiff
+highvoltndiffusion + nplusdoping --> nplusdoping
+highvoltndiffusion + pplusdoping --> pplusdoping
+--------------------------------------
+highvoltpdiffusion + pwell --> ndiffusion
+highvoltpdiffusion + highvoltpwell --> highvoltndiffusion
+highvoltpdiffusion + polysilicon --> ptransistor
+highvoltpdiffusion + electrode --> highvoltptransistor
+highvoltpdiffusion + capacitor --> capacitor
+highvoltpdiffusion + wellcapacitor --> wellcapacitor
+highvoltpdiffusion + ndiffusion --> ndiffusion
+highvoltpdiffusion + pdiffusion --> pdiffusion
+highvoltpdiffusion + highvoltndiffusion --> highvoltndiffusion
+highvoltpdiffusion + ntransistor --> ntransistor
+highvoltpdiffusion + ptransistor --> ptransistor
+highvoltpdiffusion + entransistor --> entransistor
+highvoltpdiffusion + eptransistor --> eptransistor
+highvoltpdiffusion + doublentransistor --> doublentransistor
+highvoltpdiffusion + doubleptransistor --> doubleptransistor
+highvoltpdiffusion + highvoltntransistor --> highvoltntransistor
+highvoltpdiffusion + highvoltptransistor --> highvoltptransistor
+highvoltpdiffusion + collector --> collector
+highvoltpdiffusion + emitter --> emitter
+highvoltpdiffusion + pbase --> pbase
+highvoltpdiffusion + nbccdiffusion --> nbccdiffusion
+highvoltpdiffusion + polycontact --> polycontact
+highvoltpdiffusion + ndcontact --> ndcontact
+highvoltpdiffusion + pdcontact --> pdcontact
+highvoltpdiffusion + highvoltndcontact --> highvoltndcontact
+highvoltpdiffusion + highvoltpdcontact --> highvoltpdcontact
+highvoltpdiffusion + capcontact --> capcontact
+highvoltpdiffusion + electrodecontact --> electrodecontact
+highvoltpdiffusion + collectorcontact --> collectorcontact
+highvoltpdiffusion + emittercontact --> emittercontact
+highvoltpdiffusion + pbasecontact --> pbasecontact
+highvoltpdiffusion + nbccdiffcontact --> nbccdiffcontact
+highvoltpdiffusion + psubstratepcontact --> psubstratepcontact
+highvoltpdiffusion + nsubstratencontact --> nsubstratencontact
+highvoltpdiffusion + psubstratepdiff --> psubstratepdiff
+highvoltpdiffusion + nsubstratendiff --> nsubstratendiff
+highvoltpdiffusion + highvoltpsubcontact --> highvoltpsubcontact
+highvoltpdiffusion + highvoltnsubcontact --> highvoltnsubcontact
+highvoltpdiffusion + highvoltpsubdiff --> highvoltpsubdiff
+highvoltpdiffusion + highvoltnsubdiff --> highvoltnsubdiff
+highvoltpdiffusion + nplusdoping --> nplusdoping
+highvoltpdiffusion + pplusdoping --> pplusdoping
+--------------------------------------
+ntransistor + nwell --> ptransistor
+ntransistor + capwell --> wellcapacitor
+ntransistor + electrode --> doublentransistor
+ntransistor + capacitor --> capacitor
+ntransistor + wellcapacitor --> wellcapacitor
+ntransistor + pdiffusion --> pdiffusion
+ntransistor + highvoltpdiffusion --> highvoltpdiffusion
+ntransistor + ptransistor --> ptransistor
+ntransistor + entransistor --> entransistor
+ntransistor + eptransistor --> eptransistor
+ntransistor + doublentransistor --> doublentransistor
+ntransistor + doubleptransistor --> doubleptransistor
+ntransistor + highvoltntransistor --> highvoltntransistor
+ntransistor + highvoltptransistor --> highvoltptransistor
+ntransistor + collector --> collector
+ntransistor + emitter --> emitter
+ntransistor + pbase --> pbase
+ntransistor + nbccdiffusion --> nbccdiffusion
+ntransistor + polycontact --> polycontact
+ntransistor + ndcontact --> ndcontact
+ntransistor + pdcontact --> pdcontact
+ntransistor + highvoltndcontact --> highvoltndcontact
+ntransistor + highvoltpdcontact --> highvoltpdcontact
+ntransistor + capcontact --> capcontact
+ntransistor + electrodecontact --> electrodecontact
+ntransistor + collectorcontact --> collectorcontact
+ntransistor + emittercontact --> emittercontact
+ntransistor + pbasecontact --> pbasecontact
+ntransistor + nbccdiffcontact --> nbccdiffcontact
+ntransistor + psubstratepcontact --> psubstratepcontact
+ntransistor + nsubstratencontact --> nsubstratencontact
+ntransistor + psubstratepdiff --> psubstratepdiff
+ntransistor + nsubstratendiff --> nsubstratendiff
+ntransistor + highvoltpsubcontact --> highvoltpsubcontact
+ntransistor + highvoltnsubcontact --> highvoltnsubcontact
+ntransistor + highvoltpsubdiff --> highvoltpsubdiff
+ntransistor + highvoltnsubdiff --> highvoltnsubdiff
+ntransistor + nplusdoping --> nplusdoping
+ntransistor + pplusdoping --> pplusdoping
+--------------------------------------
+ptransistor + pwell --> ntransistor
+ptransistor + electrode --> doubleptransistor
+ptransistor + capacitor --> capacitor
+ptransistor + wellcapacitor --> wellcapacitor
+ptransistor + ndiffusion --> ndiffusion
+ptransistor + highvoltndiffusion --> highvoltndiffusion
+ptransistor + ntransistor --> ntransistor
+ptransistor + entransistor --> entransistor
+ptransistor + eptransistor --> eptransistor
+ptransistor + doublentransistor --> doublentransistor
+ptransistor + doubleptransistor --> doubleptransistor
+ptransistor + highvoltntransistor --> highvoltntransistor
+ptransistor + highvoltptransistor --> highvoltptransistor
+ptransistor + collector --> collector
+ptransistor + emitter --> emitter
+ptransistor + pbase --> pbase
+ptransistor + nbccdiffusion --> nbccdiffusion
+ptransistor + polycontact --> polycontact
+ptransistor + ndcontact --> ndcontact
+ptransistor + pdcontact --> pdcontact
+ptransistor + highvoltndcontact --> highvoltndcontact
+ptransistor + highvoltpdcontact --> highvoltpdcontact
+ptransistor + capcontact --> capcontact
+ptransistor + electrodecontact --> electrodecontact
+ptransistor + collectorcontact --> collectorcontact
+ptransistor + emittercontact --> emittercontact
+ptransistor + pbasecontact --> pbasecontact
+ptransistor + nbccdiffcontact --> nbccdiffcontact
+ptransistor + psubstratepcontact --> psubstratepcontact
+ptransistor + nsubstratencontact --> nsubstratencontact
+ptransistor + psubstratepdiff --> psubstratepdiff
+ptransistor + nsubstratendiff --> nsubstratendiff
+ptransistor + highvoltpsubcontact --> highvoltpsubcontact
+ptransistor + highvoltnsubcontact --> highvoltnsubcontact
+ptransistor + highvoltpsubdiff --> highvoltpsubdiff
+ptransistor + highvoltnsubdiff --> highvoltnsubdiff
+ptransistor + nplusdoping --> nplusdoping
+ptransistor + pplusdoping --> pplusdoping
+--------------------------------------
+entransistor + nwell --> eptransistor
+entransistor + highvoltnwell --> highvoltptransistor
+entransistor + polysilicon --> doublentransistor
+entransistor + capacitor --> capacitor
+entransistor + wellcapacitor --> wellcapacitor
+entransistor + pdiffusion --> pdiffusion
+entransistor + highvoltndiffusion --> highvoltndiffusion
+entransistor + highvoltpdiffusion --> highvoltpdiffusion
+entransistor + ntransistor --> ntransistor
+entransistor + ptransistor --> ptransistor
+entransistor + eptransistor --> eptransistor
+entransistor + doublentransistor --> doublentransistor
+entransistor + doubleptransistor --> doubleptransistor
+entransistor + highvoltntransistor --> highvoltntransistor
+entransistor + highvoltptransistor --> highvoltptransistor
+entransistor + collector --> collector
+entransistor + emitter --> emitter
+entransistor + pbase --> pbase
+entransistor + nbccdiffusion --> nbccdiffusion
+entransistor + polycontact --> polycontact
+entransistor + ndcontact --> ndcontact
+entransistor + pdcontact --> pdcontact
+entransistor + highvoltndcontact --> highvoltndcontact
+entransistor + highvoltpdcontact --> highvoltpdcontact
+entransistor + capcontact --> capcontact
+entransistor + electrodecontact --> electrodecontact
+entransistor + collectorcontact --> collectorcontact
+entransistor + emittercontact --> emittercontact
+entransistor + pbasecontact --> pbasecontact
+entransistor + nbccdiffcontact --> nbccdiffcontact
+entransistor + psubstratepcontact --> psubstratepcontact
+entransistor + nsubstratencontact --> nsubstratencontact
+entransistor + psubstratepdiff --> psubstratepdiff
+entransistor + nsubstratendiff --> nsubstratendiff
+entransistor + highvoltpsubcontact --> highvoltpsubcontact
+entransistor + highvoltnsubcontact --> highvoltnsubcontact
+entransistor + highvoltpsubdiff --> highvoltpsubdiff
+entransistor + highvoltnsubdiff --> highvoltnsubdiff
+entransistor + nplusdoping --> nplusdoping
+entransistor + pplusdoping --> pplusdoping
+--------------------------------------
+eptransistor + pwell --> entransistor
+eptransistor + highvoltpwell --> highvoltntransistor
+eptransistor + polysilicon --> doubleptransistor
+eptransistor + capacitor --> capacitor
+eptransistor + wellcapacitor --> wellcapacitor
+eptransistor + ndiffusion --> ndiffusion
+eptransistor + highvoltndiffusion --> highvoltndiffusion
+eptransistor + highvoltpdiffusion --> highvoltpdiffusion
+eptransistor + ntransistor --> ntransistor
+eptransistor + ptransistor --> ptransistor
+eptransistor + entransistor --> entransistor
+eptransistor + doublentransistor --> doublentransistor
+eptransistor + doubleptransistor --> doubleptransistor
+eptransistor + highvoltntransistor --> highvoltntransistor
+eptransistor + highvoltptransistor --> highvoltptransistor
+eptransistor + collector --> collector
+eptransistor + emitter --> emitter
+eptransistor + pbase --> pbase
+eptransistor + nbccdiffusion --> nbccdiffusion
+eptransistor + polycontact --> polycontact
+eptransistor + ndcontact --> ndcontact
+eptransistor + pdcontact --> pdcontact
+eptransistor + highvoltndcontact --> highvoltndcontact
+eptransistor + highvoltpdcontact --> highvoltpdcontact
+eptransistor + capcontact --> capcontact
+eptransistor + electrodecontact --> electrodecontact
+eptransistor + collectorcontact --> collectorcontact
+eptransistor + emittercontact --> emittercontact
+eptransistor + pbasecontact --> pbasecontact
+eptransistor + nbccdiffcontact --> nbccdiffcontact
+eptransistor + psubstratepcontact --> psubstratepcontact
+eptransistor + nsubstratencontact --> nsubstratencontact
+eptransistor + psubstratepdiff --> psubstratepdiff
+eptransistor + nsubstratendiff --> nsubstratendiff
+eptransistor + highvoltpsubcontact --> highvoltpsubcontact
+eptransistor + highvoltnsubcontact --> highvoltnsubcontact
+eptransistor + highvoltpsubdiff --> highvoltpsubdiff
+eptransistor + highvoltnsubdiff --> highvoltnsubdiff
+eptransistor + nplusdoping --> nplusdoping
+eptransistor + pplusdoping --> pplusdoping
+--------------------------------------
+doublentransistor + nwell --> doubleptransistor
+doublentransistor + highvoltnwell --> highvoltptransistor
+doublentransistor + capacitor --> capacitor
+doublentransistor + wellcapacitor --> wellcapacitor
+doublentransistor + ndiffusion --> ndiffusion
+doublentransistor + pdiffusion --> pdiffusion
+doublentransistor + highvoltndiffusion --> highvoltndiffusion
+doublentransistor + highvoltpdiffusion --> highvoltpdiffusion
+doublentransistor + ptransistor --> ptransistor
+doublentransistor + eptransistor --> eptransistor
+doublentransistor + doubleptransistor --> doubleptransistor
+doublentransistor + highvoltntransistor --> highvoltntransistor
+doublentransistor + highvoltptransistor --> highvoltptransistor
+doublentransistor + collector --> collector
+doublentransistor + emitter --> emitter
+doublentransistor + pbase --> pbase
+doublentransistor + nbccdiffusion --> nbccdiffusion
+doublentransistor + polycontact --> polycontact
+doublentransistor + ndcontact --> ndcontact
+doublentransistor + pdcontact --> pdcontact
+doublentransistor + highvoltndcontact --> highvoltndcontact
+doublentransistor + highvoltpdcontact --> highvoltpdcontact
+doublentransistor + capcontact --> capcontact
+doublentransistor + electrodecontact --> electrodecontact
+doublentransistor + collectorcontact --> collectorcontact
+doublentransistor + emittercontact --> emittercontact
+doublentransistor + pbasecontact --> pbasecontact
+doublentransistor + nbccdiffcontact --> nbccdiffcontact
+doublentransistor + psubstratepcontact --> psubstratepcontact
+doublentransistor + nsubstratencontact --> nsubstratencontact
+doublentransistor + psubstratepdiff --> psubstratepdiff
+doublentransistor + nsubstratendiff --> nsubstratendiff
+doublentransistor + highvoltpsubcontact --> highvoltpsubcontact
+doublentransistor + highvoltnsubcontact --> highvoltnsubcontact
+doublentransistor + highvoltpsubdiff --> highvoltpsubdiff
+doublentransistor + highvoltnsubdiff --> highvoltnsubdiff
+doublentransistor + nplusdoping --> nplusdoping
+doublentransistor + pplusdoping --> pplusdoping
+--------------------------------------
+doubleptransistor + pwell --> doublentransistor
+doubleptransistor + highvoltpwell --> highvoltntransistor
+doubleptransistor + capacitor --> capacitor
+doubleptransistor + wellcapacitor --> wellcapacitor
+doubleptransistor + ndiffusion --> ndiffusion
+doubleptransistor + pdiffusion --> pdiffusion
+doubleptransistor + highvoltndiffusion --> highvoltndiffusion
+doubleptransistor + highvoltpdiffusion --> highvoltpdiffusion
+doubleptransistor + ntransistor --> ntransistor
+doubleptransistor + entransistor --> entransistor
+doubleptransistor + doublentransistor --> doublentransistor
+doubleptransistor + highvoltntransistor --> highvoltntransistor
+doubleptransistor + highvoltptransistor --> highvoltptransistor
+doubleptransistor + collector --> collector
+doubleptransistor + emitter --> emitter
+doubleptransistor + pbase --> pbase
+doubleptransistor + nbccdiffusion --> nbccdiffusion
+doubleptransistor + polycontact --> polycontact
+doubleptransistor + ndcontact --> ndcontact
+doubleptransistor + pdcontact --> pdcontact
+doubleptransistor + highvoltndcontact --> highvoltndcontact
+doubleptransistor + highvoltpdcontact --> highvoltpdcontact
+doubleptransistor + capcontact --> capcontact
+doubleptransistor + electrodecontact --> electrodecontact
+doubleptransistor + collectorcontact --> collectorcontact
+doubleptransistor + emittercontact --> emittercontact
+doubleptransistor + pbasecontact --> pbasecontact
+doubleptransistor + nbccdiffcontact --> nbccdiffcontact
+doubleptransistor + psubstratepcontact --> psubstratepcontact
+doubleptransistor + nsubstratencontact --> nsubstratencontact
+doubleptransistor + psubstratepdiff --> psubstratepdiff
+doubleptransistor + nsubstratendiff --> nsubstratendiff
+doubleptransistor + highvoltpsubcontact --> highvoltpsubcontact
+doubleptransistor + highvoltnsubcontact --> highvoltnsubcontact
+doubleptransistor + highvoltpsubdiff --> highvoltpsubdiff
+doubleptransistor + highvoltnsubdiff --> highvoltnsubdiff
+doubleptransistor + nplusdoping --> nplusdoping
+doubleptransistor + pplusdoping --> pplusdoping
+--------------------------------------
+highvoltntransistor + nwell --> eptransistor
+highvoltntransistor + highvoltnwell --> highvoltptransistor
+highvoltntransistor + polysilicon --> polysilicon
+highvoltntransistor + capacitor --> capacitor
+highvoltntransistor + wellcapacitor --> wellcapacitor
+highvoltntransistor + ndiffusion --> ndiffusion
+highvoltntransistor + pdiffusion --> pdiffusion
+highvoltntransistor + highvoltpdiffusion --> highvoltpdiffusion
+highvoltntransistor + ntransistor --> ntransistor
+highvoltntransistor + ptransistor --> ptransistor
+highvoltntransistor + entransistor --> entransistor
+highvoltntransistor + eptransistor --> eptransistor
+highvoltntransistor + doublentransistor --> doublentransistor
+highvoltntransistor + doubleptransistor --> doubleptransistor
+highvoltntransistor + highvoltptransistor --> highvoltptransistor
+highvoltntransistor + collector --> collector
+highvoltntransistor + emitter --> emitter
+highvoltntransistor + pbase --> pbase
+highvoltntransistor + nbccdiffusion --> nbccdiffusion
+highvoltntransistor + polycontact --> polycontact
+highvoltntransistor + ndcontact --> ndcontact
+highvoltntransistor + pdcontact --> pdcontact
+highvoltntransistor + highvoltndcontact --> highvoltndcontact
+highvoltntransistor + highvoltpdcontact --> highvoltpdcontact
+highvoltntransistor + capcontact --> capcontact
+highvoltntransistor + electrodecontact --> electrodecontact
+highvoltntransistor + collectorcontact --> collectorcontact
+highvoltntransistor + emittercontact --> emittercontact
+highvoltntransistor + pbasecontact --> pbasecontact
+highvoltntransistor + nbccdiffcontact --> nbccdiffcontact
+highvoltntransistor + psubstratepcontact --> psubstratepcontact
+highvoltntransistor + nsubstratencontact --> nsubstratencontact
+highvoltntransistor + psubstratepdiff --> psubstratepdiff
+highvoltntransistor + nsubstratendiff --> nsubstratendiff
+highvoltntransistor + highvoltpsubcontact --> highvoltpsubcontact
+highvoltntransistor + highvoltnsubcontact --> highvoltnsubcontact
+highvoltntransistor + highvoltpsubdiff --> highvoltpsubdiff
+highvoltntransistor + highvoltnsubdiff --> highvoltnsubdiff
+highvoltntransistor + nplusdoping --> nplusdoping
+highvoltntransistor + pplusdoping --> pplusdoping
+--------------------------------------
+highvoltptransistor + pwell --> entransistor
+highvoltptransistor + highvoltpwell --> highvoltntransistor
+highvoltptransistor + polysilicon --> polysilicon
+highvoltptransistor + capacitor --> capacitor
+highvoltptransistor + wellcapacitor --> wellcapacitor
+highvoltptransistor + ndiffusion --> ndiffusion
+highvoltptransistor + pdiffusion --> pdiffusion
+highvoltptransistor + highvoltndiffusion --> highvoltndiffusion
+highvoltptransistor + ntransistor --> ntransistor
+highvoltptransistor + ptransistor --> ptransistor
+highvoltptransistor + entransistor --> entransistor
+highvoltptransistor + eptransistor --> eptransistor
+highvoltptransistor + doublentransistor --> doublentransistor
+highvoltptransistor + doubleptransistor --> doubleptransistor
+highvoltptransistor + highvoltntransistor --> highvoltntransistor
+highvoltptransistor + collector --> collector
+highvoltptransistor + emitter --> emitter
+highvoltptransistor + pbase --> pbase
+highvoltptransistor + nbccdiffusion --> nbccdiffusion
+highvoltptransistor + polycontact --> polycontact
+highvoltptransistor + ndcontact --> ndcontact
+highvoltptransistor + pdcontact --> pdcontact
+highvoltptransistor + highvoltndcontact --> highvoltndcontact
+highvoltptransistor + highvoltpdcontact --> highvoltpdcontact
+highvoltptransistor + capcontact --> capcontact
+highvoltptransistor + electrodecontact --> electrodecontact
+highvoltptransistor + collectorcontact --> collectorcontact
+highvoltptransistor + emittercontact --> emittercontact
+highvoltptransistor + pbasecontact --> pbasecontact
+highvoltptransistor + nbccdiffcontact --> nbccdiffcontact
+highvoltptransistor + psubstratepcontact --> psubstratepcontact
+highvoltptransistor + nsubstratencontact --> nsubstratencontact
+highvoltptransistor + psubstratepdiff --> psubstratepdiff
+highvoltptransistor + nsubstratendiff --> nsubstratendiff
+highvoltptransistor + highvoltpsubcontact --> highvoltpsubcontact
+highvoltptransistor + highvoltnsubcontact --> highvoltnsubcontact
+highvoltptransistor + highvoltpsubdiff --> highvoltpsubdiff
+highvoltptransistor + highvoltnsubdiff --> highvoltnsubdiff
+highvoltptransistor + nplusdoping --> nplusdoping
+highvoltptransistor + pplusdoping --> pplusdoping
+--------------------------------------
+collector + polysilicon --> polysilicon
+collector + electrode --> electrode
+collector + capacitor --> capacitor
+collector + wellcapacitor --> wellcapacitor
+collector + ndiffusion --> ndiffusion
+collector + pdiffusion --> pdiffusion
+collector + highvoltndiffusion --> highvoltndiffusion
+collector + highvoltpdiffusion --> highvoltpdiffusion
+collector + ntransistor --> ntransistor
+collector + ptransistor --> ptransistor
+collector + entransistor --> entransistor
+collector + eptransistor --> eptransistor
+collector + doublentransistor --> doublentransistor
+collector + doubleptransistor --> doubleptransistor
+collector + highvoltntransistor --> highvoltntransistor
+collector + highvoltptransistor --> highvoltptransistor
+collector + emitter --> emitter
+collector + pbase --> pbase
+collector + nbccdiffusion --> nbccdiffusion
+collector + polycontact --> polycontact
+collector + ndcontact --> ndcontact
+collector + pdcontact --> pdcontact
+collector + highvoltndcontact --> highvoltndcontact
+collector + highvoltpdcontact --> highvoltpdcontact
+collector + capcontact --> capcontact
+collector + electrodecontact --> electrodecontact
+collector + collectorcontact --> collectorcontact
+collector + emittercontact --> emittercontact
+collector + pbasecontact --> pbasecontact
+collector + nbccdiffcontact --> nbccdiffcontact
+collector + psubstratepcontact --> psubstratepcontact
+collector + nsubstratencontact --> nsubstratencontact
+collector + psubstratepdiff --> psubstratepdiff
+collector + nsubstratendiff --> nsubstratendiff
+collector + highvoltpsubcontact --> highvoltpsubcontact
+collector + highvoltnsubcontact --> highvoltnsubcontact
+collector + highvoltpsubdiff --> highvoltpsubdiff
+collector + highvoltnsubdiff --> highvoltnsubdiff
+collector + nplusdoping --> nplusdoping
+collector + pplusdoping --> pplusdoping
+--------------------------------------
+emitter + polysilicon --> polysilicon
+emitter + electrode --> electrode
+emitter + capacitor --> capacitor
+emitter + wellcapacitor --> wellcapacitor
+emitter + ndiffusion --> ndiffusion
+emitter + pdiffusion --> pdiffusion
+emitter + highvoltndiffusion --> highvoltndiffusion
+emitter + highvoltpdiffusion --> highvoltpdiffusion
+emitter + ntransistor --> ntransistor
+emitter + ptransistor --> ptransistor
+emitter + entransistor --> entransistor
+emitter + eptransistor --> eptransistor
+emitter + doublentransistor --> doublentransistor
+emitter + doubleptransistor --> doubleptransistor
+emitter + highvoltntransistor --> highvoltntransistor
+emitter + highvoltptransistor --> highvoltptransistor
+emitter + collector --> collector
+emitter + pbase --> pbase
+emitter + nbccdiffusion --> nbccdiffusion
+emitter + polycontact --> polycontact
+emitter + ndcontact --> ndcontact
+emitter + pdcontact --> pdcontact
+emitter + highvoltndcontact --> highvoltndcontact
+emitter + highvoltpdcontact --> highvoltpdcontact
+emitter + capcontact --> capcontact
+emitter + electrodecontact --> electrodecontact
+emitter + collectorcontact --> collectorcontact
+emitter + emittercontact --> emittercontact
+emitter + pbasecontact --> pbasecontact
+emitter + nbccdiffcontact --> nbccdiffcontact
+emitter + psubstratepcontact --> psubstratepcontact
+emitter + nsubstratencontact --> nsubstratencontact
+emitter + psubstratepdiff --> psubstratepdiff
+emitter + nsubstratendiff --> nsubstratendiff
+emitter + highvoltpsubcontact --> highvoltpsubcontact
+emitter + highvoltnsubcontact --> highvoltnsubcontact
+emitter + highvoltpsubdiff --> highvoltpsubdiff
+emitter + highvoltnsubdiff --> highvoltnsubdiff
+emitter + nplusdoping --> nplusdoping
+emitter + pplusdoping --> pplusdoping
+--------------------------------------
+pbase + polysilicon --> polysilicon
+pbase + electrode --> electrode
+pbase + capacitor --> capacitor
+pbase + wellcapacitor --> wellcapacitor
+pbase + ndiffusion --> ndiffusion
+pbase + pdiffusion --> pdiffusion
+pbase + highvoltndiffusion --> highvoltndiffusion
+pbase + highvoltpdiffusion --> highvoltpdiffusion
+pbase + ntransistor --> ntransistor
+pbase + ptransistor --> ptransistor
+pbase + entransistor --> entransistor
+pbase + eptransistor --> eptransistor
+pbase + doublentransistor --> doublentransistor
+pbase + doubleptransistor --> doubleptransistor
+pbase + highvoltntransistor --> highvoltntransistor
+pbase + highvoltptransistor --> highvoltptransistor
+pbase + collector --> collector
+pbase + emitter --> emitter
+pbase + nbccdiffusion --> nbccdiffusion
+pbase + polycontact --> polycontact
+pbase + ndcontact --> ndcontact
+pbase + pdcontact --> pdcontact
+pbase + highvoltndcontact --> highvoltndcontact
+pbase + highvoltpdcontact --> highvoltpdcontact
+pbase + capcontact --> capcontact
+pbase + electrodecontact --> electrodecontact
+pbase + collectorcontact --> collectorcontact
+pbase + emittercontact --> emittercontact
+pbase + pbasecontact --> pbasecontact
+pbase + nbccdiffcontact --> nbccdiffcontact
+pbase + psubstratepcontact --> psubstratepcontact
+pbase + nsubstratencontact --> nsubstratencontact
+pbase + psubstratepdiff --> psubstratepdiff
+pbase + nsubstratendiff --> nsubstratendiff
+pbase + highvoltpsubcontact --> highvoltpsubcontact
+pbase + highvoltnsubcontact --> highvoltnsubcontact
+pbase + highvoltpsubdiff --> highvoltpsubdiff
+pbase + highvoltnsubdiff --> highvoltnsubdiff
+pbase + nplusdoping --> nplusdoping
+pbase + pplusdoping --> pplusdoping
+--------------------------------------
+nbccdiffusion + polysilicon --> polysilicon
+nbccdiffusion + electrode --> electrode
+nbccdiffusion + capacitor --> capacitor
+nbccdiffusion + wellcapacitor --> wellcapacitor
+nbccdiffusion + ndiffusion --> ndiffusion
+nbccdiffusion + pdiffusion --> pdiffusion
+nbccdiffusion + highvoltndiffusion --> highvoltndiffusion
+nbccdiffusion + highvoltpdiffusion --> highvoltpdiffusion
+nbccdiffusion + ntransistor --> ntransistor
+nbccdiffusion + ptransistor --> ptransistor
+nbccdiffusion + entransistor --> entransistor
+nbccdiffusion + eptransistor --> eptransistor
+nbccdiffusion + doublentransistor --> doublentransistor
+nbccdiffusion + doubleptransistor --> doubleptransistor
+nbccdiffusion + highvoltntransistor --> highvoltntransistor
+nbccdiffusion + highvoltptransistor --> highvoltptransistor
+nbccdiffusion + collector --> collector
+nbccdiffusion + emitter --> emitter
+nbccdiffusion + pbase --> pbase
+nbccdiffusion + polycontact --> polycontact
+nbccdiffusion + ndcontact --> ndcontact
+nbccdiffusion + pdcontact --> pdcontact
+nbccdiffusion + highvoltndcontact --> highvoltndcontact
+nbccdiffusion + highvoltpdcontact --> highvoltpdcontact
+nbccdiffusion + capcontact --> capcontact
+nbccdiffusion + electrodecontact --> electrodecontact
+nbccdiffusion + collectorcontact --> collectorcontact
+nbccdiffusion + emittercontact --> emittercontact
+nbccdiffusion + pbasecontact --> pbasecontact
+nbccdiffusion + nbccdiffcontact --> nbccdiffcontact
+nbccdiffusion + psubstratepcontact --> psubstratepcontact
+nbccdiffusion + nsubstratencontact --> nsubstratencontact
+nbccdiffusion + psubstratepdiff --> psubstratepdiff
+nbccdiffusion + nsubstratendiff --> nsubstratendiff
+nbccdiffusion + highvoltpsubcontact --> highvoltpsubcontact
+nbccdiffusion + highvoltnsubcontact --> highvoltnsubcontact
+nbccdiffusion + highvoltpsubdiff --> highvoltpsubdiff
+nbccdiffusion + highvoltnsubdiff --> highvoltnsubdiff
+nbccdiffusion + nplusdoping --> nplusdoping
+nbccdiffusion + pplusdoping --> pplusdoping
+--------------------------------------
+polycontact + electrode --> electrode
+polycontact + capacitor --> capacitor
+polycontact + wellcapacitor --> wellcapacitor
+polycontact + ndiffusion --> ndiffusion
+polycontact + pdiffusion --> pdiffusion
+polycontact + highvoltndiffusion --> highvoltndiffusion
+polycontact + highvoltpdiffusion --> highvoltpdiffusion
+polycontact + ntransistor --> ntransistor
+polycontact + ptransistor --> ptransistor
+polycontact + entransistor --> entransistor
+polycontact + eptransistor --> eptransistor
+polycontact + doublentransistor --> doublentransistor
+polycontact + doubleptransistor --> doubleptransistor
+polycontact + highvoltntransistor --> highvoltntransistor
+polycontact + highvoltptransistor --> highvoltptransistor
+polycontact + collector --> collector
+polycontact + emitter --> emitter
+polycontact + pbase --> pbase
+polycontact + nbccdiffusion --> nbccdiffusion
+polycontact + ndcontact --> ndcontact
+polycontact + pdcontact --> pdcontact
+polycontact + highvoltndcontact --> highvoltndcontact
+polycontact + highvoltpdcontact --> highvoltpdcontact
+polycontact + capcontact --> capcontact
+polycontact + electrodecontact --> electrodecontact
+polycontact + collectorcontact --> collectorcontact
+polycontact + emittercontact --> emittercontact
+polycontact + pbasecontact --> pbasecontact
+polycontact + nbccdiffcontact --> nbccdiffcontact
+polycontact + m2contact --> polysilicon
+polycontact + psubstratepcontact --> psubstratepcontact
+polycontact + nsubstratencontact --> nsubstratencontact
+polycontact + psubstratepdiff --> psubstratepdiff
+polycontact + nsubstratendiff --> nsubstratendiff
+polycontact + highvoltpsubcontact --> highvoltpsubcontact
+polycontact + highvoltnsubcontact --> highvoltnsubcontact
+polycontact + highvoltpsubdiff --> highvoltpsubdiff
+polycontact + highvoltnsubdiff --> highvoltnsubdiff
+polycontact + nplusdoping --> nplusdoping
+polycontact + pplusdoping --> pplusdoping
+polycontact + genericcontact --> polysilicon
+--------------------------------------
+ndcontact + nwell --> pdcontact
+ndcontact + highvoltnwell --> highvoltpdcontact
+ndcontact + polysilicon --> polysilicon
+ndcontact + electrode --> electrode
+ndcontact + capacitor --> capacitor
+ndcontact + wellcapacitor --> wellcapacitor
+ndcontact + pdiffusion --> pdiffusion
+ndcontact + highvoltndiffusion --> highvoltndiffusion
+ndcontact + highvoltpdiffusion --> highvoltpdiffusion
+ndcontact + ntransistor --> ntransistor
+ndcontact + ptransistor --> ptransistor
+ndcontact + entransistor --> entransistor
+ndcontact + eptransistor --> eptransistor
+ndcontact + doublentransistor --> doublentransistor
+ndcontact + doubleptransistor --> doubleptransistor
+ndcontact + highvoltntransistor --> highvoltntransistor
+ndcontact + highvoltptransistor --> highvoltptransistor
+ndcontact + collector --> collector
+ndcontact + emitter --> emitter
+ndcontact + pbase --> pbase
+ndcontact + nbccdiffusion --> nbccdiffusion
+ndcontact + polycontact --> polycontact
+ndcontact + pdcontact --> pdcontact
+ndcontact + highvoltndcontact --> highvoltndcontact
+ndcontact + highvoltpdcontact --> highvoltpdcontact
+ndcontact + capcontact --> capcontact
+ndcontact + electrodecontact --> electrodecontact
+ndcontact + collectorcontact --> collectorcontact
+ndcontact + emittercontact --> emittercontact
+ndcontact + pbasecontact --> pbasecontact
+ndcontact + nbccdiffcontact --> nbccdiffcontact
+ndcontact + m2contact --> ndiffusion
+ndcontact + psubstratepcontact --> psubstratepcontact
+ndcontact + nsubstratencontact --> nsubstratencontact
+ndcontact + psubstratepdiff --> psubstratepdiff
+ndcontact + nsubstratendiff --> nsubstratendiff
+ndcontact + highvoltpsubcontact --> highvoltpsubcontact
+ndcontact + highvoltnsubcontact --> highvoltnsubcontact
+ndcontact + highvoltpsubdiff --> highvoltpsubdiff
+ndcontact + highvoltnsubdiff --> highvoltnsubdiff
+ndcontact + nplusdoping --> nplusdoping
+ndcontact + pplusdoping --> pplusdoping
+ndcontact + genericcontact --> ndiffusion
+--------------------------------------
+pdcontact + pwell --> ndcontact
+pdcontact + highvoltpwell --> highvoltndcontact
+pdcontact + polysilicon --> polysilicon
+pdcontact + electrode --> electrode
+pdcontact + capacitor --> capacitor
+pdcontact + wellcapacitor --> wellcapacitor
+pdcontact + ndiffusion --> ndiffusion
+pdcontact + highvoltndiffusion --> highvoltndiffusion
+pdcontact + highvoltpdiffusion --> highvoltpdiffusion
+pdcontact + ntransistor --> ntransistor
+pdcontact + ptransistor --> ptransistor
+pdcontact + entransistor --> entransistor
+pdcontact + eptransistor --> eptransistor
+pdcontact + doublentransistor --> doublentransistor
+pdcontact + doubleptransistor --> doubleptransistor
+pdcontact + highvoltntransistor --> highvoltntransistor
+pdcontact + highvoltptransistor --> highvoltptransistor
+pdcontact + collector --> collector
+pdcontact + emitter --> emitter
+pdcontact + pbase --> pbase
+pdcontact + nbccdiffusion --> nbccdiffusion
+pdcontact + polycontact --> polycontact
+pdcontact + ndcontact --> ndcontact
+pdcontact + highvoltndcontact --> highvoltndcontact
+pdcontact + highvoltpdcontact --> highvoltpdcontact
+pdcontact + capcontact --> capcontact
+pdcontact + electrodecontact --> electrodecontact
+pdcontact + collectorcontact --> collectorcontact
+pdcontact + emittercontact --> emittercontact
+pdcontact + pbasecontact --> pbasecontact
+pdcontact + nbccdiffcontact --> nbccdiffcontact
+pdcontact + m2contact --> pdiffusion
+pdcontact + psubstratepcontact --> psubstratepcontact
+pdcontact + nsubstratencontact --> nsubstratencontact
+pdcontact + psubstratepdiff --> psubstratepdiff
+pdcontact + nsubstratendiff --> nsubstratendiff
+pdcontact + highvoltpsubcontact --> highvoltpsubcontact
+pdcontact + highvoltnsubcontact --> highvoltnsubcontact
+pdcontact + highvoltpsubdiff --> highvoltpsubdiff
+pdcontact + highvoltnsubdiff --> highvoltnsubdiff
+pdcontact + nplusdoping --> nplusdoping
+pdcontact + pplusdoping --> pplusdoping
+pdcontact + genericcontact --> pdiffusion
+--------------------------------------
+highvoltndcontact + nwell --> pdcontact
+highvoltndcontact + highvoltnwell --> highvoltpdcontact
+highvoltndcontact + polysilicon --> polysilicon
+highvoltndcontact + electrode --> electrode
+highvoltndcontact + capacitor --> capacitor
+highvoltndcontact + wellcapacitor --> wellcapacitor
+highvoltndcontact + ndiffusion --> ndiffusion
+highvoltndcontact + pdiffusion --> pdiffusion
+highvoltndcontact + highvoltpdiffusion --> highvoltpdiffusion
+highvoltndcontact + ntransistor --> ntransistor
+highvoltndcontact + ptransistor --> ptransistor
+highvoltndcontact + entransistor --> entransistor
+highvoltndcontact + eptransistor --> eptransistor
+highvoltndcontact + doublentransistor --> doublentransistor
+highvoltndcontact + doubleptransistor --> doubleptransistor
+highvoltndcontact + highvoltntransistor --> highvoltntransistor
+highvoltndcontact + highvoltptransistor --> highvoltptransistor
+highvoltndcontact + collector --> collector
+highvoltndcontact + emitter --> emitter
+highvoltndcontact + pbase --> pbase
+highvoltndcontact + nbccdiffusion --> nbccdiffusion
+highvoltndcontact + polycontact --> polycontact
+highvoltndcontact + ndcontact --> ndcontact
+highvoltndcontact + pdcontact --> pdcontact
+highvoltndcontact + highvoltpdcontact --> highvoltpdcontact
+highvoltndcontact + capcontact --> capcontact
+highvoltndcontact + electrodecontact --> electrodecontact
+highvoltndcontact + collectorcontact --> collectorcontact
+highvoltndcontact + emittercontact --> emittercontact
+highvoltndcontact + pbasecontact --> pbasecontact
+highvoltndcontact + nbccdiffcontact --> nbccdiffcontact
+highvoltndcontact + m2contact --> highvoltndiffusion
+highvoltndcontact + psubstratepcontact --> psubstratepcontact
+highvoltndcontact + nsubstratencontact --> nsubstratencontact
+highvoltndcontact + psubstratepdiff --> psubstratepdiff
+highvoltndcontact + nsubstratendiff --> nsubstratendiff
+highvoltndcontact + highvoltpsubcontact --> highvoltpsubcontact
+highvoltndcontact + highvoltnsubcontact --> highvoltnsubcontact
+highvoltndcontact + highvoltpsubdiff --> highvoltpsubdiff
+highvoltndcontact + highvoltnsubdiff --> highvoltnsubdiff
+highvoltndcontact + nplusdoping --> nplusdoping
+highvoltndcontact + pplusdoping --> pplusdoping
+highvoltndcontact + genericcontact --> highvoltndiffusion
+--------------------------------------
+highvoltpdcontact + pwell --> ndcontact
+highvoltpdcontact + highvoltpwell --> highvoltndcontact
+highvoltpdcontact + polysilicon --> polysilicon
+highvoltpdcontact + electrode --> electrode
+highvoltpdcontact + capacitor --> capacitor
+highvoltpdcontact + wellcapacitor --> wellcapacitor
+highvoltpdcontact + ndiffusion --> ndiffusion
+highvoltpdcontact + pdiffusion --> pdiffusion
+highvoltpdcontact + highvoltndiffusion --> highvoltndiffusion
+highvoltpdcontact + ntransistor --> ntransistor
+highvoltpdcontact + ptransistor --> ptransistor
+highvoltpdcontact + entransistor --> entransistor
+highvoltpdcontact + eptransistor --> eptransistor
+highvoltpdcontact + doublentransistor --> doublentransistor
+highvoltpdcontact + doubleptransistor --> doubleptransistor
+highvoltpdcontact + highvoltntransistor --> highvoltntransistor
+highvoltpdcontact + highvoltptransistor --> highvoltptransistor
+highvoltpdcontact + collector --> collector
+highvoltpdcontact + emitter --> emitter
+highvoltpdcontact + pbase --> pbase
+highvoltpdcontact + nbccdiffusion --> nbccdiffusion
+highvoltpdcontact + polycontact --> polycontact
+highvoltpdcontact + ndcontact --> ndcontact
+highvoltpdcontact + pdcontact --> pdcontact
+highvoltpdcontact + highvoltndcontact --> highvoltndcontact
+highvoltpdcontact + capcontact --> capcontact
+highvoltpdcontact + electrodecontact --> electrodecontact
+highvoltpdcontact + collectorcontact --> collectorcontact
+highvoltpdcontact + emittercontact --> emittercontact
+highvoltpdcontact + pbasecontact --> pbasecontact
+highvoltpdcontact + nbccdiffcontact --> nbccdiffcontact
+highvoltpdcontact + m2contact --> highvoltpdiffusion
+highvoltpdcontact + psubstratepcontact --> psubstratepcontact
+highvoltpdcontact + nsubstratencontact --> nsubstratencontact
+highvoltpdcontact + psubstratepdiff --> psubstratepdiff
+highvoltpdcontact + nsubstratendiff --> nsubstratendiff
+highvoltpdcontact + highvoltpsubcontact --> highvoltpsubcontact
+highvoltpdcontact + highvoltnsubcontact --> highvoltnsubcontact
+highvoltpdcontact + highvoltpsubdiff --> highvoltpsubdiff
+highvoltpdcontact + highvoltnsubdiff --> highvoltnsubdiff
+highvoltpdcontact + nplusdoping --> nplusdoping
+highvoltpdcontact + pplusdoping --> pplusdoping
+highvoltpdcontact + genericcontact --> highvoltpdiffusion
+--------------------------------------
+capcontact + wellcapacitor --> wellcapacitor
+capcontact + ndiffusion --> ndiffusion
+capcontact + pdiffusion --> pdiffusion
+capcontact + highvoltndiffusion --> highvoltndiffusion
+capcontact + highvoltpdiffusion --> highvoltpdiffusion
+capcontact + ntransistor --> ntransistor
+capcontact + ptransistor --> ptransistor
+capcontact + entransistor --> entransistor
+capcontact + eptransistor --> eptransistor
+capcontact + doublentransistor --> doublentransistor
+capcontact + doubleptransistor --> doubleptransistor
+capcontact + highvoltntransistor --> highvoltntransistor
+capcontact + highvoltptransistor --> highvoltptransistor
+capcontact + collector --> collector
+capcontact + emitter --> emitter
+capcontact + pbase --> pbase
+capcontact + nbccdiffusion --> nbccdiffusion
+capcontact + polycontact --> polycontact
+capcontact + ndcontact --> ndcontact
+capcontact + pdcontact --> pdcontact
+capcontact + highvoltndcontact --> highvoltndcontact
+capcontact + highvoltpdcontact --> highvoltpdcontact
+capcontact + electrodecontact --> electrodecontact
+capcontact + collectorcontact --> collectorcontact
+capcontact + emittercontact --> emittercontact
+capcontact + pbasecontact --> pbasecontact
+capcontact + nbccdiffcontact --> nbccdiffcontact
+capcontact + m2contact --> capacitor
+capcontact + psubstratepcontact --> psubstratepcontact
+capcontact + nsubstratencontact --> nsubstratencontact
+capcontact + psubstratepdiff --> psubstratepdiff
+capcontact + nsubstratendiff --> nsubstratendiff
+capcontact + highvoltpsubcontact --> highvoltpsubcontact
+capcontact + highvoltnsubcontact --> highvoltnsubcontact
+capcontact + highvoltpsubdiff --> highvoltpsubdiff
+capcontact + highvoltnsubdiff --> highvoltnsubdiff
+capcontact + nplusdoping --> nplusdoping
+capcontact + pplusdoping --> pplusdoping
+capcontact + genericcontact --> capacitor
+--------------------------------------
+electrodecontact + polysilicon --> capcontact
+electrodecontact + capacitor --> capacitor
+electrodecontact + wellcapacitor --> wellcapacitor
+electrodecontact + ndiffusion --> ndiffusion
+electrodecontact + pdiffusion --> pdiffusion
+electrodecontact + highvoltndiffusion --> highvoltndiffusion
+electrodecontact + highvoltpdiffusion --> highvoltpdiffusion
+electrodecontact + ntransistor --> ntransistor
+electrodecontact + ptransistor --> ptransistor
+electrodecontact + entransistor --> entransistor
+electrodecontact + eptransistor --> eptransistor
+electrodecontact + doublentransistor --> doublentransistor
+electrodecontact + doubleptransistor --> doubleptransistor
+electrodecontact + highvoltntransistor --> highvoltntransistor
+electrodecontact + highvoltptransistor --> highvoltptransistor
+electrodecontact + collector --> collector
+electrodecontact + emitter --> emitter
+electrodecontact + pbase --> pbase
+electrodecontact + nbccdiffusion --> nbccdiffusion
+electrodecontact + polycontact --> polycontact
+electrodecontact + ndcontact --> ndcontact
+electrodecontact + pdcontact --> pdcontact
+electrodecontact + highvoltndcontact --> highvoltndcontact
+electrodecontact + highvoltpdcontact --> highvoltpdcontact
+electrodecontact + capcontact --> capcontact
+electrodecontact + collectorcontact --> collectorcontact
+electrodecontact + emittercontact --> emittercontact
+electrodecontact + pbasecontact --> pbasecontact
+electrodecontact + nbccdiffcontact --> nbccdiffcontact
+electrodecontact + m2contact --> electrode
+electrodecontact + psubstratepcontact --> psubstratepcontact
+electrodecontact + nsubstratencontact --> nsubstratencontact
+electrodecontact + psubstratepdiff --> psubstratepdiff
+electrodecontact + nsubstratendiff --> nsubstratendiff
+electrodecontact + highvoltpsubcontact --> highvoltpsubcontact
+electrodecontact + highvoltnsubcontact --> highvoltnsubcontact
+electrodecontact + highvoltpsubdiff --> highvoltpsubdiff
+electrodecontact + highvoltnsubdiff --> highvoltnsubdiff
+electrodecontact + nplusdoping --> nplusdoping
+electrodecontact + pplusdoping --> pplusdoping
+electrodecontact + genericcontact --> electrode
+--------------------------------------
+collectorcontact + polysilicon --> polysilicon
+collectorcontact + electrode --> electrode
+collectorcontact + capacitor --> capacitor
+collectorcontact + wellcapacitor --> wellcapacitor
+collectorcontact + ndiffusion --> ndiffusion
+collectorcontact + pdiffusion --> pdiffusion
+collectorcontact + highvoltndiffusion --> highvoltndiffusion
+collectorcontact + highvoltpdiffusion --> highvoltpdiffusion
+collectorcontact + ntransistor --> ntransistor
+collectorcontact + ptransistor --> ptransistor
+collectorcontact + entransistor --> entransistor
+collectorcontact + eptransistor --> eptransistor
+collectorcontact + doublentransistor --> doublentransistor
+collectorcontact + doubleptransistor --> doubleptransistor
+collectorcontact + highvoltntransistor --> highvoltntransistor
+collectorcontact + highvoltptransistor --> highvoltptransistor
+collectorcontact + emitter --> emitter
+collectorcontact + pbase --> pbase
+collectorcontact + nbccdiffusion --> nbccdiffusion
+collectorcontact + polycontact --> polycontact
+collectorcontact + ndcontact --> ndcontact
+collectorcontact + pdcontact --> pdcontact
+collectorcontact + highvoltndcontact --> highvoltndcontact
+collectorcontact + highvoltpdcontact --> highvoltpdcontact
+collectorcontact + capcontact --> capcontact
+collectorcontact + electrodecontact --> electrodecontact
+collectorcontact + emittercontact --> emittercontact
+collectorcontact + pbasecontact --> pbasecontact
+collectorcontact + nbccdiffcontact --> nbccdiffcontact
+collectorcontact + m2contact --> collector
+collectorcontact + psubstratepcontact --> psubstratepcontact
+collectorcontact + nsubstratencontact --> nsubstratencontact
+collectorcontact + psubstratepdiff --> psubstratepdiff
+collectorcontact + nsubstratendiff --> nsubstratendiff
+collectorcontact + highvoltpsubcontact --> highvoltpsubcontact
+collectorcontact + highvoltnsubcontact --> highvoltnsubcontact
+collectorcontact + highvoltpsubdiff --> highvoltpsubdiff
+collectorcontact + highvoltnsubdiff --> highvoltnsubdiff
+collectorcontact + nplusdoping --> nplusdoping
+collectorcontact + pplusdoping --> pplusdoping
+collectorcontact + genericcontact --> collector
+--------------------------------------
+emittercontact + polysilicon --> polysilicon
+emittercontact + electrode --> electrode
+emittercontact + capacitor --> capacitor
+emittercontact + wellcapacitor --> wellcapacitor
+emittercontact + ndiffusion --> ndiffusion
+emittercontact + pdiffusion --> pdiffusion
+emittercontact + highvoltndiffusion --> highvoltndiffusion
+emittercontact + highvoltpdiffusion --> highvoltpdiffusion
+emittercontact + ntransistor --> ntransistor
+emittercontact + ptransistor --> ptransistor
+emittercontact + entransistor --> entransistor
+emittercontact + eptransistor --> eptransistor
+emittercontact + doublentransistor --> doublentransistor
+emittercontact + doubleptransistor --> doubleptransistor
+emittercontact + highvoltntransistor --> highvoltntransistor
+emittercontact + highvoltptransistor --> highvoltptransistor
+emittercontact + collector --> collector
+emittercontact + nbccdiffusion --> nbccdiffusion
+emittercontact + polycontact --> polycontact
+emittercontact + ndcontact --> ndcontact
+emittercontact + pdcontact --> pdcontact
+emittercontact + highvoltndcontact --> highvoltndcontact
+emittercontact + highvoltpdcontact --> highvoltpdcontact
+emittercontact + capcontact --> capcontact
+emittercontact + electrodecontact --> electrodecontact
+emittercontact + collectorcontact --> collectorcontact
+emittercontact + pbasecontact --> pbasecontact
+emittercontact + nbccdiffcontact --> nbccdiffcontact
+emittercontact + m2contact --> emitter
+emittercontact + psubstratepcontact --> psubstratepcontact
+emittercontact + nsubstratencontact --> nsubstratencontact
+emittercontact + psubstratepdiff --> psubstratepdiff
+emittercontact + nsubstratendiff --> nsubstratendiff
+emittercontact + highvoltpsubcontact --> highvoltpsubcontact
+emittercontact + highvoltnsubcontact --> highvoltnsubcontact
+emittercontact + highvoltpsubdiff --> highvoltpsubdiff
+emittercontact + highvoltnsubdiff --> highvoltnsubdiff
+emittercontact + nplusdoping --> nplusdoping
+emittercontact + pplusdoping --> pplusdoping
+emittercontact + genericcontact --> emitter
+--------------------------------------
+pbasecontact + polysilicon --> polysilicon
+pbasecontact + electrode --> electrode
+pbasecontact + capacitor --> capacitor
+pbasecontact + wellcapacitor --> wellcapacitor
+pbasecontact + ndiffusion --> ndiffusion
+pbasecontact + pdiffusion --> pdiffusion
+pbasecontact + highvoltndiffusion --> highvoltndiffusion
+pbasecontact + highvoltpdiffusion --> highvoltpdiffusion
+pbasecontact + ntransistor --> ntransistor
+pbasecontact + ptransistor --> ptransistor
+pbasecontact + entransistor --> entransistor
+pbasecontact + eptransistor --> eptransistor
+pbasecontact + doublentransistor --> doublentransistor
+pbasecontact + doubleptransistor --> doubleptransistor
+pbasecontact + highvoltntransistor --> highvoltntransistor
+pbasecontact + highvoltptransistor --> highvoltptransistor
+pbasecontact + collector --> collector
+pbasecontact + emitter --> emitter
+pbasecontact + nbccdiffusion --> nbccdiffusion
+pbasecontact + polycontact --> polycontact
+pbasecontact + ndcontact --> ndcontact
+pbasecontact + pdcontact --> pdcontact
+pbasecontact + highvoltndcontact --> highvoltndcontact
+pbasecontact + highvoltpdcontact --> highvoltpdcontact
+pbasecontact + capcontact --> capcontact
+pbasecontact + electrodecontact --> electrodecontact
+pbasecontact + collectorcontact --> collectorcontact
+pbasecontact + emittercontact --> emittercontact
+pbasecontact + nbccdiffcontact --> nbccdiffcontact
+pbasecontact + m2contact --> pbase
+pbasecontact + psubstratepcontact --> psubstratepcontact
+pbasecontact + nsubstratencontact --> nsubstratencontact
+pbasecontact + psubstratepdiff --> psubstratepdiff
+pbasecontact + nsubstratendiff --> nsubstratendiff
+pbasecontact + highvoltpsubcontact --> highvoltpsubcontact
+pbasecontact + highvoltnsubcontact --> highvoltnsubcontact
+pbasecontact + highvoltpsubdiff --> highvoltpsubdiff
+pbasecontact + highvoltnsubdiff --> highvoltnsubdiff
+pbasecontact + nplusdoping --> nplusdoping
+pbasecontact + pplusdoping --> pplusdoping
+pbasecontact + genericcontact --> pbase
+--------------------------------------
+nbccdiffcontact + polysilicon --> polysilicon
+nbccdiffcontact + electrode --> electrode
+nbccdiffcontact + capacitor --> capacitor
+nbccdiffcontact + wellcapacitor --> wellcapacitor
+nbccdiffcontact + ndiffusion --> ndiffusion
+nbccdiffcontact + pdiffusion --> pdiffusion
+nbccdiffcontact + highvoltndiffusion --> highvoltndiffusion
+nbccdiffcontact + highvoltpdiffusion --> highvoltpdiffusion
+nbccdiffcontact + ntransistor --> ntransistor
+nbccdiffcontact + ptransistor --> ptransistor
+nbccdiffcontact + entransistor --> entransistor
+nbccdiffcontact + eptransistor --> eptransistor
+nbccdiffcontact + doublentransistor --> doublentransistor
+nbccdiffcontact + doubleptransistor --> doubleptransistor
+nbccdiffcontact + highvoltntransistor --> highvoltntransistor
+nbccdiffcontact + highvoltptransistor --> highvoltptransistor
+nbccdiffcontact + collector --> collector
+nbccdiffcontact + emitter --> emitter
+nbccdiffcontact + pbase --> pbase
+nbccdiffcontact + polycontact --> polycontact
+nbccdiffcontact + ndcontact --> ndcontact
+nbccdiffcontact + pdcontact --> pdcontact
+nbccdiffcontact + highvoltndcontact --> highvoltndcontact
+nbccdiffcontact + highvoltpdcontact --> highvoltpdcontact
+nbccdiffcontact + capcontact --> capcontact
+nbccdiffcontact + electrodecontact --> electrodecontact
+nbccdiffcontact + collectorcontact --> collectorcontact
+nbccdiffcontact + emittercontact --> emittercontact
+nbccdiffcontact + pbasecontact --> pbasecontact
+nbccdiffcontact + m2contact --> nbccdiffusion
+nbccdiffcontact + psubstratepcontact --> psubstratepcontact
+nbccdiffcontact + nsubstratencontact --> nsubstratencontact
+nbccdiffcontact + psubstratepdiff --> psubstratepdiff
+nbccdiffcontact + nsubstratendiff --> nsubstratendiff
+nbccdiffcontact + highvoltpsubcontact --> highvoltpsubcontact
+nbccdiffcontact + highvoltnsubcontact --> highvoltnsubcontact
+nbccdiffcontact + highvoltpsubdiff --> highvoltpsubdiff
+nbccdiffcontact + highvoltnsubdiff --> highvoltnsubdiff
+nbccdiffcontact + nplusdoping --> nplusdoping
+nbccdiffcontact + pplusdoping --> pplusdoping
+nbccdiffcontact + genericcontact --> nbccdiffusion
+--------------------------------------
+psubstratepcontact + nwell --> nsubstratencontact
+psubstratepcontact + highvoltnwell --> highvoltnsubcontact
+psubstratepcontact + polysilicon --> polysilicon
+psubstratepcontact + electrode --> electrode
+psubstratepcontact + capacitor --> capacitor
+psubstratepcontact + wellcapacitor --> wellcapacitor
+psubstratepcontact + ndiffusion --> ndiffusion
+psubstratepcontact + pdiffusion --> pdiffusion
+psubstratepcontact + highvoltndiffusion --> highvoltndiffusion
+psubstratepcontact + highvoltpdiffusion --> highvoltpdiffusion
+psubstratepcontact + ntransistor --> ntransistor
+psubstratepcontact + ptransistor --> ptransistor
+psubstratepcontact + entransistor --> entransistor
+psubstratepcontact + eptransistor --> eptransistor
+psubstratepcontact + doublentransistor --> doublentransistor
+psubstratepcontact + doubleptransistor --> doubleptransistor
+psubstratepcontact + highvoltntransistor --> highvoltntransistor
+psubstratepcontact + highvoltptransistor --> highvoltptransistor
+psubstratepcontact + collector --> collector
+psubstratepcontact + emitter --> emitter
+psubstratepcontact + pbase --> pbase
+psubstratepcontact + nbccdiffusion --> nbccdiffusion
+psubstratepcontact + polycontact --> polycontact
+psubstratepcontact + ndcontact --> ndcontact
+psubstratepcontact + pdcontact --> pdcontact
+psubstratepcontact + highvoltndcontact --> highvoltndcontact
+psubstratepcontact + highvoltpdcontact --> highvoltpdcontact
+psubstratepcontact + capcontact --> capcontact
+psubstratepcontact + electrodecontact --> electrodecontact
+psubstratepcontact + collectorcontact --> collectorcontact
+psubstratepcontact + emittercontact --> emittercontact
+psubstratepcontact + pbasecontact --> pbasecontact
+psubstratepcontact + nbccdiffcontact --> nbccdiffcontact
+psubstratepcontact + m2contact --> psubstratepdiff
+psubstratepcontact + nsubstratencontact --> nsubstratencontact
+psubstratepcontact + nsubstratendiff --> nsubstratendiff
+psubstratepcontact + highvoltpsubcontact --> highvoltpsubcontact
+psubstratepcontact + highvoltnsubcontact --> highvoltnsubcontact
+psubstratepcontact + highvoltpsubdiff --> highvoltpsubdiff
+psubstratepcontact + highvoltnsubdiff --> highvoltnsubdiff
+psubstratepcontact + nplusdoping --> nplusdoping
+psubstratepcontact + pplusdoping --> pplusdoping
+psubstratepcontact + genericcontact --> psubstratepdiff
+--------------------------------------
+nsubstratencontact + pwell --> psubstratepcontact
+nsubstratencontact + highvoltpwell --> highvoltpsubcontact
+nsubstratencontact + polysilicon --> polysilicon
+nsubstratencontact + electrode --> electrode
+nsubstratencontact + capacitor --> capacitor
+nsubstratencontact + wellcapacitor --> wellcapacitor
+nsubstratencontact + ndiffusion --> ndiffusion
+nsubstratencontact + pdiffusion --> pdiffusion
+nsubstratencontact + highvoltndiffusion --> highvoltndiffusion
+nsubstratencontact + highvoltpdiffusion --> highvoltpdiffusion
+nsubstratencontact + ntransistor --> ntransistor
+nsubstratencontact + ptransistor --> ptransistor
+nsubstratencontact + entransistor --> entransistor
+nsubstratencontact + eptransistor --> eptransistor
+nsubstratencontact + doublentransistor --> doublentransistor
+nsubstratencontact + doubleptransistor --> doubleptransistor
+nsubstratencontact + highvoltntransistor --> highvoltntransistor
+nsubstratencontact + highvoltptransistor --> highvoltptransistor
+nsubstratencontact + collector --> collector
+nsubstratencontact + emitter --> emitter
+nsubstratencontact + pbase --> pbase
+nsubstratencontact + nbccdiffusion --> nbccdiffusion
+nsubstratencontact + polycontact --> polycontact
+nsubstratencontact + ndcontact --> ndcontact
+nsubstratencontact + pdcontact --> pdcontact
+nsubstratencontact + highvoltndcontact --> highvoltndcontact
+nsubstratencontact + highvoltpdcontact --> highvoltpdcontact
+nsubstratencontact + capcontact --> capcontact
+nsubstratencontact + electrodecontact --> electrodecontact
+nsubstratencontact + collectorcontact --> collectorcontact
+nsubstratencontact + emittercontact --> emittercontact
+nsubstratencontact + pbasecontact --> pbasecontact
+nsubstratencontact + nbccdiffcontact --> nbccdiffcontact
+nsubstratencontact + m2contact --> nsubstratendiff
+nsubstratencontact + psubstratepcontact --> psubstratepcontact
+nsubstratencontact + psubstratepdiff --> psubstratepdiff
+nsubstratencontact + highvoltpsubcontact --> highvoltpsubcontact
+nsubstratencontact + highvoltnsubcontact --> highvoltnsubcontact
+nsubstratencontact + highvoltpsubdiff --> highvoltpsubdiff
+nsubstratencontact + highvoltnsubdiff --> highvoltnsubdiff
+nsubstratencontact + nplusdoping --> nplusdoping
+nsubstratencontact + pplusdoping --> pplusdoping
+nsubstratencontact + genericcontact --> nsubstratendiff
+--------------------------------------
+psubstratepdiff + nwell --> nsubstratendiff
+psubstratepdiff + highvoltnwell --> highvoltnsubdiff
+psubstratepdiff + polysilicon --> polysilicon
+psubstratepdiff + electrode --> electrode
+psubstratepdiff + capacitor --> capacitor
+psubstratepdiff + wellcapacitor --> wellcapacitor
+psubstratepdiff + ndiffusion --> ndiffusion
+psubstratepdiff + pdiffusion --> pdiffusion
+psubstratepdiff + highvoltndiffusion --> highvoltndiffusion
+psubstratepdiff + highvoltpdiffusion --> highvoltpdiffusion
+psubstratepdiff + ntransistor --> ntransistor
+psubstratepdiff + ptransistor --> ptransistor
+psubstratepdiff + entransistor --> entransistor
+psubstratepdiff + eptransistor --> eptransistor
+psubstratepdiff + doublentransistor --> doublentransistor
+psubstratepdiff + doubleptransistor --> doubleptransistor
+psubstratepdiff + highvoltntransistor --> highvoltntransistor
+psubstratepdiff + highvoltptransistor --> highvoltptransistor
+psubstratepdiff + collector --> collector
+psubstratepdiff + emitter --> emitter
+psubstratepdiff + pbase --> pbase
+psubstratepdiff + nbccdiffusion --> nbccdiffusion
+psubstratepdiff + polycontact --> polycontact
+psubstratepdiff + ndcontact --> ndcontact
+psubstratepdiff + pdcontact --> pdcontact
+psubstratepdiff + highvoltndcontact --> highvoltndcontact
+psubstratepdiff + highvoltpdcontact --> highvoltpdcontact
+psubstratepdiff + capcontact --> capcontact
+psubstratepdiff + electrodecontact --> electrodecontact
+psubstratepdiff + collectorcontact --> collectorcontact
+psubstratepdiff + emittercontact --> emittercontact
+psubstratepdiff + pbasecontact --> pbasecontact
+psubstratepdiff + nbccdiffcontact --> nbccdiffcontact
+psubstratepdiff + psubstratepcontact --> psubstratepcontact
+psubstratepdiff + nsubstratencontact --> nsubstratencontact
+psubstratepdiff + nsubstratendiff --> nsubstratendiff
+psubstratepdiff + highvoltpsubcontact --> highvoltpsubcontact
+psubstratepdiff + highvoltnsubcontact --> highvoltnsubcontact
+psubstratepdiff + highvoltpsubdiff --> highvoltpsubdiff
+psubstratepdiff + highvoltnsubdiff --> highvoltnsubdiff
+psubstratepdiff + nplusdoping --> nplusdoping
+psubstratepdiff + pplusdoping --> pplusdoping
+--------------------------------------
+nsubstratendiff + pwell --> psubstratepdiff
+nsubstratendiff + highvoltpwell --> highvoltpsubdiff
+nsubstratendiff + polysilicon --> polysilicon
+nsubstratendiff + electrode --> electrode
+nsubstratendiff + capacitor --> capacitor
+nsubstratendiff + wellcapacitor --> wellcapacitor
+nsubstratendiff + ndiffusion --> ndiffusion
+nsubstratendiff + pdiffusion --> pdiffusion
+nsubstratendiff + highvoltndiffusion --> highvoltndiffusion
+nsubstratendiff + highvoltpdiffusion --> highvoltpdiffusion
+nsubstratendiff + ntransistor --> ntransistor
+nsubstratendiff + ptransistor --> ptransistor
+nsubstratendiff + entransistor --> entransistor
+nsubstratendiff + eptransistor --> eptransistor
+nsubstratendiff + doublentransistor --> doublentransistor
+nsubstratendiff + doubleptransistor --> doubleptransistor
+nsubstratendiff + highvoltntransistor --> highvoltntransistor
+nsubstratendiff + highvoltptransistor --> highvoltptransistor
+nsubstratendiff + collector --> collector
+nsubstratendiff + emitter --> emitter
+nsubstratendiff + pbase --> pbase
+nsubstratendiff + nbccdiffusion --> nbccdiffusion
+nsubstratendiff + polycontact --> polycontact
+nsubstratendiff + ndcontact --> ndcontact
+nsubstratendiff + pdcontact --> pdcontact
+nsubstratendiff + highvoltndcontact --> highvoltndcontact
+nsubstratendiff + highvoltpdcontact --> highvoltpdcontact
+nsubstratendiff + capcontact --> capcontact
+nsubstratendiff + electrodecontact --> electrodecontact
+nsubstratendiff + collectorcontact --> collectorcontact
+nsubstratendiff + emittercontact --> emittercontact
+nsubstratendiff + pbasecontact --> pbasecontact
+nsubstratendiff + nbccdiffcontact --> nbccdiffcontact
+nsubstratendiff + psubstratepcontact --> psubstratepcontact
+nsubstratendiff + nsubstratencontact --> nsubstratencontact
+nsubstratendiff + psubstratepdiff --> psubstratepdiff
+nsubstratendiff + highvoltpsubcontact --> highvoltpsubcontact
+nsubstratendiff + highvoltnsubcontact --> highvoltnsubcontact
+nsubstratendiff + highvoltpsubdiff --> highvoltpsubdiff
+nsubstratendiff + highvoltnsubdiff --> highvoltnsubdiff
+nsubstratendiff + nplusdoping --> nplusdoping
+nsubstratendiff + pplusdoping --> pplusdoping
+--------------------------------------
+highvoltpsubcontact + nwell --> nsubstratencontact
+highvoltpsubcontact + highvoltnwell --> highvoltnsubcontact
+highvoltpsubcontact + polysilicon --> polysilicon
+highvoltpsubcontact + electrode --> electrode
+highvoltpsubcontact + capacitor --> capacitor
+highvoltpsubcontact + wellcapacitor --> wellcapacitor
+highvoltpsubcontact + ndiffusion --> ndiffusion
+highvoltpsubcontact + pdiffusion --> pdiffusion
+highvoltpsubcontact + highvoltndiffusion --> highvoltndiffusion
+highvoltpsubcontact + highvoltpdiffusion --> highvoltpdiffusion
+highvoltpsubcontact + ntransistor --> ntransistor
+highvoltpsubcontact + ptransistor --> ptransistor
+highvoltpsubcontact + entransistor --> entransistor
+highvoltpsubcontact + eptransistor --> eptransistor
+highvoltpsubcontact + doublentransistor --> doublentransistor
+highvoltpsubcontact + doubleptransistor --> doubleptransistor
+highvoltpsubcontact + highvoltntransistor --> highvoltntransistor
+highvoltpsubcontact + highvoltptransistor --> highvoltptransistor
+highvoltpsubcontact + collector --> collector
+highvoltpsubcontact + emitter --> emitter
+highvoltpsubcontact + pbase --> pbase
+highvoltpsubcontact + nbccdiffusion --> nbccdiffusion
+highvoltpsubcontact + polycontact --> polycontact
+highvoltpsubcontact + ndcontact --> ndcontact
+highvoltpsubcontact + pdcontact --> pdcontact
+highvoltpsubcontact + highvoltndcontact --> highvoltndcontact
+highvoltpsubcontact + highvoltpdcontact --> highvoltpdcontact
+highvoltpsubcontact + capcontact --> capcontact
+highvoltpsubcontact + electrodecontact --> electrodecontact
+highvoltpsubcontact + collectorcontact --> collectorcontact
+highvoltpsubcontact + emittercontact --> emittercontact
+highvoltpsubcontact + pbasecontact --> pbasecontact
+highvoltpsubcontact + nbccdiffcontact --> nbccdiffcontact
+highvoltpsubcontact + m2contact --> highvoltpsubdiff
+highvoltpsubcontact + psubstratepcontact --> psubstratepcontact
+highvoltpsubcontact + nsubstratencontact --> nsubstratencontact
+highvoltpsubcontact + psubstratepdiff --> psubstratepdiff
+highvoltpsubcontact + nsubstratendiff --> nsubstratendiff
+highvoltpsubcontact + highvoltnsubcontact --> highvoltnsubcontact
+highvoltpsubcontact + highvoltnsubdiff --> highvoltnsubdiff
+highvoltpsubcontact + nplusdoping --> nplusdoping
+highvoltpsubcontact + pplusdoping --> pplusdoping
+highvoltpsubcontact + genericcontact --> highvoltpsubdiff
+--------------------------------------
+highvoltnsubcontact + pwell --> psubstratepcontact
+highvoltnsubcontact + highvoltpwell --> highvoltpsubcontact
+highvoltnsubcontact + polysilicon --> polysilicon
+highvoltnsubcontact + electrode --> electrode
+highvoltnsubcontact + capacitor --> capacitor
+highvoltnsubcontact + wellcapacitor --> wellcapacitor
+highvoltnsubcontact + ndiffusion --> ndiffusion
+highvoltnsubcontact + pdiffusion --> pdiffusion
+highvoltnsubcontact + highvoltndiffusion --> highvoltndiffusion
+highvoltnsubcontact + highvoltpdiffusion --> highvoltpdiffusion
+highvoltnsubcontact + ntransistor --> ntransistor
+highvoltnsubcontact + ptransistor --> ptransistor
+highvoltnsubcontact + entransistor --> entransistor
+highvoltnsubcontact + eptransistor --> eptransistor
+highvoltnsubcontact + doublentransistor --> doublentransistor
+highvoltnsubcontact + doubleptransistor --> doubleptransistor
+highvoltnsubcontact + highvoltntransistor --> highvoltntransistor
+highvoltnsubcontact + highvoltptransistor --> highvoltptransistor
+highvoltnsubcontact + collector --> collector
+highvoltnsubcontact + emitter --> emitter
+highvoltnsubcontact + pbase --> pbase
+highvoltnsubcontact + nbccdiffusion --> nbccdiffusion
+highvoltnsubcontact + polycontact --> polycontact
+highvoltnsubcontact + ndcontact --> ndcontact
+highvoltnsubcontact + pdcontact --> pdcontact
+highvoltnsubcontact + highvoltndcontact --> highvoltndcontact
+highvoltnsubcontact + highvoltpdcontact --> highvoltpdcontact
+highvoltnsubcontact + capcontact --> capcontact
+highvoltnsubcontact + electrodecontact --> electrodecontact
+highvoltnsubcontact + collectorcontact --> collectorcontact
+highvoltnsubcontact + emittercontact --> emittercontact
+highvoltnsubcontact + pbasecontact --> pbasecontact
+highvoltnsubcontact + nbccdiffcontact --> nbccdiffcontact
+highvoltnsubcontact + m2contact --> highvoltnsubdiff
+highvoltnsubcontact + psubstratepcontact --> psubstratepcontact
+highvoltnsubcontact + nsubstratencontact --> nsubstratencontact
+highvoltnsubcontact + psubstratepdiff --> psubstratepdiff
+highvoltnsubcontact + nsubstratendiff --> nsubstratendiff
+highvoltnsubcontact + highvoltpsubcontact --> highvoltpsubcontact
+highvoltnsubcontact + highvoltpsubdiff --> highvoltpsubdiff
+highvoltnsubcontact + nplusdoping --> nplusdoping
+highvoltnsubcontact + pplusdoping --> pplusdoping
+highvoltnsubcontact + genericcontact --> highvoltnsubdiff
+--------------------------------------
+highvoltpsubdiff + nwell --> nsubstratendiff
+highvoltpsubdiff + highvoltnwell --> highvoltnsubdiff
+highvoltpsubdiff + polysilicon --> polysilicon
+highvoltpsubdiff + electrode --> electrode
+highvoltpsubdiff + capacitor --> capacitor
+highvoltpsubdiff + wellcapacitor --> wellcapacitor
+highvoltpsubdiff + ndiffusion --> ndiffusion
+highvoltpsubdiff + pdiffusion --> pdiffusion
+highvoltpsubdiff + highvoltndiffusion --> highvoltndiffusion
+highvoltpsubdiff + highvoltpdiffusion --> highvoltpdiffusion
+highvoltpsubdiff + ntransistor --> ntransistor
+highvoltpsubdiff + ptransistor --> ptransistor
+highvoltpsubdiff + entransistor --> entransistor
+highvoltpsubdiff + eptransistor --> eptransistor
+highvoltpsubdiff + doublentransistor --> doublentransistor
+highvoltpsubdiff + doubleptransistor --> doubleptransistor
+highvoltpsubdiff + highvoltntransistor --> highvoltntransistor
+highvoltpsubdiff + highvoltptransistor --> highvoltptransistor
+highvoltpsubdiff + collector --> collector
+highvoltpsubdiff + emitter --> emitter
+highvoltpsubdiff + pbase --> pbase
+highvoltpsubdiff + nbccdiffusion --> nbccdiffusion
+highvoltpsubdiff + polycontact --> polycontact
+highvoltpsubdiff + ndcontact --> ndcontact
+highvoltpsubdiff + pdcontact --> pdcontact
+highvoltpsubdiff + highvoltndcontact --> highvoltndcontact
+highvoltpsubdiff + highvoltpdcontact --> highvoltpdcontact
+highvoltpsubdiff + capcontact --> capcontact
+highvoltpsubdiff + electrodecontact --> electrodecontact
+highvoltpsubdiff + collectorcontact --> collectorcontact
+highvoltpsubdiff + emittercontact --> emittercontact
+highvoltpsubdiff + pbasecontact --> pbasecontact
+highvoltpsubdiff + nbccdiffcontact --> nbccdiffcontact
+highvoltpsubdiff + psubstratepcontact --> psubstratepcontact
+highvoltpsubdiff + nsubstratencontact --> nsubstratencontact
+highvoltpsubdiff + psubstratepdiff --> psubstratepdiff
+highvoltpsubdiff + nsubstratendiff --> nsubstratendiff
+highvoltpsubdiff + highvoltpsubcontact --> highvoltpsubcontact
+highvoltpsubdiff + highvoltnsubcontact --> highvoltnsubcontact
+highvoltpsubdiff + highvoltnsubdiff --> highvoltnsubdiff
+highvoltpsubdiff + nplusdoping --> nplusdoping
+highvoltpsubdiff + pplusdoping --> pplusdoping
+--------------------------------------
+highvoltnsubdiff + pwell --> psubstratepdiff
+highvoltnsubdiff + highvoltpwell --> highvoltpsubdiff
+highvoltnsubdiff + polysilicon --> polysilicon
+highvoltnsubdiff + electrode --> electrode
+highvoltnsubdiff + capacitor --> capacitor
+highvoltnsubdiff + wellcapacitor --> wellcapacitor
+highvoltnsubdiff + ndiffusion --> ndiffusion
+highvoltnsubdiff + pdiffusion --> pdiffusion
+highvoltnsubdiff + highvoltndiffusion --> highvoltndiffusion
+highvoltnsubdiff + highvoltpdiffusion --> highvoltpdiffusion
+highvoltnsubdiff + ntransistor --> ntransistor
+highvoltnsubdiff + ptransistor --> ptransistor
+highvoltnsubdiff + entransistor --> entransistor
+highvoltnsubdiff + eptransistor --> eptransistor
+highvoltnsubdiff + doublentransistor --> doublentransistor
+highvoltnsubdiff + doubleptransistor --> doubleptransistor
+highvoltnsubdiff + highvoltntransistor --> highvoltntransistor
+highvoltnsubdiff + highvoltptransistor --> highvoltptransistor
+highvoltnsubdiff + collector --> collector
+highvoltnsubdiff + emitter --> emitter
+highvoltnsubdiff + pbase --> pbase
+highvoltnsubdiff + nbccdiffusion --> nbccdiffusion
+highvoltnsubdiff + polycontact --> polycontact
+highvoltnsubdiff + ndcontact --> ndcontact
+highvoltnsubdiff + pdcontact --> pdcontact
+highvoltnsubdiff + highvoltndcontact --> highvoltndcontact
+highvoltnsubdiff + highvoltpdcontact --> highvoltpdcontact
+highvoltnsubdiff + capcontact --> capcontact
+highvoltnsubdiff + electrodecontact --> electrodecontact
+highvoltnsubdiff + collectorcontact --> collectorcontact
+highvoltnsubdiff + emittercontact --> emittercontact
+highvoltnsubdiff + pbasecontact --> pbasecontact
+highvoltnsubdiff + nbccdiffcontact --> nbccdiffcontact
+highvoltnsubdiff + psubstratepcontact --> psubstratepcontact
+highvoltnsubdiff + nsubstratencontact --> nsubstratencontact
+highvoltnsubdiff + psubstratepdiff --> psubstratepdiff
+highvoltnsubdiff + nsubstratendiff --> nsubstratendiff
+highvoltnsubdiff + highvoltpsubcontact --> highvoltpsubcontact
+highvoltnsubdiff + highvoltnsubcontact --> highvoltnsubcontact
+highvoltnsubdiff + highvoltpsubdiff --> highvoltpsubdiff
+highvoltnsubdiff + nplusdoping --> nplusdoping
+highvoltnsubdiff + pplusdoping --> pplusdoping
+--------------------------------------
+nplusdoping + polysilicon --> polysilicon
+nplusdoping + electrode --> electrode
+nplusdoping + capacitor --> capacitor
+nplusdoping + wellcapacitor --> wellcapacitor
+nplusdoping + ndiffusion --> ndiffusion
+nplusdoping + pdiffusion --> pdiffusion
+nplusdoping + highvoltndiffusion --> highvoltndiffusion
+nplusdoping + highvoltpdiffusion --> highvoltpdiffusion
+nplusdoping + ntransistor --> ntransistor
+nplusdoping + ptransistor --> ptransistor
+nplusdoping + entransistor --> entransistor
+nplusdoping + eptransistor --> eptransistor
+nplusdoping + doublentransistor --> doublentransistor
+nplusdoping + doubleptransistor --> doubleptransistor
+nplusdoping + highvoltntransistor --> highvoltntransistor
+nplusdoping + highvoltptransistor --> highvoltptransistor
+nplusdoping + collector --> collector
+nplusdoping + emitter --> emitter
+nplusdoping + pbase --> pbase
+nplusdoping + nbccdiffusion --> nbccdiffusion
+nplusdoping + polycontact --> polycontact
+nplusdoping + ndcontact --> ndcontact
+nplusdoping + pdcontact --> pdcontact
+nplusdoping + highvoltndcontact --> highvoltndcontact
+nplusdoping + highvoltpdcontact --> highvoltpdcontact
+nplusdoping + capcontact --> capcontact
+nplusdoping + electrodecontact --> electrodecontact
+nplusdoping + collectorcontact --> collectorcontact
+nplusdoping + emittercontact --> emittercontact
+nplusdoping + pbasecontact --> pbasecontact
+nplusdoping + nbccdiffcontact --> nbccdiffcontact
+nplusdoping + psubstratepcontact --> psubstratepcontact
+nplusdoping + nsubstratencontact --> nsubstratencontact
+nplusdoping + psubstratepdiff --> psubstratepdiff
+nplusdoping + nsubstratendiff --> nsubstratendiff
+nplusdoping + highvoltpsubcontact --> highvoltpsubcontact
+nplusdoping + highvoltnsubcontact --> highvoltnsubcontact
+nplusdoping + highvoltpsubdiff --> highvoltpsubdiff
+nplusdoping + highvoltnsubdiff --> highvoltnsubdiff
+nplusdoping + pplusdoping --> pplusdoping
+--------------------------------------
+pplusdoping + polysilicon --> polysilicon
+pplusdoping + electrode --> electrode
+pplusdoping + capacitor --> capacitor
+pplusdoping + wellcapacitor --> wellcapacitor
+pplusdoping + ndiffusion --> ndiffusion
+pplusdoping + pdiffusion --> pdiffusion
+pplusdoping + highvoltndiffusion --> highvoltndiffusion
+pplusdoping + highvoltpdiffusion --> highvoltpdiffusion
+pplusdoping + ntransistor --> ntransistor
+pplusdoping + ptransistor --> ptransistor
+pplusdoping + entransistor --> entransistor
+pplusdoping + eptransistor --> eptransistor
+pplusdoping + doublentransistor --> doublentransistor
+pplusdoping + doubleptransistor --> doubleptransistor
+pplusdoping + highvoltntransistor --> highvoltntransistor
+pplusdoping + highvoltptransistor --> highvoltptransistor
+pplusdoping + collector --> collector
+pplusdoping + emitter --> emitter
+pplusdoping + pbase --> pbase
+pplusdoping + nbccdiffusion --> nbccdiffusion
+pplusdoping + polycontact --> polycontact
+pplusdoping + ndcontact --> ndcontact
+pplusdoping + pdcontact --> pdcontact
+pplusdoping + highvoltndcontact --> highvoltndcontact
+pplusdoping + highvoltpdcontact --> highvoltpdcontact
+pplusdoping + capcontact --> capcontact
+pplusdoping + electrodecontact --> electrodecontact
+pplusdoping + collectorcontact --> collectorcontact
+pplusdoping + emittercontact --> emittercontact
+pplusdoping + pbasecontact --> pbasecontact
+pplusdoping + nbccdiffcontact --> nbccdiffcontact
+pplusdoping + psubstratepcontact --> psubstratepcontact
+pplusdoping + nsubstratencontact --> nsubstratencontact
+pplusdoping + psubstratepdiff --> psubstratepdiff
+pplusdoping + nsubstratendiff --> nsubstratendiff
+pplusdoping + highvoltpsubcontact --> highvoltpsubcontact
+pplusdoping + highvoltnsubcontact --> highvoltnsubcontact
+pplusdoping + highvoltpsubdiff --> highvoltpsubdiff
+pplusdoping + highvoltnsubdiff --> highvoltnsubdiff
+pplusdoping + nplusdoping --> nplusdoping
+--------------------------------------
+Paint: metal1
+=======================================
+metal1 + polycontact --> polycontact
+metal1 + ndcontact --> ndcontact
+metal1 + pdcontact --> pdcontact
+metal1 + highvoltndcontact --> highvoltndcontact
+metal1 + highvoltpdcontact --> highvoltpdcontact
+metal1 + capcontact --> capcontact
+metal1 + electrodecontact --> electrodecontact
+metal1 + collectorcontact --> collectorcontact
+metal1 + emittercontact --> emittercontact
+metal1 + pbasecontact --> pbasecontact
+metal1 + nbccdiffcontact --> nbccdiffcontact
+metal1 + m2contact --> m2contact
+metal1 + psubstratepcontact --> psubstratepcontact
+metal1 + nsubstratencontact --> nsubstratencontact
+metal1 + highvoltpsubcontact --> highvoltpsubcontact
+metal1 + highvoltnsubcontact --> highvoltnsubcontact
+metal1 + genericcontact --> genericcontact
+--------------------------------------
+m2contact + polycontact --> polycontact
+m2contact + ndcontact --> ndcontact
+m2contact + pdcontact --> pdcontact
+m2contact + highvoltndcontact --> highvoltndcontact
+m2contact + highvoltpdcontact --> highvoltpdcontact
+m2contact + capcontact --> capcontact
+m2contact + electrodecontact --> electrodecontact
+m2contact + collectorcontact --> collectorcontact
+m2contact + emittercontact --> emittercontact
+m2contact + pbasecontact --> pbasecontact
+m2contact + nbccdiffcontact --> nbccdiffcontact
+m2contact + m3contact --> metal1
+m2contact + psubstratepcontact --> psubstratepcontact
+m2contact + nsubstratencontact --> nsubstratencontact
+m2contact + highvoltpsubcontact --> highvoltpsubcontact
+m2contact + highvoltnsubcontact --> highvoltnsubcontact
+m2contact + genericcontact --> genericcontact
+m2contact + pad --> metal1
+--------------------------------------
+genericcontact + polycontact --> polycontact
+genericcontact + ndcontact --> ndcontact
+genericcontact + pdcontact --> pdcontact
+genericcontact + highvoltndcontact --> highvoltndcontact
+genericcontact + highvoltpdcontact --> highvoltpdcontact
+genericcontact + capcontact --> capcontact
+genericcontact + electrodecontact --> electrodecontact
+genericcontact + collectorcontact --> collectorcontact
+genericcontact + emittercontact --> emittercontact
+genericcontact + pbasecontact --> pbasecontact
+genericcontact + nbccdiffcontact --> nbccdiffcontact
+genericcontact + m2contact --> m2contact
+genericcontact + psubstratepcontact --> psubstratepcontact
+genericcontact + nsubstratencontact --> nsubstratencontact
+genericcontact + highvoltpsubcontact --> highvoltpsubcontact
+genericcontact + highvoltnsubcontact --> highvoltnsubcontact
+--------------------------------------
+Paint: metal2
+=======================================
+metal2 + m2contact --> m2contact
+metal2 + m3contact --> m3contact
+metal2 + pad --> pad
+--------------------------------------
+m3contact + m2contact --> m2contact
+m3contact + pad --> pad
+--------------------------------------
+pad + m3contact --> m3contact
+--------------------------------------
+Paint: metal3
+=======================================
+metal3 + m3contact --> m3contact
+--------------------------------------
+Paint: oxide
+=======================================
+substrateopen + pdiffusionstop --> pdiffusionstop
+substrateopen + glass --> glass
+--------------------------------------
+pdiffusionstop + substrateopen --> substrateopen
+pdiffusionstop + glass --> glass
+--------------------------------------
+glass + substrateopen --> substrateopen
+glass + pdiffusionstop --> pdiffusionstop
+--------------------------------------
+Erase: designRuleCheck
+=======================================
+Erase: designRuleError
+=======================================
+error_p - error_ps --> space
+--------------------------------------
+error_s - error_ps --> space
+--------------------------------------
+error_ps - error_p --> error_s
+error_ps - error_s --> error_p
+--------------------------------------
+Erase: mhint
+=======================================
+Erase: fhint
+=======================================
+Erase: rhint
+=======================================
+Erase: well
+=======================================
+Erase: implant
+=======================================
+Erase: active
+=======================================
+capacitor - polysilicon --> electrode
+capacitor - electrode --> polysilicon
+--------------------------------------
+wellcapacitor - capwell --> ntransistor
+wellcapacitor - polysilicon --> ndiffusion
+wellcapacitor - ndiffusion --> polysilicon
+--------------------------------------
+ntransistor - polysilicon --> ndiffusion
+ntransistor - ndiffusion --> polysilicon
+ntransistor - highvoltndiffusion --> polysilicon
+--------------------------------------
+ptransistor - polysilicon --> pdiffusion
+ptransistor - pdiffusion --> polysilicon
+ptransistor - highvoltpdiffusion --> polysilicon
+--------------------------------------
+entransistor - electrode --> ndiffusion
+entransistor - ndiffusion --> electrode
+--------------------------------------
+eptransistor - electrode --> pdiffusion
+eptransistor - pdiffusion --> electrode
+--------------------------------------
+doublentransistor - polysilicon --> entransistor
+doublentransistor - electrode --> ntransistor
+doublentransistor - ntransistor --> electrode
+doublentransistor - entransistor --> polysilicon
+--------------------------------------
+doubleptransistor - polysilicon --> eptransistor
+doubleptransistor - electrode --> ptransistor
+doubleptransistor - ptransistor --> electrode
+doubleptransistor - eptransistor --> polysilicon
+--------------------------------------
+highvoltntransistor - electrode --> highvoltndiffusion
+highvoltntransistor - highvoltndiffusion --> electrode
+--------------------------------------
+highvoltptransistor - electrode --> highvoltpdiffusion
+highvoltptransistor - highvoltpdiffusion --> electrode
+--------------------------------------
+polycontact - polysilicon --> space
+polycontact - metal1 --> polysilicon
+--------------------------------------
+ndcontact - ndiffusion --> space
+ndcontact - metal1 --> ndiffusion
+--------------------------------------
+pdcontact - pdiffusion --> space
+pdcontact - metal1 --> pdiffusion
+--------------------------------------
+highvoltndcontact - highvoltndiffusion --> space
+highvoltndcontact - metal1 --> highvoltndiffusion
+--------------------------------------
+highvoltpdcontact - highvoltpdiffusion --> space
+highvoltpdcontact - metal1 --> highvoltpdiffusion
+--------------------------------------
+capcontact - capacitor --> space
+capcontact - metal1 --> capacitor
+--------------------------------------
+electrodecontact - electrode --> space
+electrodecontact - metal1 --> electrode
+--------------------------------------
+collectorcontact - metal1 --> collector
+collectorcontact - collector --> space
+--------------------------------------
+emittercontact - metal1 --> emitter
+emittercontact - emitter --> space
+--------------------------------------
+pbasecontact - metal1 --> pbase
+pbasecontact - pbase --> space
+--------------------------------------
+nbccdiffcontact - metal1 --> nbccdiffusion
+nbccdiffcontact - nbccdiffusion --> space
+--------------------------------------
+psubstratepcontact - metal1 --> psubstratepdiff
+psubstratepcontact - psubstratepdiff --> space
+--------------------------------------
+nsubstratencontact - metal1 --> nsubstratendiff
+nsubstratencontact - nsubstratendiff --> space
+--------------------------------------
+highvoltpsubcontact - metal1 --> highvoltpsubdiff
+highvoltpsubcontact - highvoltpsubdiff --> space
+--------------------------------------
+highvoltnsubcontact - metal1 --> highvoltnsubdiff
+highvoltnsubcontact - highvoltnsubdiff --> space
+--------------------------------------
+Erase: metal1
+=======================================
+m2contact - metal1 --> space
+m2contact - metal2 --> metal1
+--------------------------------------
+Erase: metal2
+=======================================
+m3contact - metal2 --> space
+m3contact - metal3 --> metal2
+--------------------------------------
+Erase: metal3
+=======================================
+Erase: oxide
+=======================================

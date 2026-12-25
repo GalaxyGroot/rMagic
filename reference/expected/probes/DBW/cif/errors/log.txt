@@ -1,0 +1,77 @@
+exit: 0
+
+Magic 8.3 revision 717 - Compiled on Wed Dec 23 16:23:03 PST 2026.
+Starting magic under Tcl interpreter
+Using the terminal as the console.
+Using NULL graphics device.
+Input style lambda=1.0(gen): scaleFactor=100, multiplier=1
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+The following types are not handled by extraction and will be treated as non-electrical types:
+    bccdiffusion substrateopen glass 
+Processing system .magicrc file
+Switching to WIRING tool.
+Switching to NETLIST tool.
+Switching to PICK tool.
+Switching to BOX tool.
+Loading "<TMP>/probe.tcl" from command line.
+Cell tut11a read from current working directory
+CIF commands have the form ":cif option", where option is one of:
+    arealabels yes|no	enable/disable us of area label extension
+    coverage layer		print area coverage of indicated layer
+    drccheck [yes|no]	mark all cells as needing DRC checking
+    help		print this help information
+    idcell yes|no	enable/disable use of cell ID extension
+    istyle [style]	change style for reading CIF to style
+    lambda in|out	show microns per lambda for the current style
+    limit [value]	limit internal grid subdivision by scalefactor value
+    ostyle [style]	change style for writing CIF to style
+    paint ciflayer magiclayer [cellname]
+			generate CIF and paint into cell
+    prefix [path]	prepend path to cell names in CIF output
+    read file		read CIF from "file" into edit cell
+    rescale [yes|no]	allow/disallow rescaling of internal grid
+    scale in|out	show microns per internal units for the current style
+    see layer		display CIF layer under box
+    statistics		print out statistics for CIF generator
+    warning [option]	set warning display options
+    write file		output CIF for the window's root cell to "file"
+    flat file		output flattened CIF for the window's root cell to "file"
+    polygon subcells [yes|no]
+			put non-Manhattan polygons in subcells
+    unfracture [yes|no]
+			optimize non-Manhattan geometry
+If no option is given, CIF is output for the root cell.
+== {cif bogus} -> 0 {}
+== {cif read} -> 0 {}
+== {cif read nosuchfile} -> 0 {}
+The current style is "lambda=1.0(gen)".
+The CIF output styles are: lambda=1.0(gen), lambda=1.0(nwell), lambda=1.0(pwell), lambda=0.8(gen), lambda=0.6(gen), lambda=0.6(nwell), lambda=0.6(pwell), plot.
+== {cif ostyle nosuchstyle} -> 0 {}
+== {cif paint NOSUCH m1} -> 0 {}
+== dump box values -> 0 {}
+== dump cellname list self -> 0 tut11a
+== dump lsort [cellname list allcells] -> 0 {(UNNAMED) tut11a tut11b tut11c}
+== dump cellname list window -> 0 tut11a
+== dump what -list -> 0 {{} {} {}}
+== dump drc list count total -> 0 0
+== dump windownames -> 0 0
+Writing 'tut11a'
+Writing 'tut11b'
+Cell tut11b read from current working directory
+Writing 'tut11c'
+Cell tut11c read from current working directory
+Writing 'tut11d'
+Cell tut11d read from current working directory
+== dump writeall force -> 0 {}
+"bogus" isn't a valid cif option.
+Wrong arguments in "cif read" command:
+    :cif read file		read CIF from "file" into edit cell
+Try ":cif help" for more help.
+Cannot open nosuchfile.cif to read CIF.
+"nosuchstyle" is not one of the CIF output styles Magic knows.
+Use the box to select the area in which you want to paint CIF.
+Box tool must be present

@@ -1,0 +1,67 @@
+exit: 0
+
+Magic 8.3 revision 717 - Compiled on Wed Dec 23 16:23:03 PST 2026.
+Starting magic under Tcl interpreter
+Using the terminal as the console.
+Using NULL graphics device.
+Input style lambda=1.0(gen): scaleFactor=100, multiplier=1
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+The following types are not handled by extraction and will be treated as non-electrical types:
+    bccdiffusion substrateopen glass 
+Processing system .magicrc file
+Switching to WIRING tool.
+Switching to NETLIST tool.
+Switching to PICK tool.
+Switching to BOX tool.
+Loading "<TMP>/probe.tcl" from command line.
+Cell tut7b read from current working directory
+Channel end constant is 1.000000
+== {route end} -> 0 {}
+Channel end constant is 2.000000
+== {route end 2} -> 0 {}
+Minimum jog length is 1
+== {route jog} -> 0 {}
+Minimum jog length is 4
+== {route jog 4} -> 0 {}
+Obstacle constant is 0.700000
+== {route obstacle} -> 0 {}
+Obstacle constant is 3.000000
+== {route obstacle 3} -> 0 {}
+Steady net constant is 1
+== {route steady} -> 0 {}
+Steady net constant is 2
+== {route steady 2} -> 0 {}
+Via limit is 2
+== {route vias} -> 0 {}
+Via limit is 1
+== {route vias 1} -> 0 {}
+== {route viamin} -> 0 {}
+Router parameter settings:
+   Channel end constant... 2.000000
+   Metal maximization..... on
+   Minimum jog length..... 4
+   Net list............... "(null)"
+   Obstacle constant...... 3.000000
+   Steady net constant.... 2
+   Via limit.............. 1
+   Maze route stems....... no
+== {route settings} -> 0 {}
+== dump box values -> 0 {}
+== dump cellname list self -> 0 tut7b
+== dump lsort [cellname list allcells] -> 0 {(UNNAMED) tut7b tut7c}
+== dump cellname list window -> 0 tut7b
+== dump what -list -> 0 {{} {} {}}
+== dump drc list count total -> 0 0
+== dump windownames -> 0 0
+Writing 'tut7b'
+Writing 'tut7c'
+Cell tut7c read from current working directory
+Processing timestamp mismatches.
+Timestamp mismatches found in these cells: tut7c.
+== dump writeall force -> 0 {}
+Box must be present
+Box tool must be present

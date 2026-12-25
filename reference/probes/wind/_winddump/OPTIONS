@@ -1,0 +1,1 @@
+smoke (debug command)	usage	smoke.tcl	raw function addresses printed without 0x (masked)

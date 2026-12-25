@@ -1,0 +1,44 @@
+magic
+tech scmos
+timestamp 1798092425
+<< checkpaint >>
+rect -214 -314 214 114
+<< polysilicon >>
+rect 200 -42 201 -22
+rect 203 -113 207 -111
+rect 200 -129 207 -127
+rect 200 -154 207 -143
+rect 200 -159 207 -157
+rect 200 -175 207 -173
+<< metal1 >>
+rect 214 -28 224 -24
+rect 200 -32 224 -28
+rect 214 -35 224 -32
+rect 200 -109 202 -46
+<< polycontact >>
+rect 200 -46 203 -42
+rect 200 -113 203 -109
+use tut11b  bit_0
+timestamp 552706284
+transform 0 1 190 -1 0 -62
+box -40 -60 137 0
+use tut11c  bit_1
+timestamp 552706284
+transform 0 1 136 -1 0 -62
+box -40 -60 137 0
+use tut11b  bit_2
+timestamp 552706284
+transform 0 1 82 -1 0 -62
+box -40 -60 137 0
+use tut11c  bit_3
+timestamp 552706284
+transform 0 1 28 -1 0 -62
+box -40 -60 137 0
+<< labels >>
+rlabel metal1 224 -35 224 -24 7 hold
+rlabel polysilicon 207 -113 207 -111 7 phi1
+rlabel polysilicon 207 -129 207 -127 7 phi1_b
+rlabel polysilicon 207 -159 207 -157 7 phi2
+rlabel polysilicon 207 -175 207 -173 7 phi2_b
+rlabel polysilicon 202 -143 202 -143 1 RESET_B
+<< end >>

@@ -1,0 +1,3 @@
+(no option)	usage,doc	noarg.tcl	
+filename	usage,doc,c	filename.tcl	
+errors	c	errors.tcl	

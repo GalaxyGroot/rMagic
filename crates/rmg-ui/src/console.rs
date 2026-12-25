@@ -1,0 +1,428 @@
+// SPDX-License-Identifier: MIT
+//! The console (P5-5): replaces Magic's Tk console (tkcon, `console.tcl`, `tkshell.tcl`,
+//! wrapper.tcl's "Window Command Entry").
+//!
+//! - A log of everything Magic prints (`TxPrintf` / `puts` normal, `TxError` / `puts stderr`
+//!   red), the commands typed and their results (errors red).
+//! - A command line: Enter runs it as Tcl (Magic's commands are Tcl commands); a command
+//!   that is not complete yet (`info complete`) continues on the next line. Up/Down walk
+//!   the history, Tab completes command names (first word) and file names (other words).
+//! - Its own window ("rMagic console"), as tkcon is a window of its own; closing it hides
+//!   it (Options ▸ Window Command Entry or `:` in the layout shows it again).
+//! - Interactive macros (`:` in the default .magicrc) put their text on the command line
+//!   and focus it, as Magic's Tk driver does; the command then runs with Magic's pointer in
+//!   the window the key was pressed in. Escape returns to the layout.
+
+use eframe::egui;
+use rmg_core::{Magic, Stream};
+
+/// Kind of a log line.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Kind {
+    /// a command typed by the user
+    Cmd,
+    /// stdout
+    Out,
+    /// stderr
+    Err,
+    /// a command's result
+    Result,
+    /// a command's error
+    Error,
+}
+
+/// Lines kept in the log.
+const MAX_LINES: usize = 5000;
+
+/// Where a command came from: the window and point of an interactive macro.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Point {
+    /// Magic window id
+    pub wid: i32,
+    /// window pixels, y up
+    pub x: i32,
+    /// window pixels, y up
+    pub y: i32,
+}
+
+/// The console state.
+#[derive(Default)]
+pub struct Console {
+    /// shown
+    pub show: bool,
+    log: Vec<(Kind, String)>,
+    line: String,
+    /// lines of a command that is not complete yet
+    pending: String,
+    history: Vec<String>,
+    /// position while walking the history (None = editing a new line)
+    hist_pos: Option<usize>,
+    /// give the command line the keyboard focus next frame
+    focus: bool,
+    /// raise the console window next frame
+    pub raise: bool,
+    /// the window an interactive macro came from
+    point: Option<Point>,
+    /// scroll the log to the end next frame
+    scroll: bool,
+}
+
+/// What the console asks the app to do after a frame.
+#[derive(Debug, Default, PartialEq, Eq)]
+pub struct Outcome {
+    /// a command ran (the app refreshes title, palette, ...)
+    pub ran: Option<String>,
+    /// give the keyboard back to the layout
+    pub leave: bool,
+}
+
+impl Console {
+    /// A console, shown or hidden.
+    pub fn new(show: bool) -> Console {
+        Console {
+            show,
+            ..Default::default()
+        }
+    }
+
+    /// The log's last `n` lines and the command line being typed (replay checks).
+    pub fn text(&self, n: usize) -> String {
+        let start = self.log.len().saturating_sub(n);
+        let mut t: Vec<&str> = self.log[start..].iter().map(|(_, l)| l.as_str()).collect();
+        t.push(&self.line);
+        t.join("\n")
+    }
+
+    /// Add text to the log, one entry per line.
+    pub fn push(&mut self, kind: Kind, text: &str) {
+        let text = text.strip_suffix('\n').unwrap_or(text);
+        for l in text.split('\n') {
+            self.log.push((kind, l.to_string()));
+        }
+        if self.log.len() > MAX_LINES {
+            let cut = self.log.len() - MAX_LINES;
+            self.log.drain(..cut);
+        }
+        self.scroll = true;
+    }
+
+    /// Move Magic's collected output into the log.
+    pub fn collect(&mut self, magic: &Magic) {
+        for (s, t) in magic.take_output() {
+            self.push(
+                if s == Stream::Err {
+                    Kind::Err
+                } else {
+                    Kind::Out
+                },
+                &t,
+            );
+        }
+    }
+
+    /// An interactive macro: show the console, put `text` on the command line, focus it.
+    pub fn interactive(&mut self, text: &str, point: Point) {
+        self.show = true;
+        self.line = text.to_string();
+        self.point = Some(point);
+        self.focus = true;
+        self.raise = true;
+    }
+
+    /// Give the command line the keyboard (e.g. Window Command Entry).
+    pub fn focus(&mut self) {
+        self.show = true;
+        self.focus = true;
+        self.raise = true;
+    }
+
+    /// Run one complete command: echo it, run it (with the macro's point, if any), log
+    /// output and result.
+    pub fn run(&mut self, magic: &Magic, cmd: &str) {
+        self.push(Kind::Cmd, &format!("% {cmd}"));
+        if let Some(p) = self.point.take() {
+            let _ = magic.run(move || rmg_driver::set_point(p.wid, p.x, p.y));
+        }
+        let r = magic.eval(cmd);
+        self.collect(magic);
+        match r {
+            Ok(r) if r.ok() => {
+                if !r.result.is_empty() {
+                    self.push(Kind::Result, &r.result);
+                }
+            }
+            Ok(r) => self.push(Kind::Error, &r.result),
+            Err(e) => self.push(Kind::Error, &e.to_string()),
+        }
+        if self.history.last().map(String::as_str) != Some(cmd) {
+            self.history.push(cmd.to_string());
+        }
+    }
+
+    /// Draw the console (in a bottom panel). Returns what happened.
+    pub fn ui(&mut self, ui: &mut egui::Ui, magic: &Magic) -> Outcome {
+        let mut out = Outcome::default();
+        self.collect(magic);
+        let row = ui.text_style_height(&egui::TextStyle::Monospace);
+        let log_h = (ui.available_height() - row - 16.0).max(row);
+        let scroll = std::mem::take(&mut self.scroll);
+        let mut area = egui::ScrollArea::vertical();
+        if scroll {
+            // new text: show the end (stick_to_bottom keeps it there while at the end)
+            let spacing = ui.spacing().item_spacing.y;
+            area = area.vertical_scroll_offset(self.log.len() as f32 * (row + spacing));
+        }
+        area.max_height(log_h)
+            .auto_shrink([false, false])
+            .stick_to_bottom(true)
+            .show_rows(ui, row, self.log.len(), |ui, range| {
+                for (k, t) in &self.log[range] {
+                    let color = match k {
+                        Kind::Err | Kind::Error => egui::Color32::from_rgb(200, 30, 30),
+                        Kind::Cmd => ui.visuals().strong_text_color(),
+                        Kind::Result => egui::Color32::from_rgb(20, 90, 180),
+                        Kind::Out => ui.visuals().text_color(),
+                    };
+                    ui.add(
+                        egui::Label::new(egui::RichText::new(t).monospace().color(color))
+                            .selectable(true),
+                    );
+                }
+            });
+        ui.horizontal(|ui| {
+            let prompt = if !self.pending.is_empty() {
+                ">"
+            } else if self.point.is_some() {
+                ":"
+            } else {
+                "%"
+            };
+            ui.label(egui::RichText::new(prompt).monospace());
+            let id = egui::Id::unique("rmg-console-line");
+            // Tab and the arrows are ours, not egui's focus navigation
+            let focused = ui.memory(|m| m.has_focus(id));
+            let (tab, up, down, esc, enter) = ui.input_mut(|i| {
+                if !focused {
+                    return (false, false, false, false, false);
+                }
+                (
+                    i.consume_key(egui::Modifiers::NONE, egui::Key::Tab),
+                    i.consume_key(egui::Modifiers::NONE, egui::Key::ArrowUp),
+                    i.consume_key(egui::Modifiers::NONE, egui::Key::ArrowDown),
+                    i.consume_key(egui::Modifiers::NONE, egui::Key::Escape),
+                    i.key_pressed(egui::Key::Enter),
+                )
+            });
+            if up || down {
+                self.walk_history(up);
+            }
+            if tab {
+                self.complete(magic);
+            }
+            let edit = egui::TextEdit::singleline(&mut self.line)
+                .id(id)
+                .font(egui::TextStyle::Monospace)
+                .desired_width(f32::INFINITY)
+                .lock_focus(true);
+            let r = ui.add(edit);
+            if self.focus {
+                r.request_focus();
+                if let Some(mut st) = egui::TextEdit::load_state(ui.ctx(), id) {
+                    let end = egui::text::CCursor::new(self.line.chars().count());
+                    st.cursor
+                        .set_char_range(Some(egui::text::CCursorRange::one(end)));
+                    st.store(ui.ctx(), id);
+                }
+                self.focus = false;
+            }
+            if esc {
+                self.point = None;
+                r.surrender_focus();
+                out.leave = true;
+            }
+            if enter && (r.lost_focus() || r.has_focus()) {
+                let line = std::mem::take(&mut self.line);
+                let cmd = if self.pending.is_empty() {
+                    line
+                } else {
+                    format!("{}\n{line}", self.pending)
+                };
+                self.hist_pos = None;
+                if cmd.trim().is_empty() {
+                    self.pending.clear();
+                } else if complete(magic, &cmd) {
+                    self.pending.clear();
+                    self.run(magic, &cmd);
+                    out.ran = Some(cmd);
+                } else {
+                    self.pending = cmd;
+                }
+                self.focus = self.point.is_none();
+                if self.focus {
+                    r.request_focus();
+                } else {
+                    out.leave = true;
+                }
+            }
+        });
+        out
+    }
+
+    fn walk_history(&mut self, up: bool) {
+        if self.history.is_empty() {
+            return;
+        }
+        let n = self.history.len();
+        self.hist_pos = match (self.hist_pos, up) {
+            (None, true) => Some(n - 1),
+            (Some(0), true) => Some(0),
+            (Some(i), true) => Some(i - 1),
+            (Some(i), false) if i + 1 < n => Some(i + 1),
+            (_, false) => None,
+        };
+        self.line = self
+            .hist_pos
+            .map(|i| self.history[i].clone())
+            .unwrap_or_default();
+        self.focus = true;
+    }
+
+    /// Tab: complete the word before the cursor (the end of the line).
+    fn complete(&mut self, magic: &Magic) {
+        let (head, word) = split_last_word(&self.line);
+        let first = head.trim().is_empty();
+        let script = if first {
+            format!(
+                "join [lsort -unique [info commands {}]] \\n",
+                glob_quote(word)
+            )
+        } else {
+            format!(
+                "join [lsort [glob -nocomplain -- {}]] \\n",
+                glob_quote(word)
+            )
+        };
+        let list = magic.eval(&script).map(|r| r.result).unwrap_or_default();
+        let cands: Vec<&str> = list.lines().filter(|c| !c.is_empty()).collect();
+        let Some(common) = common_prefix(&cands) else {
+            return;
+        };
+        if cands.len() == 1 {
+            self.line = format!("{head}{common} ");
+        } else {
+            if common.len() > word.len() {
+                self.line = format!("{head}{common}");
+            }
+            let shown: Vec<&str> = cands.iter().take(60).copied().collect();
+            let more = if cands.len() > 60 { " ..." } else { "" };
+            self.push(Kind::Out, &format!("{}{more}", shown.join("  ")));
+        }
+        self.focus = true;
+    }
+}
+
+/// True when `cmd` is a complete Tcl command (`info complete`).
+fn complete(magic: &Magic, cmd: &str) -> bool {
+    // unbalanced braces: incomplete (and cannot be brace-quoted for `info complete`)
+    if !braces_balanced(cmd) {
+        return false;
+    }
+    magic
+        .eval(&format!("info complete {{{cmd}}}"))
+        .map(|r| r.result.trim() == "1")
+        .unwrap_or(true)
+}
+
+fn braces_balanced(s: &str) -> bool {
+    let mut depth = 0i32;
+    let mut esc = false;
+    for c in s.chars() {
+        match (esc, c) {
+            (true, _) => esc = false,
+            (false, '\\') => esc = true,
+            (false, '{') => depth += 1,
+            (false, '}') => {
+                depth -= 1;
+                if depth < 0 {
+                    return false;
+                }
+            }
+            _ => {}
+        }
+    }
+    depth == 0 && !esc
+}
+
+/// Split a line into everything up to the last word and the last word.
+fn split_last_word(line: &str) -> (&str, &str) {
+    let i = line
+        .rfind(|c: char| c.is_whitespace() || c == '[' || c == ';')
+        .map_or(0, |i| i + 1);
+    (&line[..i], &line[i..])
+}
+
+/// The brace-quoted Tcl glob pattern matching words that start with `s`.
+fn glob_quote(s: &str) -> String {
+    let mut q = String::new();
+    for c in s.chars() {
+        if matches!(c, '*' | '?' | '[' | ']' | '\\' | '{' | '}') {
+            q.push('\\');
+        }
+        q.push(c);
+    }
+    format!("{{{q}*}}")
+}
+
+fn common_prefix<'a>(c: &[&'a str]) -> Option<&'a str> {
+    let first = *c.first()?;
+    let mut n = first.len();
+    for s in &c[1..] {
+        n = n.min(
+            first
+                .char_indices()
+                .zip(s.chars())
+                .find(|((_, a), b)| a != b)
+                .map_or(n.min(s.len()), |((i, _), _)| i),
+        );
+    }
+    while !first.is_char_boundary(n) {
+        n -= 1;
+    }
+    Some(&first[..n])
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn helpers() {
+        assert_eq!(split_last_word("paint m"), ("paint ", "m"));
+        assert_eq!(split_last_word("box"), ("", "box"));
+        assert_eq!(split_last_word("set a [cellna"), ("set a [", "cellna"));
+        assert_eq!(common_prefix(&["select", "selectall", "sel"]), Some("sel"));
+        assert_eq!(common_prefix(&["load"]), Some("load"));
+        assert_eq!(common_prefix(&[]), None);
+        assert!(braces_balanced("proc a {} {puts x}"));
+        assert!(!braces_balanced("proc a {} {"));
+        assert!(!braces_balanced("}"));
+        assert_eq!(glob_quote("a*b"), "{a\\*b*}");
+    }
+
+    #[test]
+    fn history_walk() {
+        let mut c = Console {
+            history: vec!["a".into(), "b".into()],
+            ..Default::default()
+        };
+        c.walk_history(true);
+        assert_eq!(c.line, "b");
+        c.walk_history(true);
+        c.walk_history(true);
+        assert_eq!(c.line, "a");
+        c.walk_history(false);
+        assert_eq!(c.line, "b");
+        c.walk_history(false);
+        assert_eq!(c.line, "");
+    }
+}

@@ -1,0 +1,77 @@
+exit: 0
+
+Magic 8.3 revision 717 - Compiled on Wed Dec 23 16:23:03 PST 2026.
+Starting magic under Tcl interpreter
+Using the terminal as the console.
+Using NULL graphics device.
+Input style lambda=1.0(gen): scaleFactor=100, multiplier=1
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+The following types are not handled by extraction and will be treated as non-electrical types:
+    bccdiffusion substrateopen glass 
+Processing system .magicrc file
+Switching to WIRING tool.
+Switching to NETLIST tool.
+Switching to PICK tool.
+Switching to BOX tool.
+Loading "<TMP>/probe.tcl" from command line.
+Cell tut11a read from current working directory
+
+iroute - route from cursor to box
+
+iroute contacts - set route-contact parameters
+iroute help - summarize iroute subcommands
+iroute layers - set route-layer parameters
+iroute route - connect point to node(s)
+iroute saveParameters - write out all irouter parameters
+	(can be read back with :source)
+iroute search - set parameters controlling the internal search for routes
+iroute spacings - set minimum spacing between route-type and arbitrary type
+iroute verbosity - control the amount of messages printed
+iroute version - identify irouter version
+iroute wizard - set miscellaneous parameters
+
+iroute help <subcmd> - print usage info for subcommand.
+
+== {iroute help} -> 0 {}
+
+iroute contacts - set route-contact parameters
+
+usage:
+iroute contacts [type] [parameter] [value1] ... [valuen]
+	(can use '*' for type or parameter)
+== {iroute help contacts} -> 0 {}
+
+iroute route - connect point to node(s)
+
+usage:
+iroute route [options]
+	-sLayers layers = layers route may start on.
+	-sCursor = start route at cursor (DEFAULT)
+	-sLabel name = start route at label of given name
+	-sPoint x y = start route at given coordinates
+	-dLayers layers = layers route may end on.
+	-dBox = route to box (DEFAULT)
+	-dLabel name = route to label of given name
+	-dRect xbot ybot xtop ytop =  route to rectangle of given coordinates
+	-dSelection = route to selection
+== {iroute help route} -> 0 {}
+== dump box values -> 0 {}
+== dump cellname list self -> 0 tut11a
+== dump lsort [cellname list allcells] -> 0 {(UNNAMED) tut11a tut11b tut11c}
+== dump cellname list window -> 0 tut11a
+== dump what -list -> 0 {{} {} {}}
+== dump drc list count total -> 0 0
+== dump windownames -> 0 0
+Writing 'tut11a'
+Writing 'tut11b'
+Cell tut11b read from current working directory
+Writing 'tut11c'
+Cell tut11c read from current working directory
+Writing 'tut11d'
+Cell tut11d read from current working directory
+== dump writeall force -> 0 {}
+Box tool must be present

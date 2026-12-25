@@ -1,0 +1,41 @@
+exit: 0
+
+Magic 8.3 revision 717 - Compiled on Wed Dec 23 16:23:03 PST 2026.
+Starting magic under Tcl interpreter
+Using the terminal as the console.
+Using NULL graphics device.
+Input style lambda=1.0(gen): scaleFactor=100, multiplier=1
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+The following types are not handled by extraction and will be treated as non-electrical types:
+    bccdiffusion substrateopen glass 
+Processing system .magicrc file
+Switching to WIRING tool.
+Switching to NETLIST tool.
+Switching to PICK tool.
+Switching to BOX tool.
+Loading "<TMP>/probe.tcl" from command line.
+Creating new cell
+== {box values 0 0 10 10} -> 0 {}
+== {paint m1} -> 0 {}
+Moving label "L1" from space to metal1 in cell scratch.
+== {label L1 n} -> 0 {}
+== {label L2 se m1} -> 0 {}
+Moving label "L3" from space to metal1 in cell scratch.
+== {label L3 center} -> 0 {}
+Moving label "L4" from polysilicon to space in cell scratch.
+== {label L4 w poly} -> 0 {}
+== dump box values -> 0 {0 0 10 10}
+== dump cellname list self -> 0 scratch
+== dump lsort [cellname list allcells] -> 0 {(UNNAMED) scratch}
+== dump cellname list window -> 0 scratch
+== dump what -list -> 0 {{} {} {}}
+== dump drc list count total -> 0 0
+== dump windownames -> 0 0
+Writing 'scratch'
+== dump writeall force -> 0 {}
+Cell scratch couldn't be read
+No such file or directory

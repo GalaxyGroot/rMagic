@@ -1,0 +1,89 @@
+exit: 0
+
+Magic 8.3 revision 717 - Compiled on Wed Dec 23 16:23:03 PST 2026.
+Starting magic under Tcl interpreter
+Using the terminal as the console.
+Using NULL graphics device.
+Input style lambda=1.0(gen): scaleFactor=100, multiplier=1
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+The following types are not handled by extraction and will be treated as non-electrical types:
+    bccdiffusion substrateopen glass 
+Processing system .magicrc file
+Switching to WIRING tool.
+Switching to NETLIST tool.
+Switching to PICK tool.
+Switching to BOX tool.
+Loading "<TMP>/probe.tcl" from command line.
+Cell tut11a read from current working directory
+Macro 'm'  "move"
+Macro 'I'  "select more cell"
+Macro '^A'  "select less visible"
+Macro 'o'  "openwindow"
+Interactive macro 'p'  "paint "
+Macro 'L'  "shell ls"
+Macro '^D'  "erase $"
+Macro 'M'  "stretch"
+Macro 'r'  "clockwise"
+Macro 's'  "select"
+Macro 'O'  "closewindow"
+Macro ','  "select clear"
+Macro 'u'  "undo"
+Macro 'v'  "view"
+Macro 'R'  "clockwise 270"
+Macro '/'  "select area; what ; select clear"
+Macro 'w'  "writeall"
+Macro 'S'  "select more"
+Macro 'x'  "expand"
+Macro '^L'  "redraw"
+Macro 'U'  "redo"
+Macro 'z'  "zoom .5"
+Macro 'V'  "xview"
+Macro 'W'  "writeall force"
+Macro 'X'  "unexpand"
+Macro '^P'  "magic::gencell {} ; raise .params"
+Macro 'Z'  "zoom 2"
+Macro '^R'  "clockwise 180"
+Macro '^S'  "select less"
+Macro '^X'  "expand toggle"
+Macro 'b'  "box"
+Macro 'a'  "select visible"
+Macro '?'  "drc why"
+Macro '^Z'  "findbox zoom"
+Macro 'c'  "copy"
+Macro 'd'  "delete"
+Macro 'e'  "edit"
+Macro 'A'  "select more visible"
+Macro 'f'  "sideways"
+Macro 'B'  "findbox"
+Macro 'g'  "grid"
+Macro ' '  "tool"
+Macro '!'  "drc find; findbox zoom; zoom 16"
+Macro 'i'  "select cell"
+Macro 'G'  "grid 2"
+Macro 'F'  "upsidedown"
+Interactive macro 'l'  "label "
+== {macro help} -> 0 {}
+== {macro list} -> 0 {m move I {select more cell} ^A {select less visible} o openwindow p {paint } L {shell ls} ^D {erase $} M stretch r clockwise s select O closewindow , {select clear} u undo v view R {clockwise 270} / {select area; what ; select clear} w writeall S {select more} x expand ^L redraw U redo z {zoom .5} V xview W {writeall force} X unexpand ^P {magic::gencell {} ; raise .params} Z {zoom 2} ^R {clockwise 180} ^S {select less} ^X {expand toggle} b box a {select visible} ? {drc why} ^Z {findbox zoom} c copy d delete e edit A {select more visible} f sideways B findbox g grid { } tool ! {drc find; findbox zoom; zoom 16} i {select cell} G {grid 2} F upsidedown l {label }}
+== {macro layout list} -> 0 {pick nettool wiring color box}
+== {macro copy layout netlist} -> 0 {}
+== dump box values -> 0 {}
+== dump cellname list self -> 0 tut11a
+== dump lsort [cellname list allcells] -> 0 {(UNNAMED) tut11a tut11b tut11c}
+== dump cellname list window -> 0 tut11a
+== dump what -list -> 0 {{} {} {}}
+== dump drc list count total -> 0 0
+== dump windownames -> 0 0
+Writing 'tut11a'
+Writing 'tut11b'
+Cell tut11b read from current working directory
+Writing 'tut11c'
+Cell tut11c read from current working directory
+Writing 'tut11d'
+Cell tut11d read from current working directory
+== dump writeall force -> 0 {}
+Cannot get macro list from current window.
+Box tool must be present

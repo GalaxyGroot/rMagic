@@ -1,0 +1,3 @@
+specialopen
+specialopen wind3d
+specialopen nosuchtype

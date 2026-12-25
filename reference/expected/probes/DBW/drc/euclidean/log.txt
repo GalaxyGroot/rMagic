@@ -1,0 +1,80 @@
+exit: 0
+
+Magic 8.3 revision 717 - Compiled on Wed Dec 23 16:23:03 PST 2026.
+Starting magic under Tcl interpreter
+Using the terminal as the console.
+Using NULL graphics device.
+Input style lambda=1.0(gen): scaleFactor=100, multiplier=1
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+The following types are not handled by extraction and will be treated as non-electrical types:
+    bccdiffusion substrateopen glass 
+Processing system .magicrc file
+Switching to WIRING tool.
+Switching to NETLIST tool.
+Switching to PICK tool.
+Switching to BOX tool.
+Loading "<TMP>/probe.tcl" from command line.
+Cell tut11a read from current working directory
+DRC measurements are Manhattan.
+== {drc euclidean} -> 0 {}
+== {drc euclidean on} -> 0 {}
+DRC measurements are Euclidean.
+== {drc euclidean} -> 0 {}
+== {drc euclidean off} -> 0 {}
+(none)
+== {drc ignore} -> 0 {}
+== {drc ignore width} -> 0 {}
+High-Voltage Diffusion contact width must be at least 6 (MOSIS rule #20.5)
+High-Voltage Diffusion width must be at least 3 (MOSIS rule #2.1)
+High-Voltage P-Well width must be at least 10 (MOSIS rule #1.1)
+High-Voltage N-Well width must be at least 10 (MOSIS rule #1.1)
+CCD contact width must be at least 4 (MOSIS rule #19.1)
+CCD channel width must be at least 4 (MOSIS rule #19.1)
+Cap-well width must be at least 10 (MOSIS rule #17.1)
+Pbase width must be at least 4 (MOSIS extension rule)
+Emitter width must be at least 4 (Magic Bipolar Transistor rule)
+Collector width must be at least 6 (MOSIS rule #16.6)
+Transistor contact width must be at least 4 (MOSIS rule #16.1)
+Third-level metal width must be at least 6 (MOSIS rule #15.1a)
+Third-level metal contact width must be at least 4 (MOSIS rule #14.1,2,3)
+Electrode contact width must be at least 4 (MOSIS rule #13.1)
+Electrode width must be at least 2 (MOSIS rule #12.1)
+Electrode capacitor width must be at least 3 (MOSIS rule #11.1)
+Second-level metal width must be at least 3 (MOSIS rule #9.1)
+Contact width must be at least 4 (MOSIS rule #8.1,2,3)
+First-level metal width must be at least 3 (MOSIS rule #7.1)
+Substrate contact width must be at least 4 (MOSIS rule #6B.1,2,3)
+Diffusion contact width must be at least 4 (MOSIS rule #6B.1,2,3)
+Poly contact width must be at least 4 (MOSIS rule #5B.1,2,3)
+Polysilicon width must be at least 2 (MOSIS rule #3.1)
+Ohmic diffusion width must be at least 3 (MOSIS rule #2.1c)
+P-type Diffusion width must be at least 3 (MOSIS rule #2.1b)
+N-type Diffusion width must be at least 3 (MOSIS rule #2.1a)
+P-Well width must be at least 10 (MOSIS rule #1.1)
+N-Well width must be at least 10 (MOSIS rule #1.1)
+== {drc ignore} -> 0 {}
+== {drc ignore none} -> 0 {}
+== {select top cell} -> 0 {Topmost cell in the window}
+Cell tut11b read from current working directory
+Cell tut11d read from current working directory
+Cell tut11c read from current working directory
+== {drc check} -> 0 {}
+== {drc catchup} -> 0 after#2
+Total DRC errors found: 20
+== {drc count total} -> 0 {}
+== dump box values -> 0 {-34 -245 224 -13}
+== dump cellname list self -> 0 tut11a
+== dump lsort [cellname list allcells] -> 0 {(UNNAMED) tut11a tut11b tut11c tut11d}
+== dump cellname list window -> 0 tut11a
+== dump what -list -> 0 {{} {} {{{Topmost cell in the window} tut11a}}}
+== dump drc list count total -> 0 20
+== dump windownames -> 0 0
+Writing 'tut11a'
+Writing 'tut11b'
+Writing 'tut11c'
+Writing 'tut11d'
+== dump writeall force -> 0 {}

@@ -1,0 +1,10 @@
+magic
+tech scmos
+timestamp 1798072268
+<< metal1 >>
+rect -34 -222 0 -216
+<< metal2 >>
+rect -4 -245 0 -200
+<< labels >>
+rlabel metal2 -2 -245 -2 -245 5 bit_3
+<< end >>

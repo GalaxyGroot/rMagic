@@ -1,0 +1,4 @@
+add|clear|count	c	add.tcl	
+find|why|save	c	find.tcl	
+help	c	help.tcl	
+errors	c	errors.tcl	

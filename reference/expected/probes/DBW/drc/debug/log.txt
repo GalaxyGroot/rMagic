@@ -1,0 +1,51 @@
+exit: 0
+
+Magic 8.3 revision 717 - Compiled on Wed Dec 23 16:23:03 PST 2026.
+Starting magic under Tcl interpreter
+Using the terminal as the console.
+Using NULL graphics device.
+Input style lambda=1.0(gen): scaleFactor=100, multiplier=1
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+The following types are not handled by extraction and will be treated as non-electrical types:
+    bccdiffusion substrateopen glass 
+Processing system .magicrc file
+Switching to WIRING tool.
+Switching to NETLIST tool.
+Switching to PICK tool.
+Switching to BOX tool.
+Loading "<TMP>/probe.tcl" from command line.
+Cell tut11a read from current working directory
+== {select top cell} -> 0 {Topmost cell in the window}
+Cell tut11b read from current working directory
+Cell tut11d read from current working directory
+Cell tut11c read from current working directory
+26 total errors found.
+== {drc *flatcheck} -> 0 {}
+DRC halo is 14 internal units (14 DRC units)
+== {drc *halo} -> 0 {}
+Warning: rulechecking limited to halo of 5 internal units (5 DRC units).
+== {drc *halo 5} -> 0 {}
+DRC halo is 5 internal units (5 DRC units)
+Maximum rule distance is 14 internal units (14 DRC units)
+== {drc *halo} -> 0 {}
+DRC step size is 224 internal units (224 DRC units)
+== {drc *stepsize} -> 0 {}
+DRC step size is now 50 internal units (50 DRC units))
+== {drc *stepsize 50} -> 0 {}
+== {drc *showint 3} -> 0 {}
+== dump box values -> 0 {-34 -202 193 -19}
+== dump cellname list self -> 0 tut11a
+== dump lsort [cellname list allcells] -> 0 {(UNNAMED) tut11a tut11b tut11c tut11d}
+== dump cellname list window -> 0 tut11a
+== dump what -list -> 0 {{} {} {{{Topmost cell in the window} tut11a}}}
+== dump drc list count total -> 0 0
+== dump windownames -> 0 0
+Writing 'tut11a'
+Writing 'tut11b'
+Writing 'tut11c'
+Writing 'tut11d'
+== dump writeall force -> 0 {}

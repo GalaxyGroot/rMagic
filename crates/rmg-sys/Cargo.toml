@@ -1,0 +1,22 @@
+[package]
+name = "rmg-sys"
+description = "Magic VLSI C core and Tcl, compiled and linked; raw FFI (the only unsafe crate besides rmg-driver's FFI layer)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+build = "build.rs"
+links = "magic"
+
+[features]
+# Magic with its Tcl wrapper (P2); without it, Magic's own command parser (P1)
+tcl = []
+
+[dependencies]
+
+[build-dependencies]
+cc.workspace = true
+
+[lints]
+workspace = true

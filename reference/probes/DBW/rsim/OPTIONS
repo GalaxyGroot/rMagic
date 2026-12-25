@@ -1,0 +1,1 @@
+[options] filename	usage	rsim.tcl	needs the external IRSIM program (not installed): both builds fail the same way

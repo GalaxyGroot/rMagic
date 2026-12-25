@@ -1,0 +1,65 @@
+exit: 0
+
+Magic 8.3 revision 717 - Compiled on Wed Dec 23 16:23:03 PST 2026.
+Starting magic under Tcl interpreter
+Using the terminal as the console.
+Using NULL graphics device.
+Input style lambda=1.0(gen): scaleFactor=100, multiplier=1
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+The following types are not handled by extraction and will be treated as non-electrical types:
+    bccdiffusion substrateopen glass 
+Processing system .magicrc file
+Switching to WIRING tool.
+Switching to NETLIST tool.
+Switching to PICK tool.
+Switching to BOX tool.
+Loading "<TMP>/probe.tcl" from command line.
+Cell tut11a read from current working directory
+== {extract halo} -> 0 0
+== {extract halo 20} -> 0 {}
+== {extract halo} -> 0 20
+== {extract stepsize} -> 0 100
+== {extract stepsize 200} -> 0 {}
+== {extract stepsize} -> 0 200
+(none)
+== {extract path} -> 0 {}
+== {extract path extdir} -> 0 {}
+The extraction path is: extdir
+== {extract path} -> 0 {}
+The following extractor warnings are enabled:
+    do dup
+    do fets
+    no labels
+== {extract warn} -> 0 {}
+== {extract warn all} -> 0 {}
+== {extract warn no all} -> 0 {}
+Cell tut11b read from current working directory
+Cell tut11d read from current working directory
+Cell tut11c read from current working directory
+Extracting tut11d into extdir/tut11d.ext:
+Processing tut11d
+Extracting tut11b into extdir/tut11b.ext:
+Processing tut11b
+Extracting tut11c into extdir/tut11c.ext:
+Processing tut11c
+Extracting tut11a into extdir/tut11a.ext:
+Processing tut11a
+== {extract all} -> 0 {}
+== dump box values -> 0 {}
+== dump cellname list self -> 0 tut11a
+== dump lsort [cellname list allcells] -> 0 {(UNNAMED) tut11a tut11b tut11c tut11d}
+== dump cellname list window -> 0 tut11a
+== dump what -list -> 0 {{} {} {}}
+== dump drc list count total -> 0 0
+== dump windownames -> 0 0
+Writing 'tut11a'
+Writing 'tut11b'
+Writing 'tut11c'
+Writing 'tut11d'
+== dump writeall force -> 0 {}
+Path "extdir" does not exist;  attempting to create it.
+Box tool must be present

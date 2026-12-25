@@ -1,0 +1,2 @@
+magic::*winddebug
+magic::*winddebug

@@ -1,0 +1,23 @@
+Patch: 0006-extracttest-null-substrate-plane
+Why: ExtCell() returns NULL when it did not replace the substrate plane; every other
+  caller checks (`if (savePlane != NULL) ExtRevertSubstrate(...)`, ExtMain.c), but the
+  debug command `*extract` (ExtractTest, no arguments) does not: ExtRevertSubstrate()
+  then installs a NULL plane and frees the real one, and DBFreePaintPlane segfaults.
+  Fix: the same NULL check.
+Affects: commands:DBW:*extract
+Test: reference/probes/DBW/*extract/smoke.tcl
+Upstreamable: yes
+Approved: user, 2026-12-23 (U5: fix C memory bugs found while porting)
+
+--- a/extract/ExtTest.c	2026-12-23 16:21:49
++++ b/extract/ExtTest.c	2026-12-23 16:21:50
+@@ -158,7 +158,8 @@
+ 
+ 	extDispInit(selectedCell->cu_def, w);
+ 	savePlane = ExtCell(selectedCell->cu_def, selectedCell->cu_def->cd_name, FALSE);
+-	ExtRevertSubstrate(selectedCell->cu_def, savePlane);
++	if (savePlane != NULL)
++	    ExtRevertSubstrate(selectedCell->cu_def, savePlane);
+ 	return;
+     }
+ 

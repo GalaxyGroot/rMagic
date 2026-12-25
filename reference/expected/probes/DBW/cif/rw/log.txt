@@ -1,0 +1,61 @@
+exit: 0
+
+Magic 8.3 revision 717 - Compiled on Wed Dec 23 16:23:03 PST 2026.
+Starting magic under Tcl interpreter
+Using the terminal as the console.
+Using NULL graphics device.
+Input style lambda=1.0(gen): scaleFactor=100, multiplier=1
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+The following types are not handled by extraction and will be treated as non-electrical types:
+    bccdiffusion substrateopen glass 
+Processing system .magicrc file
+Switching to WIRING tool.
+Switching to NETLIST tool.
+Switching to PICK tool.
+Switching to BOX tool.
+Loading "<TMP>/probe.tcl" from command line.
+Cell tut11a read from current working directory
+== {cif write} -> 0 {}
+Cell tut11b read from current working directory
+Cell tut11d read from current working directory
+Cell tut11c read from current working directory
+== {cif write c1} -> 0 {}
+Creating new cell
+== {load e} -> 0 {}
+Warning: CIF reading is not undoable!  I hope that's OK.
+== {cif read c1} -> 0 {}
+== {lsort [cellname list allcells]} -> 0 {(UNNAMED) 1 2 3 4 e tut11a tut11b tut11c tut11d}
+== {cif read c1.cif} -> 0 {}
+== dump box values -> 0 {}
+== dump cellname list self -> 0 e
+== dump lsort [cellname list allcells] -> 0 {(UNNAMED) 1 2 3 4 e tut11a tut11b tut11c tut11d}
+== dump cellname list window -> 0 e
+== dump what -list -> 0 {{} {} {}}
+== dump drc list count total -> 0 0
+== dump windownames -> 0 0
+Writing '1'
+Writing 'tut11a'
+Writing '2'
+Writing 'tut11b'
+Writing '3'
+Writing 'tut11c'
+Writing '4'
+Writing 'tut11d'
+Writing 'e'
+== dump writeall force -> 0 {}
+Wrong arguments in "cif write" command:
+    :cif write file		output CIF for the window's root cell to "file"
+Try ":cif help" for more help.
+Cell e couldn't be read
+No such file or directory
+Error at line 12 of CIF file: tut11a already exists, so cell from CIF is named 1.
+Warning at line 89 of CIF file: Input off lambda grid by 1/2; snapped to grid.
+Error at line 111 of CIF file: tut11c already exists, so cell from CIF is named 3.
+Error at line 184 of CIF file: tut11d already exists, so cell from CIF is named 4.
+Error at line 503 of CIF file: tut11b already exists, so cell from CIF is named 2.
+Cannot open c1.cif.cif to read CIF.
+Box tool must be present

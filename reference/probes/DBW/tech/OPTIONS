@@ -1,0 +1,6 @@
+name|filename|version|lambda	c	info.tcl	
+planes|layers	c	layers.tcl	
+drc width|spacing ...	c	drc.tcl	
+load [-noprompt ...]|yes|no	c	load.tcl	
+help	c	help.tcl	
+errors	c	errors.tcl	

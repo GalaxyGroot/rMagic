@@ -1,0 +1,43 @@
+Patch: 0007-rmg-driver-registration
+Why: rMagic draws through its own display driver ("RMG", docs/spec/05-graphics-driver.md),
+  implemented outside Magic in crates/rmg-sys/csrc/rmg_driver.c. Magic selects drivers
+  from the grDisplayTypes/grInitProcs tables in grMain.c; this adds "RMG" ->
+  rmgSetDisplay. Guarded by RMG_DRIVER, which only rmg-sys's build.rs defines, so the C
+  reference builds (build_c_magic.sh, Docker) are unchanged.
+Affects: gr_hooks (all 45, via rmgSetDisplay)
+Test: crates/rmg-driver/tests/driver.rs (P4-1)
+Upstreamable: no
+Approved: plan W1/docs/audit/07-patches.md (driver registration is a planned patch type)
+
+--- a/graphics/grMain.c	2026-12-23 16:45:38
++++ b/graphics/grMain.c	2026-12-23 16:45:38
+@@ -116,6 +116,9 @@
+     "CAIRO",
+     "XR",
+ #endif
++#ifdef RMG_DRIVER
++    "RMG",
++#endif
+     "NULL",
+     NULL};
+ 
+@@ -123,6 +126,9 @@
+ extern bool oglSetDisplay();
+ extern bool nullSetDisplay();
+ extern bool cairoSetDisplay();
++#ifdef RMG_DRIVER
++extern bool rmgSetDisplay();	/* rMagic's driver: crates/rmg-sys/csrc/rmg_driver.c */
++#endif
+ 
+ static bool (*(grInitProcs[]))() = {
+ #ifdef	X11
+@@ -140,6 +146,9 @@
+ #ifdef CAIRO
+     cairoSetDisplay,
+     cairoSetDisplay,
++#endif
++#ifdef RMG_DRIVER
++    rmgSetDisplay,
+ #endif
+     nullSetDisplay,
+     NULL};

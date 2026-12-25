@@ -1,0 +1,10 @@
+magic
+tech scmos
+timestamp 1798072269
+<< checkpaint >>
+rect -14 -14 24 24
+<< metal1 >>
+rect 0 0 10 10
+<< labels >>
+flabel metal1 0 0 10 10 1 FreeSans 16 90 8 8 R1
+<< end >>

@@ -1,0 +1,7 @@
+write [file]|read file	c	rw.tcl	
+help|statistics|see	c	info.tcl	
+scale|rescale|limit|polygon	c	settings.tcl	
+arealabels|idcell|prefix|flat	c	output.tcl	
+paint|warning default|align|limit|redirect|none	c	paint.tcl	
+ostyle|istyle (styles)	doc	styles.tcl	
+errors	c	errors.tcl	

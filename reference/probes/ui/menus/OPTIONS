@@ -1,0 +1,7 @@
+File menu: 1 commands	wrapper.tcl	file.tcl	sent unchanged by rmg-ui
+Edit menu: 16 commands	wrapper.tcl	edit.tcl	sent unchanged by rmg-ui
+Cell menu: 10 commands	wrapper.tcl	cell.tcl	sent unchanged by rmg-ui
+Window menu: 21 commands	wrapper.tcl	window.tcl	sent unchanged by rmg-ui
+Layers menu: 3 commands	wrapper.tcl	layers.tcl	sent unchanged by rmg-ui
+Drc menu: 5 commands	wrapper.tcl	drc.tcl	sent unchanged by rmg-ui
+check buttons: units/netlist/colormap/crosshair	wrapper.tcl	checks.tcl	menus.rs check_tcl

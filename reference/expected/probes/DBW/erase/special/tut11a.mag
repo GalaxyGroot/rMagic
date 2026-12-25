@@ -1,0 +1,65 @@
+magic
+tech scmos
+timestamp 1798092425
+<< checkpaint >>
+rect 86 -86 238 1
+rect -48 -114 238 -86
+rect -48 -259 114 -114
+<< polysilicon >>
+rect 190 -113 199 -111
+rect 203 -113 207 -111
+rect 190 -129 207 -127
+rect 197 -149 207 -143
+rect 190 -151 207 -149
+rect 197 -154 207 -151
+rect 190 -159 207 -157
+rect 190 -175 193 -173
+rect 197 -175 207 -173
+<< metal1 >>
+rect -26 -19 76 -13
+rect 82 -19 100 -13
+rect 193 -171 196 -100
+rect 199 -109 202 -100
+rect 100 -222 130 -216
+rect 136 -222 191 -216
+<< metal2 >>
+rect -32 -22 -26 -19
+rect 76 -22 82 -19
+rect 104 -245 108 -197
+rect 130 -216 136 -199
+rect 158 -245 162 -197
+<< polycontact >>
+rect 199 -113 203 -109
+rect 193 -175 197 -171
+<< m2contact >>
+rect -32 -19 -26 -13
+rect 76 -19 82 -13
+rect 104 -197 108 -193
+rect 158 -197 162 -193
+rect 130 -222 136 -216
+use tut11b  bit_0
+timestamp 552706284
+transform 0 1 190 -1 0 -62
+box -40 -60 137 0
+use tut11c  bit_1
+timestamp 552706284
+transform 0 1 136 -1 0 -62
+box -40 -60 137 0
+use tut11b  bit_2
+timestamp 552706284
+transform 0 1 82 -1 0 -62
+box -40 -60 137 0
+use tut11c  bit_3
+timestamp 552706284
+transform 0 1 28 -1 0 -62
+box -40 -60 137 0
+<< labels >>
+rlabel polysilicon 207 -113 207 -111 7 phi1
+rlabel metal1 191 -222 191 -216 1 GND
+rlabel polysilicon 207 -129 207 -127 7 phi1_b
+rlabel polysilicon 207 -159 207 -157 7 phi2
+rlabel polysilicon 207 -175 207 -173 7 phi2_b
+rlabel metal2 160 -245 160 -245 5 bit_0
+rlabel metal2 106 -245 106 -245 5 bit_1
+rlabel polysilicon 202 -143 202 -143 1 RESET_B
+<< end >>

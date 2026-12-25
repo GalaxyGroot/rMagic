@@ -1,0 +1,392 @@
+* SPICE2 file created from tut11a.ext - technology: scmos
+
+.option scale=1u
+
+M1000 10 11 12 12 nfet w=6 l=2
++  ad=6p pd=8u as=30p ps=22u
+M1001 12 13 14 12 nfet w=6 l=2
++  ad=30p pd=22u as=6p ps=8u
+M1002 15 11 16 Vdd pfet w=5 l=2
++  ad=57p pd=36u as=28p ps=16u
+M1003 17 18 12 12 nfet w=6 l=2
++  ad=9p pd=9u as=18p ps=12u
+M1004 12 19 18 12 nfet w=6 l=2
++  ad=21p pd=13u as=30p ps=22u
+M1005 16 20 21 Vdd pfet w=12 l=2
++  ad=60p pd=34u as=60p ps=34u
+M1006 22 23 24 Vdd pfet w=6 l=2
++  ad=18p pd=12u as=9p ps=9u
+M1007 16 13 25 Vdd pfet w=6 l=2
++  ad=30p pd=22u as=6p ps=8u
+M1008 16 26 15 Vdd pfet w=6 l=2
++  ad=28p pd=16u as=30p ps=22u
+M1009 14 23 22 12 nfet w=6 l=2
++  ad=6p pd=8u as=18p ps=12u
+M1010 24 18 16 Vdd pfet w=6 l=2
++  ad=9p pd=9u as=18p ps=12u
+M1011 20 27 15 Vdd pfet w=6 l=2
++  ad=30p pd=22u as=30p ps=22u
+M1012 18 19 16 Vdd pfet w=6 l=2
++  ad=30p pd=22u as=48p ps=30u
+M1013 16 18 13 Vdd pfet w=5 l=2
++  ad=25p pd=20u as=25p ps=20u
+M1014 21 20 12 12 nfet w=12 l=2
++  ad=60p pd=34u as=60p ps=34u
+M1015 15 26 10 12 nfet w=6 l=2
++  ad=30p pd=22u as=6p ps=8u
+M1016 25 21 22 Vdd pfet w=6 l=2
++  ad=6p pd=8u as=18p ps=12u
+M1017 12 21 23 12 nfet w=6 l=2
++  ad=18p pd=12u as=30p ps=22u
+M1018 15 28 20 12 nfet w=6 l=2
++  ad=30p pd=22u as=30p ps=22u
+M1019 26 29 22 Vdd pfet w=6 l=2
++  ad=30p pd=22u as=30p ps=22u
+M1020 22 30 26 12 nfet w=6 l=2
++  ad=30p pd=22u as=30p ps=22u
+M1021 13 18 12 12 nfet w=6 l=2
++  ad=30p pd=22u as=21p ps=13u
+M1022 16 21 23 Vdd pfet w=6 l=2
++  ad=18p pd=12u as=30p ps=22u
+M1023 22 21 17 12 nfet w=6 l=2
++  ad=18p pd=12u as=9p ps=9u
+M1024 31 30 32 12 nfet w=6 l=2
++  ad=6p pd=8u as=24p ps=22u
+M1025 16 27 32 Vdd pfet w=6 l=2
++  ad=58p pd=36u as=24p ps=22u
+M1026 19 21 31 12 nfet w=6 l=2
++  ad=24p pd=22u as=6p ps=8u
+M1027 33 11 12 12 nfet w=6 l=2
++  ad=12p pd=16u as=0.792n ps=0.512m
+M1028 12 34 35 12 nfet w=6 l=2
++  ad=0 pd=0 as=12p ps=16u
+M1029 36 11 16 Vdd pfet w=5 l=2
++  ad=0.117n pd=80u as=1.112n ps=0.692m
+M1030 37 38 12 12 nfet w=6 l=2
++  ad=18p pd=18u as=0 ps=0
+M1031 12 32 38 12 nfet w=6 l=2
++  ad=0 pd=0 as=30p ps=22u
+M1032 16 39 40 Vdd pfet w=12 l=2
++  ad=0 pd=0 as=60p ps=34u
+M1033 41 42 43 Vdd pfet w=6 l=2
++  ad=66p pd=46u as=18p ps=18u
+M1034 16 34 44 Vdd pfet w=6 l=2
++  ad=0 pd=0 as=12p ps=16u
+M1035 16 45 36 Vdd pfet w=6 l=2
++  ad=0 pd=0 as=0 ps=0
+M1036 35 42 41 12 nfet w=6 l=2
++  ad=0 pd=0 as=66p ps=46u
+M1037 43 38 16 Vdd pfet w=6 l=2
++  ad=0 pd=0 as=0 ps=0
+M1038 39 27 36 Vdd pfet w=6 l=2
++  ad=30p pd=22u as=0 ps=0
+M1039 38 32 16 Vdd pfet w=6 l=2
++  ad=30p pd=22u as=0 ps=0
+M1040 16 38 34 Vdd pfet w=5 l=2
++  ad=0 pd=0 as=25p ps=20u
+M1041 40 39 12 12 nfet w=12 l=2
++  ad=60p pd=34u as=0 ps=0
+M1042 36 45 33 12 nfet w=6 l=2
++  ad=60p pd=44u as=0 ps=0
+M1043 44 40 41 Vdd pfet w=6 l=2
++  ad=0 pd=0 as=0 ps=0
+M1044 12 40 42 12 nfet w=6 l=2
++  ad=0 pd=0 as=30p ps=22u
+M1045 36 28 39 12 nfet w=6 l=2
++  ad=0 pd=0 as=30p ps=22u
+M1046 45 29 41 Vdd pfet w=6 l=2
++  ad=30p pd=22u as=0 ps=0
+M1047 41 30 45 12 nfet w=6 l=2
++  ad=0 pd=0 as=30p ps=22u
+M1048 34 38 12 12 nfet w=6 l=2
++  ad=30p pd=22u as=0 ps=0
+M1049 16 40 42 Vdd pfet w=6 l=2
++  ad=0 pd=0 as=30p ps=22u
+M1050 41 40 37 12 nfet w=6 l=2
++  ad=0 pd=0 as=0 ps=0
+M1051 32 30 46 12 nfet w=6 l=2
++  ad=24p pd=22u as=6p ps=8u
+M1052 46 40 47 12 nfet w=6 l=2
++  ad=6p pd=8u as=24p ps=22u
+M1053 16 27 47 Vdd pfet w=6 l=2
++  ad=58p pd=36u as=24p ps=22u
+M1054 48 11 12 12 nfet w=6 l=2
++  ad=12p pd=16u as=0 ps=0
+M1055 12 49 50 12 nfet w=6 l=2
++  ad=0 pd=0 as=12p ps=16u
+M1056 51 11 16 Vdd pfet w=5 l=2
++  ad=0.117n pd=80u as=0 ps=0
+M1057 52 53 12 12 nfet w=6 l=2
++  ad=18p pd=18u as=0 ps=0
+M1058 12 47 53 12 nfet w=6 l=2
++  ad=0 pd=0 as=30p ps=22u
+M1059 16 54 55 Vdd pfet w=12 l=2
++  ad=0 pd=0 as=60p ps=34u
+M1060 56 57 58 Vdd pfet w=6 l=2
++  ad=66p pd=46u as=18p ps=18u
+M1061 16 49 59 Vdd pfet w=6 l=2
++  ad=0 pd=0 as=12p ps=16u
+M1062 16 60 51 Vdd pfet w=6 l=2
++  ad=0 pd=0 as=0 ps=0
+M1063 50 57 56 12 nfet w=6 l=2
++  ad=0 pd=0 as=66p ps=46u
+M1064 58 53 16 Vdd pfet w=6 l=2
++  ad=0 pd=0 as=0 ps=0
+M1065 54 27 51 Vdd pfet w=6 l=2
++  ad=30p pd=22u as=0 ps=0
+M1066 53 47 16 Vdd pfet w=6 l=2
++  ad=30p pd=22u as=0 ps=0
+M1067 16 53 49 Vdd pfet w=5 l=2
++  ad=0 pd=0 as=25p ps=20u
+M1068 55 54 12 12 nfet w=12 l=2
++  ad=60p pd=34u as=0 ps=0
+M1069 51 60 48 12 nfet w=6 l=2
++  ad=60p pd=44u as=0 ps=0
+M1070 59 55 56 Vdd pfet w=6 l=2
++  ad=0 pd=0 as=0 ps=0
+M1071 12 55 57 12 nfet w=6 l=2
++  ad=0 pd=0 as=30p ps=22u
+M1072 51 28 54 12 nfet w=6 l=2
++  ad=0 pd=0 as=30p ps=22u
+M1073 60 29 56 Vdd pfet w=6 l=2
++  ad=30p pd=22u as=0 ps=0
+M1074 56 30 60 12 nfet w=6 l=2
++  ad=0 pd=0 as=30p ps=22u
+M1075 49 53 12 12 nfet w=6 l=2
++  ad=30p pd=22u as=0 ps=0
+M1076 16 55 57 Vdd pfet w=6 l=2
++  ad=0 pd=0 as=30p ps=22u
+M1077 56 55 52 12 nfet w=6 l=2
++  ad=0 pd=0 as=0 ps=0
+M1078 61 30 62 12 nfet w=6 l=2
++  ad=12p pd=16u as=48p ps=44u
+M1079 16 27 62 Vdd pfet w=6 l=2
++  ad=0 pd=0 as=24p ps=22u
+M1080 47 55 61 12 nfet w=6 l=2
++  ad=48p pd=44u as=0 ps=0
+M1081 63 11 12 12 nfet w=6 l=2
++  ad=12p pd=16u as=0 ps=0
+M1082 12 64 65 12 nfet w=6 l=2
++  ad=0 pd=0 as=12p ps=16u
+M1083 66 11 16 Vdd pfet w=5 l=2
++  ad=0.117n pd=80u as=0 ps=0
+M1084 67 68 12 12 nfet w=6 l=2
++  ad=18p pd=18u as=0 ps=0
+M1085 12 62 68 12 nfet w=6 l=2
++  ad=0 pd=0 as=30p ps=22u
+M1086 16 69 70 Vdd pfet w=12 l=2
++  ad=0 pd=0 as=60p ps=34u
+M1087 71 72 73 Vdd pfet w=6 l=2
++  ad=66p pd=46u as=18p ps=18u
+M1088 16 64 74 Vdd pfet w=6 l=2
++  ad=0 pd=0 as=12p ps=16u
+M1089 16 75 66 Vdd pfet w=6 l=2
++  ad=0 pd=0 as=0 ps=0
+M1090 65 72 71 12 nfet w=6 l=2
++  ad=0 pd=0 as=66p ps=46u
+M1091 73 68 16 Vdd pfet w=6 l=2
++  ad=0 pd=0 as=0 ps=0
+M1092 69 27 66 Vdd pfet w=6 l=2
++  ad=30p pd=22u as=0 ps=0
+M1093 68 62 16 Vdd pfet w=6 l=2
++  ad=30p pd=22u as=0 ps=0
+M1094 16 68 64 Vdd pfet w=5 l=2
++  ad=0 pd=0 as=25p ps=20u
+M1095 70 69 12 12 nfet w=12 l=2
++  ad=60p pd=34u as=0 ps=0
+M1096 66 75 63 12 nfet w=6 l=2
++  ad=60p pd=44u as=0 ps=0
+M1097 74 70 71 Vdd pfet w=6 l=2
++  ad=0 pd=0 as=0 ps=0
+M1098 12 70 72 12 nfet w=6 l=2
++  ad=0 pd=0 as=30p ps=22u
+M1099 66 28 69 12 nfet w=6 l=2
++  ad=0 pd=0 as=30p ps=22u
+M1100 75 29 71 Vdd pfet w=6 l=2
++  ad=30p pd=22u as=0 ps=0
+M1101 71 30 75 12 nfet w=6 l=2
++  ad=0 pd=0 as=30p ps=22u
+M1102 64 68 12 12 nfet w=6 l=2
++  ad=30p pd=22u as=0 ps=0
+M1103 16 70 72 Vdd pfet w=6 l=2
++  ad=0 pd=0 as=30p ps=22u
+M1104 71 70 67 12 nfet w=6 l=2
++  ad=0 pd=0 as=0 ps=0
+M1105 62 30 76 12 nfet w=6 l=2
++  ad=0 pd=0 as=12p ps=16u
+M1106 76 70 77 12 nfet w=6 l=2
++  ad=0 pd=0 as=24p ps=22u
+M1107 16 27 77 Vdd pfet w=6 l=2
++  ad=0 pd=0 as=24p ps=22u
+C0 21 22 2.516f
+C1 21 26 3.167f
+C2 21 15 2.16f
+C3 21 12 10.006f
+C4 21 16 2.48f
+C5 19 12 7.057f
+C6 18 12 15.778f
+C7 23 12 5.826f
+C8 13 12 15.163f
+C9 26 29 2.22f
+C10 26 12 5.868f
+C11 20 12 6.638f
+C12 40 41 2.516f
+C13 40 45 3.167f
+C14 40 36 2.16f
+C15 40 12 10.482f
+C16 40 16 2.48f
+C17 32 12 17.188f
+C18 38 12 15.778f
+C19 42 12 5.826f
+C20 34 12 15.163f
+C21 30 12 55.624f
+C22 45 29 2.22f
+C23 45 12 5.868f
+C24 29 60 2.22f
+C25 29 12 24.432f
+C26 29 75 2.22f
+C27 11 12 31.424f
+C28 28 12 31.424f
+C29 39 12 6.638f
+C30 27 12 48.688f
+C31 55 56 2.516f
+C32 55 60 3.167f
+C33 55 51 2.16f
+C34 55 12 10.006f
+C35 55 16 2.48f
+C36 47 12 7.809f
+C37 53 12 15.778f
+C38 57 12 5.826f
+C39 49 12 15.163f
+C40 60 12 5.868f
+C41 54 12 6.638f
+C42 12 70 10.482f
+C43 12 62 17.188f
+C44 12 68 15.778f
+C45 12 72 5.826f
+C46 12 64 15.163f
+C47 12 75 5.868f
+C48 12 69 6.638f
+C49 16 70 2.48f
+C50 70 71 2.516f
+C51 70 75 3.167f
+C52 70 66 2.16f
+** a_36_n244# == 78
+C53 78 0 12.852f **FLOATING
+** a_24_n244# == 79
+C54 79 0 6.746f **FLOATING
+** a_8_n244# == 80
+C55 80 0 13.804f **FLOATING
+** bit_3/a_n34_n24# == 77
+C56 77 0 6.58f **FLOATING
+** bit_3/a_n34_n17# == 76
+** bit_3/tut11d_0/a_101_n47# == 69
+C57 69 0 7.71f **FLOATING
+** bit_3/tut11d_0/a_77_n44# == 63
+** bit_3/tut11d_0/a_77_n40# == 66
+C58 66 0 5.828f **FLOATING
+** bit_3/tut11d_0/a_55_n47# == 75
+C59 75 0 8.29f **FLOATING
+** bit_3/tut11d_0/a_39_n39# == 65
+** bit_3/tut11d_0/a_26_n39# == 67
+** bit_3/tut11d_0/a_39_n23# == 74
+** bit_3/tut11d_0/a_31_n39# == 71
+C60 71 0 5.123f **FLOATING
+** bit_3/tut11d_0/a_26_n23# == 73
+** bit_3/tut11d_0/A == 64
+C61 64 0 4.176f **FLOATING
+** bit_3/tut11d_0/B_b == 72
+C62 72 0 8.518f **FLOATING
+** bit_3/tut11d_0/A_b == 68
+C63 68 0 11.276f **FLOATING
+** bit_3/a_n34_n13# == 62
+C64 62 0 7.863f **FLOATING
+** bit_3 == 70
+C65 70 0 38.878f **FLOATING
+** Vdd == 16
+C66 16 0 0.20906p **FLOATING
+** GND == 12
+C67 12 0 66.762f **FLOATING
+** bit_2/a_n34_n45# == 61
+** bit_2/tut11d_0/a_101_n47# == 54
+C68 54 0 7.71f **FLOATING
+** bit_2/tut11d_0/a_77_n44# == 48
+** bit_2/tut11d_0/a_77_n40# == 51
+C69 51 0 5.828f **FLOATING
+** bit_2/tut11d_0/a_55_n47# == 60
+C70 60 0 8.29f **FLOATING
+** bit_2/tut11d_0/a_39_n39# == 50
+** bit_2/tut11d_0/a_26_n39# == 52
+** bit_2/tut11d_0/a_39_n23# == 59
+** bit_2/tut11d_0/a_31_n39# == 56
+C71 56 0 5.123f **FLOATING
+** bit_2/tut11d_0/a_26_n23# == 58
+** bit_2/tut11d_0/A == 49
+C72 49 0 4.176f **FLOATING
+** bit_2/tut11d_0/B_b == 57
+C73 57 0 8.518f **FLOATING
+** bit_2/tut11d_0/A_b == 53
+C74 53 0 11.276f **FLOATING
+** bit_2/a_n34_n41# == 47
+C75 47 0 17.113f **FLOATING
+** bit_2 == 55
+C76 55 0 39.43f **FLOATING
+** bit_1/a_n34_n17# == 46
+** phi2_b == 27
+C77 27 0 69.736f **FLOATING
+** bit_1/tut11d_0/a_101_n47# == 39
+C78 39 0 7.71f **FLOATING
+** phi2 == 28
+C79 28 0 33.722f **FLOATING
+** bit_1/tut11d_0/a_77_n44# == 33
+** bit_1/tut11d_0/a_77_n40# == 36
+C80 36 0 5.828f **FLOATING
+** RESET_B == 11
+C81 11 0 35.192f **FLOATING
+** phi1_b == 29
+C82 29 0 40.714f **FLOATING
+** bit_1/tut11d_0/a_55_n47# == 45
+C83 45 0 8.29f **FLOATING
+** phi1 == 30
+C84 30 0 81.319f **FLOATING
+** bit_1/tut11d_0/a_39_n39# == 35
+** bit_1/tut11d_0/a_26_n39# == 37
+** bit_1/tut11d_0/a_39_n23# == 44
+** bit_1/tut11d_0/a_31_n39# == 41
+C85 41 0 5.123f **FLOATING
+** bit_1/tut11d_0/a_26_n23# == 43
+** bit_1/tut11d_0/A == 34
+C86 34 0 4.176f **FLOATING
+** bit_1/tut11d_0/B_b == 42
+C87 42 0 8.518f **FLOATING
+** bit_1/tut11d_0/A_b == 38
+C88 38 0 11.276f **FLOATING
+** bit_1/a_n34_n13# == 32
+C89 32 0 7.863f **FLOATING
+** bit_1 == 40
+C90 40 0 38.878f **FLOATING
+** bit_0/a_n34_n45# == 31
+** bit_0/tut11d_0/a_101_n47# == 20
+C91 20 0 7.71f **FLOATING
+** bit_0/tut11d_0/a_77_n44# == 10
+** bit_0/tut11d_0/a_77_n40# == 15
+C92 15 0 5.828f **FLOATING
+** bit_0/tut11d_0/a_55_n47# == 26
+C93 26 0 8.29f **FLOATING
+** bit_0/tut11d_0/a_39_n39# == 14
+** bit_0/tut11d_0/a_26_n39# == 17
+** bit_0/tut11d_0/a_39_n23# == 25
+** bit_0/tut11d_0/a_31_n39# == 22
+C94 22 0 5.123f **FLOATING
+** bit_0/tut11d_0/a_26_n23# == 24
+** bit_0/tut11d_0/A == 13
+C95 13 0 4.176f **FLOATING
+** bit_0/tut11d_0/B_b == 23
+C96 23 0 8.518f **FLOATING
+** bit_0/tut11d_0/A_b == 18
+C97 18 0 11.276f **FLOATING
+** hold == 19
+C98 19 0 10.345f **FLOATING
+** bit_0 == 21
+C99 21 0 39.43f **FLOATING
+** Vdd == 81

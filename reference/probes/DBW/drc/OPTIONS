@@ -1,0 +1,9 @@
+check|catchup|count [total]	c	check.tcl	
+why|find [nth]	c	why.tcl	
+on|off|status	c	onoff.tcl	
+style|printrules [file]|rulestats|statistics	c	rules.tcl	
+euclidean on|off|ignore [text|none]	c	euclidean.tcl	
+list|listall prefix modifiers	c	list.tcl	handled before the option table lookup (CmdDrc), not in the table; per-cell order is pointer-hash order (sorted in the probe)
+*flatcheck *halo *showint *stepsize (debug)	c	debug.tcl	
+help	c	help.tcl	
+errors	c	errors.tcl	

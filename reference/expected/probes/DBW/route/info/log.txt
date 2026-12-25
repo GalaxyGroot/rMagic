@@ -1,0 +1,56 @@
+exit: 0
+
+Magic 8.3 revision 717 - Compiled on Wed Dec 23 16:23:03 PST 2026.
+Starting magic under Tcl interpreter
+Using the terminal as the console.
+Using NULL graphics device.
+Input style lambda=1.0(gen): scaleFactor=100, multiplier=1
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+The following types are not handled by extraction and will be treated as non-electrical types:
+    bccdiffusion substrateopen glass 
+Processing system .magicrc file
+Switching to WIRING tool.
+Switching to NETLIST tool.
+Switching to PICK tool.
+Switching to BOX tool.
+Loading "<TMP>/probe.tcl" from command line.
+Cell tut7b read from current working directory
+Metal maximization: off
+== {route metal} -> 0 {}
+Router parameter settings:
+   Channel end constant... 1.000000
+   Metal maximization..... off
+   Minimum jog length..... 1
+   Net list............... "(null)"
+   Obstacle constant...... 0.700000
+   Steady net constant.... 1
+   Via limit.............. 2
+   Maze route stems....... no
+== {route settings} -> 0 {}
+Total length 0;  Metal 0;  Poly 0;  Vias 0
+== {route stats} -> 0 {}
+Router Technology Information:
+   Preferred layer..... metal1; width 3
+   Alternate layer..... metal2; width 3
+   Contacts............ m2contact; width 4; offset -1; surrounds 0, 0
+   Subcell separations: 5 up; 7 down
+   Router grid spacing: 8
+== {route tech} -> 0 {}
+== dump box values -> 0 {}
+== dump cellname list self -> 0 tut7b
+== dump lsort [cellname list allcells] -> 0 {(UNNAMED) tut7b tut7c}
+== dump cellname list window -> 0 tut7b
+== dump what -list -> 0 {{} {} {}}
+== dump drc list count total -> 0 0
+== dump windownames -> 0 0
+Writing 'tut7b'
+Writing 'tut7c'
+Cell tut7c read from current working directory
+Processing timestamp mismatches.
+Timestamp mismatches found in these cells: tut7c.
+== dump writeall force -> 0 {}
+Box tool must be present

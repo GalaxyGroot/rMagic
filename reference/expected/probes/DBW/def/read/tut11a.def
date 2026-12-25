@@ -1,0 +1,43 @@
+VERSION 5.7 ;
+   NAMESCASESENSITIVE ON ;
+   DIVIDERCHAR "/" ;
+   BUSBITCHARS "()" ;
+   DESIGN tut11a ;
+   TECHNOLOGY scmos ;
+   UNITS DISTANCE MICRONS 1000 ;
+   DIEAREA ( -34000 -245000 ) ( 224000 -13000 ) ;
+
+VIAS 0 ;
+END VIAS
+
+COMPONENTS 4 ;
+   - bit_0 tut11b
+      + PLACED ( 170000 -139000 ) E ;
+   - bit_1 tut11c
+      + PLACED ( 116000 -139000 ) E ;
+   - bit_2 tut11b
+      + PLACED ( 62000 -139000 ) E ;
+   - bit_3 tut11c
+      + PLACED ( 8000 -139000 ) E ;
+END COMPONENTS
+
+PINS 0 ;
+END PINS
+
+SPECIALNETS 12 ;
+   - bit_3 ;
+   - Vdd ;
+   - GND ;
+   - bit_2 ;
+   - phi2_b ;
+   - phi2 ;
+   - RESET_B ;
+   - phi1_b ;
+   - phi1 ;
+   - bit_1 ;
+   - hold ;
+   - bit_0 ;
+END SPECIALNETS
+
+END DESIGN
+

@@ -1,0 +1,101 @@
+Patch: 0008-macros-keysyms-without-x11
+Why: Magic's macro names for mouse buttons and special keys (Button1, Shift_Button3,
+  XK_colon, ...) are only parsed when Magic is built with Xlib (#ifdef XLIB in
+  utils/macros.c: XStringToKeysym/XKeysymToString and the modifier masks). rMagic has no
+  X11, so every button binding in the system .magicrc ("macro Button1 \"*bypass box move bl
+  cursor\"", ...) failed with "Extended macros are unavailable". With RMG_DRIVER the same
+  code paths are enabled through utils/rmg_keysym.h (the Xlib subset; X11 keysym values),
+  backed by a keysym name table in rMagic's crates/rmg-sys/csrc/rmg_driver.c. Builds with
+  X11 or without RMG_DRIVER are unchanged.
+Affects: commands:wind:macro, commands:wind:imacro; GUI input (P5-2)
+Test: crates/rmg-ui/tests and reference/probes/wind/macro (button macros defined)
+Upstreamable: no
+Approved: plan W1/docs/audit/07-patches.md (portability patch; no behaviour change for C builds)
+
+--- a/utils/macros.c	2026-12-23 19:39:57
++++ b/utils/macros.c	2026-12-23 19:39:57
+@@ -29,6 +29,10 @@
+ #include <X11/X.h>
+ #include <X11/Xlib.h>
+ #include <X11/keysym.h>
++#define XLIB_KEYS 1
++#elif defined(RMG_DRIVER)
++#include "utils/rmg_keysym.h"	/* rMagic: keysym names without X11 */
++#define XLIB_KEYS 1
+ #endif
+ 
+ #include "utils/magic.h"
+@@ -517,7 +521,7 @@
+     char *vis;
+     static char hex[17] = "0123456789ABCDEF";
+ 
+-#ifdef XLIB
++#ifdef XLIB_KEYS
+     char *str;
+     extern Display *grXdpy;
+     KeySym ks = xc & 0xffff;
+@@ -568,7 +572,7 @@
+ 	vis = (char *) mallocMagic( sizeof(char) * 8 );
+ 	vis[0] = '0';
+ 	vis[1] = 'x';
+-#ifdef XLIB
++#ifdef XLIB_KEYS
+ 	vis[2] = hex[ (kmod & 0xf)];
+ #else
+ 	vis[2] = '0';
+@@ -604,7 +608,7 @@
+ {
+     static int warn = 1;
+ 
+-#ifdef XLIB
++#ifdef XLIB_KEYS
+     int kc;
+     char *vis;
+     extern Display *grXdpy;
+@@ -764,7 +768,7 @@
+ {
+     int rval = key;
+ 
+-#ifdef XLIB
++#ifdef XLIB_KEYS
+     switch (key)
+     {
+ 	case XK_Left:
+--- /dev/null
++++ b/utils/rmg_keysym.h
+@@ -0,0 +1,35 @@
++/*
++ * rmg_keysym.h -- the subset of Xlib that utils/macros.c uses, for rMagic's
++ * display driver (RMG_DRIVER, no X11). Keysym values are X11's (X11/keysymdef.h);
++ * the name table and the two lookup functions are in rMagic's
++ * crates/rmg-sys/csrc/rmg_driver.c.
++ */
++#ifndef _MAGIC_RMG_KEYSYM_H
++#define _MAGIC_RMG_KEYSYM_H
++
++typedef unsigned long KeySym;
++typedef void Display;
++#define NoSymbol	0L
++
++#define ShiftMask	(1 << 0)
++#define LockMask	(1 << 1)
++#define ControlMask	(1 << 2)
++#define Mod1Mask	(1 << 3)
++
++#define XK_BackSpace	0xff08
++#define XK_Home		0xff50
++#define XK_Left		0xff51
++#define XK_Up		0xff52
++#define XK_Right	0xff53
++#define XK_Down		0xff54
++#define XK_End		0xff57
++#define XK_Delete	0xffff
++
++extern KeySym XStringToKeysym(const char *name);
++extern char *XKeysymToString(KeySym ks);
++
++/* MacroName() only uses grXdpy to check that a display is open */
++#define grXdpy rmg_grXdpy
++extern Display *rmg_grXdpy;
++
++#endif /* _MAGIC_RMG_KEYSYM_H */

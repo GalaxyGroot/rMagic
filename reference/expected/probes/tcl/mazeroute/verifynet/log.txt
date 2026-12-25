@@ -1,0 +1,36 @@
+exit: 0
+
+Magic 8.3 revision 717 - Compiled on Wed Dec 23 16:23:03 PST 2026.
+Starting magic under Tcl interpreter
+Using the terminal as the console.
+Using NULL graphics device.
+Input style lambda=1.0(gen): scaleFactor=100, multiplier=1
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+The following types are not handled by extraction and will be treated as non-electrical types:
+    bccdiffusion substrateopen glass 
+Processing system .magicrc file
+Switching to WIRING tool.
+Switching to NETLIST tool.
+Switching to PICK tool.
+Switching to BOX tool.
+Loading "<TMP>/probe.tcl" from command line.
+Cell tut7b read from current working directory
+== {select top cell} -> 0 {Topmost cell in the window}
+== ::verifynet -> 1 {invalid command name ".mazehelper.routed.contents"}
+== dump box values -> 0 {-66 -181 100 102}
+== dump cellname list self -> 0 tut7b
+== dump lsort [cellname list allcells] -> 0 {(UNNAMED) tut7b tut7c}
+== dump cellname list window -> 0 tut7b
+== dump what -list -> 0 {{} {} {{{Topmost cell in the window} tut7b}}}
+== dump drc list count total -> 0 0
+== dump windownames -> 0 0
+Writing 'tut7b'
+Writing 'tut7c'
+Cell tut7c read from current working directory
+Processing timestamp mismatches.
+Timestamp mismatches found in these cells: tut7c.
+== dump writeall force -> 0 {}

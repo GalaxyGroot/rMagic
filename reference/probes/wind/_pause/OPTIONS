@@ -1,0 +1,1 @@
+smoke (debug command)	usage	smoke.tcl	waits for <cr>: stdin is empty

@@ -1,0 +1,48 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/rmg-sys",
+    "crates/rmg-driver",
+    "crates/rmg-core",
+    "crates/rmg-mcp",
+    "crates/rmg-ui",
+    "crates/rmagic",
+    "xtask",
+]
+default-members = ["crates/rmagic"]
+
+[workspace.package]
+version = "0.1.1"
+edition = "2021"
+license = "MIT"
+rust-version = "1.85"
+
+[workspace.dependencies]
+# internal crates and reviewed third-party crates are added here when first used
+rmg-sys = { path = "crates/rmg-sys" }
+rmg-core = { path = "crates/rmg-core" }
+rmg-driver = { path = "crates/rmg-driver" }
+rmg-mcp = { path = "crates/rmg-mcp" }
+rmg-ui = { path = "crates/rmg-ui" }
+# third-party (reviewed in `cargo xtask licences`)
+cc = "1"
+eframe = { version = "0.38", default-features = false, features = ["default_fonts", "glow", "x11", "wayland"] }
+# the macOS menu bar (rmg-ui, macOS only; as in Rxcircuit)
+muda = { version = "0.22", default-features = false }
+# macOS window behaviour (already used by muda): tool windows stay windows, not tabs
+objc2 = "0.6"
+objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "NSResponder", "NSWindow"] }
+
+[workspace.lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+unreachable = "deny"
+todo = "deny"
+unimplemented = "deny"
+undocumented_unsafe_blocks = "deny"
+field_reassign_with_default = "allow"
+too_many_arguments = "allow"
+
+[profile.dev.package."*"]
+opt-level = 2

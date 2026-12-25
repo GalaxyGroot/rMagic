@@ -1,0 +1,48 @@
+exit: 0
+
+Magic 8.3 revision 717 - Compiled on Wed Dec 23 16:23:03 PST 2026.
+Starting magic under Tcl interpreter
+Using the terminal as the console.
+Using NULL graphics device.
+Input style lambda=1.0(gen): scaleFactor=100, multiplier=1
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+The following types are not handled by extraction and will be treated as non-electrical types:
+    bccdiffusion substrateopen glass 
+Processing system .magicrc file
+Switching to WIRING tool.
+Switching to NETLIST tool.
+Switching to PICK tool.
+Switching to BOX tool.
+Loading "<TMP>/probe.tcl" from command line.
+Cell tut11a read from current working directory
+Cell tut11b read from current working directory
+== {load tut11b} -> 0 {}
+Aliases off
+== {getnode alias} -> 0 {}
+== {getnode alias on} -> 0 {}
+== {getnode globals on} -> 0 {}
+== {getnode abort Vdd} -> 0 {}
+== {getnode abort} -> 0 {}
+You must select paint (not a cell) to use getnode.
+== {getnode fast} -> 0 {}
+== {box values -100 -100 100 100} -> 0 {}
+== {select area} -> 0 {}
+Cell tut11d read from current working directory
+== getnode -> 0 {a_n34_n45# {a_n34_n41# tut11d_0/a_n11_n54#} {tut11d_0/Vdd a_n18_n22#} a_n34_n52# a_n20_n60# {tut11d_0/B a_n36_n43# tut11d_0/Q_out} a_n40_n60# {tut11d_0/GND w_n40_n60# m2_n40_n60#}}
+== dump box values -> 0 {-100 -100 100 100}
+== dump cellname list self -> 0 tut11d
+== dump lsort [cellname list allcells] -> 0 {(UNNAMED) tut11a tut11b tut11c tut11d}
+== dump cellname list window -> 0 tut11b
+== dump what -list -> 0 {{pwell polysilicon ndiffusion pdiffusion metal1 metal2 ntransistor ptransistor polycontact ndcontact pdcontact m2contact} {} {{tut11d_0 tut11d}}}
+== dump drc list count total -> 0 0
+== dump windownames -> 0 0
+Writing 'tut11a'
+Writing 'tut11b'
+Writing 'tut11c'
+Cell tut11c read from current working directory
+Writing 'tut11d'
+== dump writeall force -> 0 {}

@@ -1,0 +1,2 @@
+[enable|disable] (and yes/no/true/false/on/off/1/0)	usage,doc,c	locking.tcl	
+errors	c	errors.tcl	

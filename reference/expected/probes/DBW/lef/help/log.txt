@@ -1,0 +1,53 @@
+exit: 0
+
+Magic 8.3 revision 717 - Compiled on Wed Dec 23 16:23:03 PST 2026.
+Starting magic under Tcl interpreter
+Using the terminal as the console.
+Using NULL graphics device.
+Input style lambda=1.0(gen): scaleFactor=100, multiplier=1
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+The following types are not handled by extraction and will be treated as non-electrical types:
+    bccdiffusion substrateopen glass 
+Processing system .magicrc file
+Switching to WIRING tool.
+Switching to NETLIST tool.
+Switching to PICK tool.
+Switching to BOX tool.
+Loading "<TMP>/probe.tcl" from command line.
+Cell tut11a read from current working directory
+The "lef" options are:
+    lef read [filename]		read a LEF file filename[.lef]
+    read [filename] -import	read a LEF file; import cells from .mag files
+    read [filename] -annotate	read a LEF file for cell annotation only.
+    lef write [filename] [-tech]	write LEF for current cell
+    write [filename] -hide	hide all details other than ports
+    write [filename] -hide <d>	hide details in area set back distance <d>
+    lef writeall			write all cells including the top-level cell
+    writeall -notop		write all children of the top-level cell
+    writeall -all		recurse on all subcells of the top-level cell
+    writeall -hide		hide all details other than ports
+    writeall -hide [dist]	hide details in area set back distance dist
+    lef nocheck [netname ...]		ignore antenna area checks on named net(s)
+    lef datestamp [value]		force the timestamp of cells read from LEF
+    lef help                   	print this help information
+== {lef help} -> 0 {}
+== dump box values -> 0 {}
+== dump cellname list self -> 0 tut11a
+== dump lsort [cellname list allcells] -> 0 {(UNNAMED) tut11a tut11b tut11c}
+== dump cellname list window -> 0 tut11a
+== dump what -list -> 0 {{} {} {}}
+== dump drc list count total -> 0 0
+== dump windownames -> 0 0
+Writing 'tut11a'
+Writing 'tut11b'
+Cell tut11b read from current working directory
+Writing 'tut11c'
+Cell tut11c read from current working directory
+Writing 'tut11d'
+Cell tut11d read from current working directory
+== dump writeall force -> 0 {}
+Box tool must be present

@@ -1,0 +1,61 @@
+exit: 0
+
+Magic 8.3 revision 717 - Compiled on Wed Dec 23 16:23:03 PST 2026.
+Starting magic under Tcl interpreter
+Using the terminal as the console.
+Using NULL graphics device.
+Input style lambda=1.0(gen): scaleFactor=100, multiplier=1
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+The following types are not handled by extraction and will be treated as non-electrical types:
+    bccdiffusion substrateopen glass 
+Processing system .magicrc file
+Switching to WIRING tool.
+Switching to NETLIST tool.
+Switching to PICK tool.
+Switching to BOX tool.
+Loading "<TMP>/probe.tcl" from command line.
+Cell tut11a read from current working directory
+== {box values -34 -245 224 -13} -> 0 {}
+== {select area} -> 0 {}
+Cell tut11c read from current working directory
+Cell tut11d read from current working directory
+Cell tut11b read from current working directory
+== {select flat} -> 0 {}
+== {what -list} -> 0 {{pwell polysilicon ndiffusion pdiffusion metal1 metal2 ntransistor ptransistor polycontact ndcontact pdcontact m2contact psubstratepcontact nsubstratencontact} {{A polysilicon tut11d_0} {A polysilicon tut11d_0} {A polysilicon tut11d_0} {A polysilicon tut11d_0} {A_b polysilicon tut11d_0} {A_b polysilicon tut11d_0} {A_b polysilicon tut11d_0} {A_b polysilicon tut11d_0} {B polysilicon tut11d_0} {B polysilicon tut11d_0} {B polysilicon tut11d_0} {B polysilicon tut11d_0} {B_b polysilicon tut11d_0} {B_b polysilicon tut11d_0} {B_b polysilicon tut11d_0} {B_b polysilicon tut11d_0} {GND metal2 tut11d_0} {GND metal2 tut11d_0} {GND metal2 tut11d_0} {GND metal2 tut11d_0} {GND metal1 {}} {Q_out metal1 tut11d_0} {Q_out metal1 tut11d_0} {Q_out metal1 tut11d_0} {Q_out metal1 tut11d_0} {RESET_B polysilicon {}} {Vdd m2contact {}} {Vdd metal2 tut11d_0} {Vdd metal2 tut11d_0} {Vdd metal2 tut11d_0} {Vdd metal2 tut11d_0} {bit_0 metal2 {}} {bit_1 metal2 {}} {bit_2 metal2 {}} {bit_3 metal2 {}} {hold metal1 {}} {phi1 polysilicon tut11d_0} {phi1 polysilicon tut11d_0} {phi1 polysilicon tut11d_0} {phi1 polysilicon {}} {phi1 polysilicon tut11d_0} {phi1_b polysilicon tut11d_0} {phi1_b polysilicon tut11d_0} {phi1_b polysilicon tut11d_0} {phi1_b polysilicon tut11d_0} {phi1_b polysilicon tut11d_0} {phi1_b polysilicon {}} {phi1_b polysilicon tut11d_0} {phi1_b polysilicon tut11d_0} {phi1_b polysilicon tut11d_0} {phi2 polysilicon tut11d_0} {phi2 polysilicon tut11d_0} {phi2 polysilicon tut11d_0} {phi2 polysilicon tut11d_0} {phi2 polysilicon tut11d_0} {phi2 polysilicon tut11d_0} {phi2 polysilicon tut11d_0} {phi2 polysilicon tut11d_0} {phi2 polysilicon {}} {phi2_b polysilicon tut11d_0} {phi2_b polysilicon tut11d_0} {phi2_b polysilicon tut11d_0} {phi2_b polysilicon tut11d_0} {phi2_b polysilicon tut11d_0} {phi2_b polysilicon tut11d_0} {phi2_b polysilicon tut11d_0} {phi2_b polysilicon {}} {phi2_b polysilicon tut11d_0} {reset_b polysilicon tut11d_0} {reset_b polysilicon tut11d_0} {reset_b polysilicon tut11d_0} {reset_b polysilicon tut11d_0} {reset_b polysilicon tut11d_0} {reset_b polysilicon tut11d_0} {reset_b polysilicon tut11d_0} {reset_b polysilicon tut11d_0}} {}}
+== {select save sel_saved} -> 0 {}
+== {box values 0 0 1 1} -> 0 {}
+== {select move 10 10} -> 0 {}
+== {select pick} -> 0 {}
+== dump box values -> 0 {0 0 1 1}
+== dump cellname list self -> 0 tut11a
+== dump lsort [cellname list allcells] -> 0 {(UNNAMED) tut11a tut11b tut11c tut11d}
+== dump cellname list window -> 0 tut11a
+== dump what -list -> 0 {{pwell polysilicon ndiffusion pdiffusion metal1 metal2 ntransistor ptransistor polycontact ndcontact pdcontact m2contact psubstratepcontact nsubstratencontact} {{A polysilicon tut11d_0} {A polysilicon tut11d_0} {A polysilicon tut11d_0} {A polysilicon tut11d_0} {A_b polysilicon tut11d_0} {A_b polysilicon tut11d_0} {A_b polysilicon tut11d_0} {A_b polysilicon tut11d_0} {B polysilicon tut11d_0} {B polysilicon tut11d_0} {B polysilicon tut11d_0} {B polysilicon tut11d_0} {B_b polysilicon tut11d_0} {B_b polysilicon tut11d_0} {B_b polysilicon tut11d_0} {B_b polysilicon tut11d_0} {GND metal2 tut11d_0} {GND metal2 tut11d_0} {GND metal2 tut11d_0} {GND metal2 tut11d_0} {Q_out metal1 tut11d_0} {Q_out metal1 tut11d_0} {Q_out metal1 tut11d_0} {Q_out metal1 tut11d_0} {Vdd metal2 tut11d_0} {Vdd metal2 tut11d_0} {Vdd metal2 tut11d_0} {Vdd metal2 tut11d_0} {phi1 polysilicon tut11d_0} {phi1 polysilicon tut11d_0} {phi1 polysilicon tut11d_0} {phi1 polysilicon tut11d_0} {phi1_b polysilicon tut11d_0} {phi1_b polysilicon tut11d_0} {phi1_b polysilicon tut11d_0} {phi1_b polysilicon tut11d_0} {phi1_b polysilicon tut11d_0} {phi1_b polysilicon tut11d_0} {phi1_b polysilicon tut11d_0} {phi1_b polysilicon tut11d_0} {phi2 polysilicon tut11d_0} {phi2 polysilicon tut11d_0} {phi2 polysilicon tut11d_0} {phi2 polysilicon tut11d_0} {phi2 polysilicon tut11d_0} {phi2 polysilicon tut11d_0} {phi2 polysilicon tut11d_0} {phi2 polysilicon tut11d_0} {phi2_b polysilicon tut11d_0} {phi2_b polysilicon tut11d_0} {phi2_b polysilicon tut11d_0} {phi2_b polysilicon tut11d_0} {phi2_b polysilicon tut11d_0} {phi2_b polysilicon tut11d_0} {phi2_b polysilicon tut11d_0} {phi2_b polysilicon tut11d_0} {reset_b polysilicon tut11d_0} {reset_b polysilicon tut11d_0} {reset_b polysilicon tut11d_0} {reset_b polysilicon tut11d_0} {reset_b polysilicon tut11d_0} {reset_b polysilicon tut11d_0} {reset_b polysilicon tut11d_0} {reset_b polysilicon tut11d_0}} {}}
+== dump drc list count total -> 0 0
+== dump windownames -> 0 0
+Writing 'tut11a'
+Writing 'tut11b'
+Writing 'tut11c'
+Writing 'tut11d'
+== dump writeall force -> 0 {}
+You selected paint outside the edit cell.  Only
+    the paint in the edit cell was picked.
+You selected one or more labels that aren't in the
+    edit cell.  Only the label(s) in the edit cell
+    were picked.
+The selected label hold is not in the layout.
+The selected label phi1 is not in the layout.
+The selected label GND is not in the layout.
+The selected label Vdd is not in the layout.
+The selected label phi1_b is not in the layout.
+The selected label phi2 is not in the layout.
+The selected label phi2_b is not in the layout.
+The selected label bit_0 is not in the layout.
+The selected label bit_1 is not in the layout.
+The selected label bit_2 is not in the layout.
+The selected label bit_3 is not in the layout.
+The selected label RESET_B is not in the layout.

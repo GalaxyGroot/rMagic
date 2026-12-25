@@ -1,0 +1,6 @@
+write [file] [-tech] [-hide [d]] [-toplayer] [-pinonly [d]] [-nomaster]	doc,c	write.tcl	
+writeall [-tech] [-hide [d]] [-notop] [-toplayer] [-nomaster]	doc,c	writeall.tcl	
+read [file] [-import|-annotate]	doc,c	read.tcl	
+nocheck|datestamp	c	settings.tcl	
+help	c	help.tcl	
+errors	c	errors.tcl	

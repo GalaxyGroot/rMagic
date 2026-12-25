@@ -1,0 +1,108 @@
+exit: 0
+
+Magic 8.3 revision 717 - Compiled on Wed Dec 23 16:23:03 PST 2026.
+Starting magic under Tcl interpreter
+Using the terminal as the console.
+Using NULL graphics device.
+Input style lambda=1.0(gen): scaleFactor=100, multiplier=1
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+The following types are not handled by extraction and will be treated as non-electrical types:
+    bccdiffusion substrateopen glass 
+Processing system .magicrc file
+Switching to WIRING tool.
+Switching to NETLIST tool.
+Switching to PICK tool.
+Switching to BOX tool.
+Loading "<TMP>/probe.tcl" from command line.
+Cell tut11a read from current working directory
+General plotting parameters are:
+    showCellNames: true
+
+Postscript plotting parameters are:
+    PS_cellIdFont:  "/Helvetica"
+    PS_cellNameFont:"/HelveticaBold"
+    PS_labelFont:   "/Helvetica"
+    PS_cellIdSize:  8
+    PS_cellNameSize:12
+    PS_labelSize:   12
+    PS_boundary:   true
+    PS_width:       612 (8.500 in)
+    PS_height:      792 (11.000 in)
+    PS_margin:      72 (1.000 in)
+
+PNM plotting parameters are:
+    pnmmaxmem: 65536 KB
+    pnmdownsample: 0
+    pnmbackground: 255
+    pnmplotRTL: false
+
+HP/Versatec plotting parameters are:
+    cellIdFont:    "vfont.I.12"
+    cellNameFont:  "vfont.B.12"
+    directory:     "/tmp"
+    dotsPerInch:   300
+    labelFont:     "vfont.R.8"
+    printer:       "versatec"
+    spoolCommand:  "lp -d %s %s"
+    swathHeight:   64
+    width:         2400
+    plotType:      hprtl
+== {plot parameters} -> 0 {}
+== {plot parameters pnmmaxmem 2000} -> 0 {}
+== {plot parameters pnmdownsample 2} -> 0 {}
+== {plot parameters showcellnames false} -> 0 {}
+General plotting parameters are:
+    showCellNames: false
+
+Postscript plotting parameters are:
+    PS_cellIdFont:  "/Helvetica"
+    PS_cellNameFont:"/HelveticaBold"
+    PS_labelFont:   "/Helvetica"
+    PS_cellIdSize:  8
+    PS_cellNameSize:12
+    PS_labelSize:   12
+    PS_boundary:   true
+    PS_width:       612 (8.500 in)
+    PS_height:      792 (11.000 in)
+    PS_margin:      72 (1.000 in)
+
+PNM plotting parameters are:
+    pnmmaxmem: 2000 KB
+    pnmdownsample: 2
+    pnmbackground: 255
+    pnmplotRTL: false
+
+HP/Versatec plotting parameters are:
+    cellIdFont:    "vfont.I.12"
+    cellNameFont:  "vfont.B.12"
+    directory:     "/tmp"
+    dotsPerInch:   300
+    labelFont:     "vfont.R.8"
+    printer:       "versatec"
+    spoolCommand:  "lp -d %s %s"
+    swathHeight:   64
+    width:         2400
+    plotType:      hprtl
+== {plot parameters} -> 0 {}
+== {select top cell} -> 0 {Topmost cell in the window}
+PNM image dimensions: 1000 x 899
+== {plot pnm pp.pnm} -> 0 {}
+== dump box values -> 0 {-34 -245 224 -13}
+== dump cellname list self -> 0 tut11a
+== dump lsort [cellname list allcells] -> 0 {(UNNAMED) tut11a tut11b tut11c}
+== dump cellname list window -> 0 tut11a
+== dump what -list -> 0 {{} {} {{{Topmost cell in the window} tut11a}}}
+== dump drc list count total -> 0 0
+== dump windownames -> 0 0
+Writing 'tut11a'
+Writing 'tut11b'
+Cell tut11b read from current working directory
+Writing 'tut11c'
+Cell tut11c read from current working directory
+Writing 'tut11d'
+Cell tut11d read from current working directory
+== dump writeall force -> 0 {}

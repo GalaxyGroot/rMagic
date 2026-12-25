@@ -1,0 +1,2 @@
+type command	usage,doc,c	send.tcl	
+errors	c	errors.tcl	

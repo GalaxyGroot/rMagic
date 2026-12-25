@@ -1,0 +1,14 @@
+magic
+tech scmos
+timestamp 1798072271
+<< checkpaint >>
+rect -14 -14 44 24
+<< polysilicon >>
+rect 20 0 30 10
+<< metal1 >>
+rect 0 0 10 10
+<< labels >>
+rlabel metal1 0 0 10 10 1 A
+rlabel polysilicon 20 0 30 10 5 B
+port 0 s
+<< end >>

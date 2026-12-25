@@ -1,0 +1,3 @@
+(no option)	usage,doc	noarg.tcl,setpoint.tcl	stretches to the cursor: setpoint.tcl sets the pointer (P5-8)
+<dir> [amount]	usage,doc,c	dir.tcl	
+errors	c	errors.tcl	

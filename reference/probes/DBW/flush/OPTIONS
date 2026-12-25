@@ -1,0 +1,3 @@
+[cellname]	usage,doc,c	flush.tcl	
+-noprompt / yes|no (C table)	c	prompt.tcl	
+errors	c	errors.tcl	

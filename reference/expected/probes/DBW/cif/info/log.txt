@@ -1,0 +1,72 @@
+exit: 0
+
+Magic 8.3 revision 717 - Compiled on Wed Dec 23 16:23:03 PST 2026.
+Starting magic under Tcl interpreter
+Using the terminal as the console.
+Using NULL graphics device.
+Input style lambda=1.0(gen): scaleFactor=100, multiplier=1
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+The following types are not handled by extraction and will be treated as non-electrical types:
+    bccdiffusion substrateopen glass 
+Processing system .magicrc file
+Switching to WIRING tool.
+Switching to NETLIST tool.
+Switching to PICK tool.
+Switching to BOX tool.
+Loading "<TMP>/probe.tcl" from command line.
+Cell tut11a read from current working directory
+CIF commands have the form ":cif option", where option is one of:
+    arealabels yes|no	enable/disable us of area label extension
+    coverage layer		print area coverage of indicated layer
+    drccheck [yes|no]	mark all cells as needing DRC checking
+    help		print this help information
+    idcell yes|no	enable/disable use of cell ID extension
+    istyle [style]	change style for reading CIF to style
+    lambda in|out	show microns per lambda for the current style
+    limit [value]	limit internal grid subdivision by scalefactor value
+    ostyle [style]	change style for writing CIF to style
+    paint ciflayer magiclayer [cellname]
+			generate CIF and paint into cell
+    prefix [path]	prepend path to cell names in CIF output
+    read file		read CIF from "file" into edit cell
+    rescale [yes|no]	allow/disallow rescaling of internal grid
+    scale in|out	show microns per internal units for the current style
+    see layer		display CIF layer under box
+    statistics		print out statistics for CIF generator
+    warning [option]	set warning display options
+    write file		output CIF for the window's root cell to "file"
+    flat file		output flattened CIF for the window's root cell to "file"
+    polygon subcells [yes|no]
+			put non-Manhattan polygons in subcells
+    unfracture [yes|no]
+			optimize non-Manhattan geometry
+If no option is given, CIF is output for the root cell.
+== {cif help} -> 0 {}
+CIF statistics (recent/total):
+    Geometrical tile operations: 0/0
+    Tile operations for hierarchy: 0/0
+    CIF rectangles output: 0/0
+    CIF rectangles due to hierarchical interactions: 0/0
+== {cif statistics} -> 0 {}
+== {select top cell} -> 0 {Topmost cell in the window}
+== {box values -34 -245 0 -200} -> 0 {}
+Cell tut11b read from current working directory
+Cell tut11d read from current working directory
+Cell tut11c read from current working directory
+== {cif see CMF} -> 0 {}
+== dump box values -> 0 {-34 -245 0 -200}
+== dump cellname list self -> 0 tut11a
+== dump lsort [cellname list allcells] -> 0 {(UNNAMED) tut11a tut11b tut11c tut11d}
+== dump cellname list window -> 0 tut11a
+== dump what -list -> 0 {{} {} {{{Topmost cell in the window} tut11a}}}
+== dump drc list count total -> 0 0
+== dump windownames -> 0 0
+Writing 'tut11a'
+Writing 'tut11b'
+Writing 'tut11c'
+Writing 'tut11d'
+== dump writeall force -> 0 {}

@@ -1,0 +1,21 @@
+Patch: 0005-windowpositions-file-pointer
+Why: windPositionsFunc() writes to `(FILE *)cdata`, but cdata is the cdwpos struct
+  holding the FILE pointer, not the FILE itself. `windowpositions <file>` therefore
+  passes a non-FILE to fprintf: SIGSEGV/SIGBUS (varies by run). Fix: write to
+  windpos->file.
+Affects: commands:wind:windowpositions
+Test: reference/probes/wind/windowpositions/pos.tcl
+Upstreamable: yes
+Approved: user, 2026-12-23 (U5: fix C memory bugs found while porting)
+
+--- a/windows/windCmdSZ.c	2026-12-23 16:16:41
++++ b/windows/windCmdSZ.c	2026-12-23 16:16:41
+@@ -1208,7 +1208,7 @@
+ 		((clientRec *) w->w_client)->w_clientName);
+ #endif
+     else
+-	fprintf((FILE *)cdata, "specialopen %d %d %d %d %s\n",
++	fprintf(windpos->file, "specialopen %d %d %d %d %s\n",
+ 		r.r_xbot, r.r_ybot, r.r_xtop, r.r_ytop,
+ 		((clientRec *) w->w_client)->w_clientName);
+     return 0;

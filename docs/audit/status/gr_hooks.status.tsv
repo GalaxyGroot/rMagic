@@ -1,0 +1,46 @@
+key	status	evidence	note
+GrInitPtr	verified	test:crates/rmg-driver/tests/driver.rs (start; hook count)	returns TRUE as GrTCairoInit after rmgSetDisplay set the display up
+GrClosePtr	verified	test:crates/rmg-driver/tests/driver.rs (GrClose drops window state)	as GrTCairoClose
+GrTextSizePtr	verified	views:reference/views (14/15 pass) test:crates/rmg-driver/tests/driver.rs unit:crates/rmg-driver/src/surface.rs	called in the render suite (target/views/*.hooks.tsv)
+GrLockPtr	verified	views:reference/views (14/15 pass) test:crates/rmg-driver/tests/driver.rs unit:crates/rmg-driver/src/surface.rs	called in the render suite (target/views/*.hooks.tsv)
+GrUnlockPtr	verified	views:reference/views (14/15 pass) test:crates/rmg-driver/tests/driver.rs unit:crates/rmg-driver/src/surface.rs	called in the render suite (target/views/*.hooks.tsv)
+GrDrawGlyphPtr	verified	views:reference/views (14/15 pass) test:crates/rmg-driver/tests/driver.rs unit:crates/rmg-driver/src/surface.rs	called in the render suite (target/views/*.hooks.tsv)
+GrBitBltPtr	n/a		does nothing in Magic's Cairo driver too (empty or NULL there); rMagic matches
+GrReadPixelPtr	verified	test:crates/rmg-driver/tests/driver.rs (P4-5 block)	returns 0, as GrTCairoReadPixel (unimplemented there)
+GrFlushPtr	verified	views:reference/views (14/15 pass) test:crates/rmg-driver/tests/driver.rs unit:crates/rmg-driver/src/surface.rs	called in the render suite (target/views/*.hooks.tsv)
+GrEnableTabletPtr	n/a		does nothing in Magic's Cairo driver too (empty or NULL there); rMagic matches
+GrDisableTabletPtr	n/a		does nothing in Magic's Cairo driver too (empty or NULL there); rMagic matches
+GrSetCursorPtr	verified	views:reference/views (14/15 pass) test:crates/rmg-driver/tests/driver.rs unit:crates/rmg-driver/src/surface.rs	called in the render suite (target/views/*.hooks.tsv)
+GrSetCMapPtr	verified	views:reference/views (14/15 pass) test:crates/rmg-driver/tests/driver.rs unit:crates/rmg-driver/src/surface.rs	called in the render suite (target/views/*.hooks.tsv)
+GrCreateWindowPtr	verified	views:reference/views (14/15 pass) test:crates/rmg-driver/tests/driver.rs unit:crates/rmg-driver/src/surface.rs	called in the render suite (target/views/*.hooks.tsv)
+GrDeleteWindowPtr	verified	views:reference/views (14/15 pass) test:crates/rmg-driver/tests/driver.rs unit:crates/rmg-driver/src/surface.rs	called in the render suite (target/views/*.hooks.tsv)
+GrDamagedPtr	n/a		does nothing in Magic's Cairo driver too (empty or NULL there); rMagic matches
+GrUpdateIconPtr	verified	views:reference/views (14/15 pass) test:crates/rmg-driver/tests/driver.rs unit:crates/rmg-driver/src/surface.rs	called in the render suite (target/views/*.hooks.tsv)
+GrEventPendingPtr	verified	test:crates/rmg-driver/tests/driver.rs (P4-5 block)	UI input-pending flag (set when input arrives, cleared on delivery): Magic interrupts long redisplays as with Cairo's X event check
+GrConfigureWindowPtr	verified	test:crates/rmg-driver/tests/driver.rs (P4-5 block)	grow → Resize request → native window size (rmg-ui window_requests)
+GrOverWindowPtr	verified	test:crates/rmg-driver/tests/driver.rs (P4-5 block)	over → Raise → focus the native window
+GrUnderWindowPtr	verified	test:crates/rmg-driver/tests/driver.rs (P4-5 block)	underneath → Lower → focus another rMagic window (winit cannot send a window behind others)
+GrWindowIdPtr	verified	test:crates/rmg-driver/tests/driver.rs (P4-5 block)	window names are ids; unknown → 0 as Cairo
+GrWindowNamePtr	verified	views:reference/views (14/15 pass) test:crates/rmg-driver/tests/driver.rs unit:crates/rmg-driver/src/surface.rs	called in the render suite (target/views/*.hooks.tsv)
+GrGetCursorPosPtr	verified	test:crates/rmg-ui/tests/tools.rs (pick drag uses cursor internal)	last pointer position the UI reported
+GrGetCursorRootPosPtr	verified	test:crates/rmg-driver/tests/driver.rs (P4-5 block)	pointer + frame origin (no Magic caller outside the drivers)
+GrGetBackingStorePtr	verified	test:crates/rmg-driver/tests/driver.rs	incremental redraw/scroll == full redraw (pixel-identical)
+GrScrollBackingStorePtr	verified	test:crates/rmg-driver/tests/driver.rs	scroll e/n through the backing store == full redraw
+GrPutBackingStorePtr	verified	views:reference/views (14/15 pass) test:crates/rmg-driver/tests/driver.rs unit:crates/rmg-driver/src/surface.rs	called in the render suite (target/views/*.hooks.tsv)
+GrCreateBackingStorePtr	verified	views:reference/views (14/15 pass) test:crates/rmg-driver/tests/driver.rs unit:crates/rmg-driver/src/surface.rs	called in the render suite (target/views/*.hooks.tsv)
+GrFreeBackingStorePtr	verified	views:reference/views (14/15 pass) test:crates/rmg-driver/tests/driver.rs unit:crates/rmg-driver/src/surface.rs	called in the render suite (target/views/*.hooks.tsv)
+GrStopPtr	n/a		does nothing in Magic's Cairo driver too (empty or NULL there); rMagic matches
+GrResumePtr	n/a		does nothing in Magic's Cairo driver too (empty or NULL there); rMagic matches
+grPutTextPtr	verified	views:reference/views (14/15 pass) test:crates/rmg-driver/tests/driver.rs unit:crates/rmg-driver/src/surface.rs	called in the render suite (target/views/*.hooks.tsv)
+grFontTextPtr	verified	views:fonts_labels 99.996 % vs C reference (Docker, 2026-12-24; compare_views.py)	grtcairoFontText port: outlines, rotation, baseline, per-character non-zero fill, CAIRO_OPERATOR_SOURCE; skip < 5 px
+grSetSPatternPtr	verified	views:reference/views (14/15 pass) test:crates/rmg-driver/tests/driver.rs unit:crates/rmg-driver/src/surface.rs	called in the render suite (target/views/*.hooks.tsv)
+grDefineCursorPtr	verified	views:reference/views (14/15 pass) test:crates/rmg-driver/tests/driver.rs unit:crates/rmg-driver/src/surface.rs	called in the render suite (target/views/*.hooks.tsv)
+grFreeCursorPtr	verified	views:reference/views (14/15 pass) test:crates/rmg-driver/tests/driver.rs unit:crates/rmg-driver/src/surface.rs	called in the render suite (target/views/*.hooks.tsv)
+grDrawGridPtr	verified	views:reference/views (14/15 pass) test:crates/rmg-driver/tests/driver.rs unit:crates/rmg-driver/src/surface.rs	called in the render suite (target/views/*.hooks.tsv)
+grDrawLinePtr	verified	views:reference/views (14/15 pass) test:crates/rmg-driver/tests/driver.rs unit:crates/rmg-driver/src/surface.rs	called in the render suite (target/views/*.hooks.tsv)
+grSetWMandCPtr	verified	views:reference/views (14/15 pass) test:crates/rmg-driver/tests/driver.rs unit:crates/rmg-driver/src/surface.rs	called in the render suite (target/views/*.hooks.tsv)
+grFillRectPtr	verified	views:reference/views (14/15 pass) test:crates/rmg-driver/tests/driver.rs unit:crates/rmg-driver/src/surface.rs	called in the render suite (target/views/*.hooks.tsv)
+grSetStipplePtr	verified	views:reference/views (14/15 pass) test:crates/rmg-driver/tests/driver.rs unit:crates/rmg-driver/src/surface.rs	called in the render suite (target/views/*.hooks.tsv)
+grSetLineStylePtr	verified	views:reference/views (14/15 pass) test:crates/rmg-driver/tests/driver.rs unit:crates/rmg-driver/src/surface.rs	called in the render suite (target/views/*.hooks.tsv)
+grSetCharSizePtr	verified	views:reference/views (14/15 pass) test:crates/rmg-driver/tests/driver.rs unit:crates/rmg-driver/src/surface.rs	called in the render suite (target/views/*.hooks.tsv)
+grFillPolygonPtr	verified	views:polygons 99.845 % vs C reference (Docker, 2026-12-24; compare_views.py, tol 99.5 %)	as grtcairoFillPolygon
