@@ -32,8 +32,24 @@ Cell tut11c read from current working directory
 == {drc listall why} -> 0 {{P-Well width must be at least 10 (MOSIS rule #1.1)} {{-2 -55 -1 -53} {51 -55 52 -53} {106 -55 107 -53} {-2 -45 0 -43} {50 -45 52 -43} {106 -45 108 -43} {-1 -45 0 -43} {50 -45 51 -43} {107 -45 108 -43} {159 -55 160 -53} {158 -45 160 -43} {158 -45 159 -43}} {Diffusion must overhang transistor by at least 3 (MOSIS rule #3.4)} {{6 -33 7 -32} {6 -34 7 -33} {17 -34 18 -32} {32 -34 33 -32} {43 -34 44 -32} {-16 -40 -14 -39} {64 -40 66 -39} {92 -40 94 -39} {114 -33 115 -32} {114 -34 115 -33} {125 -34 126 -32} {140 -34 141 -32} {151 -34 152 -32} {172 -40 174 -39}}}
 == {drc list style} -> 0 default
 == {drc listall find} -> 0 {{Diffusion must overhang transistor by at least 3 (MOSIS rule #3.4)}}
-== {drc list} -> 0 {{Diffusion must overhang transistor by at least 3 (MOSIS rule #3.4)}}
-== dump box values -> 0 {32 -34 33 -32}
+DRC commands have the form ":drc [list|listall] option", where option is one of:
+    catchup                run checker and wait for it to complete
+    check                  recheck area under box in all cells
+    count [total]          count error tiles in each cell under box
+    euclidean on|off	enable/disable Euclidean geometry checking
+    find [nth]     	locate next (or nth) error in the layout
+    help                   print this help information
+    ignore	[<text>|none]   do not report on rules with this text
+    off                    turn off background checker
+    on                     reenable background checker
+    status			report if the drc checker is on or off
+    style			set the DRC style
+    printrules [file]      print out design rules in file or on tty
+    rulestats              print out stats about design rule database
+    statistics             print out statistics gathered by checker
+    why                    print out reasons for errors under box
+== {drc list} -> 0 {}
+== dump box values -> 0 {17 -34 18 -32}
 == dump cellname list self -> 0 tut11a
 == dump lsort [cellname list allcells] -> 0 {(UNNAMED) tut11a tut11b tut11c tut11d}
 == dump cellname list window -> 0 tut11a

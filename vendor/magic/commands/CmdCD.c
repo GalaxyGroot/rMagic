@@ -4139,9 +4139,7 @@ CmdDrc(
 	    TxError("No option given in \":drc\" command.\n");
 	    option = DRC_HELP;
 	}
-
-	option = Lookup(argv[1], cmdDrcOption);
-	if (option < 0)
+	else if ((option = Lookup(argv[1], cmdDrcOption)) < 0)
 	{
 	    TxError("%s isn't a valid drc option.\n", argv[1]);
 	    option = DRC_HELP;

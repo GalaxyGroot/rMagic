@@ -369,7 +369,6 @@ CmdArray(
 		goto badusage;
 
 	    xval = atoi(cmd->tx_argv[argstart + 1]);
-	    yval = atoi(cmd->tx_argv[argstart + 2]);
 
 	    TxPrintf("Unimplemented function.\n");
 	    break;
@@ -407,8 +406,7 @@ CmdArray(
 	    if ((locargc != 3) || (!StrIsInt(cmd->tx_argv[argstart + 1])))
 		goto badusage;
 
-	    xval = atoi(cmd->tx_argv[argstart + 1]);
-	    yval = atoi(cmd->tx_argv[argstart + 2]);
+	    yval = atoi(cmd->tx_argv[argstart + 1]);
 
 	    TxPrintf("Unimplemented function.\n");
 	    break;

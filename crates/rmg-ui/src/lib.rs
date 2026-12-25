@@ -10,6 +10,7 @@
 
 mod console;
 mod dialogs;
+mod filedialog;
 mod gencell;
 pub mod icon;
 mod input;
@@ -2163,13 +2164,24 @@ impl eframe::App for App {
             let mut outcome = dialogs::Outcome::Open;
             // one window id per dialog kind, so each is fitted to its own contents
             let id = format!("dialog-{title}");
-            if show_window(&ctx, &id, &title, Fit::Content, &mut self.fitted, |ui| {
+            let fit = match d {
+                dialogs::Dialog::File(_) => Fit::Fill([640.0, 460.0]),
+                _ => Fit::Content,
+            };
+            if show_window(&ctx, &id, &title, fit, &mut self.fitted, |ui| {
                 outcome = d.show(ui)
             }) {
                 outcome = dialogs::Outcome::Cancel; // window closed
             }
+            if matches!(outcome, dialogs::Outcome::Browse) {
+                outcome = match d {
+                    dialogs::Dialog::File(f) => f.browse().map(dialogs::Outcome::Run),
+                    _ => None,
+                }
+                .unwrap_or(dialogs::Outcome::Open);
+            }
             match outcome {
-                dialogs::Outcome::Open => {}
+                dialogs::Outcome::Open | dialogs::Outcome::Browse => {}
                 dialogs::Outcome::Cancel => self.dialog = None,
                 dialogs::Outcome::Run(tcl) if tcl.starts_with(dialogs::EXPORT) => {
                     self.dialog = None;

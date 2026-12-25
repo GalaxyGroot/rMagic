@@ -1,0 +1,24 @@
+Patch: 0013-drc-list-without-option
+Why: `drc list` and `drc listall` without an option print "No option given", but CmdDrc()
+  then looked up the missing word anyway: an uninitialized pointer in tx_argv, a crash or
+  the option of an earlier command (the probe ran `find`), depending on the allocator.
+  Fix: show the help, as `drc` alone does.
+  (Found with valgrind on all probes, after 0012.)
+Affects: commands:DBW:drc (list and listall without an option)
+Test: reference/probes/DBW/drc/list.tcl
+Upstreamable: yes
+Approved: U5 (fix C memory bugs found while porting)
+
+--- a/commands/CmdCD.c	2026-12-25 12:00:00
++++ b/commands/CmdCD.c	2026-12-25 12:00:00
+@@ -4139,9 +4139,7 @@
+ 	    TxError("No option given in \":drc\" command.\n");
+ 	    option = DRC_HELP;
+ 	}
+-
+-	option = Lookup(argv[1], cmdDrcOption);
+-	if (option < 0)
++	else if ((option = Lookup(argv[1], cmdDrcOption)) < 0)
+ 	{
+ 	    TxError("%s isn't a valid drc option.\n", argv[1]);
+ 	    option = DRC_HELP;

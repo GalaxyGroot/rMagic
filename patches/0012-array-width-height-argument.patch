@@ -1,0 +1,30 @@
+Patch: 0012-array-width-height-argument
+Why: `array width <n>` and `array height <n>` have one value, but CmdArray() also converted
+  the word after it, which the command does not have: atoi() of an uninitialized pointer
+  in tx_argv, a crash depending on the allocator. Fix: read only the value given.
+  (Found by probe DBW/array/params: rmagic crashed on macOS CI.)
+Affects: commands:DBW:array (width and height with a value)
+Test: reference/probes/DBW/array/params.tcl
+Upstreamable: yes
+Approved: U5 (fix C memory bugs found while porting)
+
+--- a/commands/CmdAB.c	2026-12-25 12:00:00
++++ b/commands/CmdAB.c	2026-12-25 12:00:00
+@@ -369,7 +369,6 @@
+ 		goto badusage;
+ 
+ 	    xval = atoi(cmd->tx_argv[argstart + 1]);
+-	    yval = atoi(cmd->tx_argv[argstart + 2]);
+ 
+ 	    TxPrintf("Unimplemented function.\n");
+ 	    break;
+@@ -407,8 +406,7 @@
+ 	    if ((locargc != 3) || (!StrIsInt(cmd->tx_argv[argstart + 1])))
+ 		goto badusage;
+ 
+-	    xval = atoi(cmd->tx_argv[argstart + 1]);
+-	    yval = atoi(cmd->tx_argv[argstart + 2]);
++	    yval = atoi(cmd->tx_argv[argstart + 1]);
+ 
+ 	    TxPrintf("Unimplemented function.\n");
+ 	    break;
