@@ -7,7 +7,7 @@
 <p align="center"><b>The Magic VLSI layout editor as a native app.</b><br>
 No X11, Tk or XQuartz. macOS, Linux and Windows.</p>
 
-<p align="center"><img src="assets/images/layout.png" alt="A chip layout drawn by rMagic"></p>
+<p align="center"><img src="assets/images/window.png" alt="The rMagic main window with a chip layout and the layer palette"></p>
 
 ## Quick start
 
