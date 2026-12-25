@@ -1,101 +1,70 @@
-# rMagic
+<p align="center">
+  <img src="assets/logo/rmagic.png" width="128" alt="rMagic logo: a transistor layout">
+</p>
 
-Magic VLSI 8.3.717 on macOS, Windows and Linux **without X11, Tk or XQuartz**: Magic's own C
-core and Tcl scripts, driven by a Rust wrapper and a native Rust (egui) front end.
+<h1 align="center">rMagic</h1>
 
-Status: early development. Used mostly on macOS; the Linux and Windows builds are new.
+<p align="center"><b>The Magic VLSI layout editor as a native app.</b><br>
+No X11, Tk or XQuartz. macOS, Linux and Windows.</p>
 
-```sh
-export PATH=/opt/homebrew/opt/rustup/bin:$PATH   # Homebrew rustup
-cargo xtask ci                                    # fmt, clippy, tests, layering, licences, audit
-cargo xtask audit                                 # audit coverage (docs/audit)
-sh docs/plan/P7-platforms/scripts/ci_parity.sh    # C Magic vs rMagic outputs, identical
-```
+<p align="center"><img src="assets/images/layout.png" alt="A chip layout drawn by rMagic"></p>
 
-| Path | What |
+## Quick start
+
+**1. Download** the package for your system from
+[Releases](https://github.com/GalaxyGroot/rMagic/releases) and unpack it. Everything is
+included; there is nothing else to install.
+
+**2. Start it.**
+
+| System | Start |
 |---|---|
-| `docs/` | audit inventories, status and scripts (`cargo xtask ci`); parity scripts |
-| `crates/` | `rmg-sys` (C build + FFI), `rmg-driver`, `rmg-core`, `rmg-mcp`, `rmg-ui`, `rmagic` |
-| `patches/` | changes to Magic's C code, applied to `vendor/magic` |
-| `reference/` | corpus list, flows, command probes and C Magic's output for the probes |
-| `vendor/magic` | Magic 8.3.717 with `patches/` applied (checksum in `vendor/magic.sha256`) |
-| `runtime/` | Magic's runtime files (system .magicrc, styles, fonts) |
+| macOS (Apple silicon) | open `rMagic.app`; the first time, right-click it and choose Open |
+| Linux (x86_64) | `rmagic/bin/rmagic -T scmos` |
+| Windows (x86_64) | `rmagic\rmagic.exe -T scmos` |
 
-## Installation
+**3. Draw your first shape.** Type in the console:
 
-Release packages (macOS app, Linux archive, Windows zip) are built by the GitHub workflow `release` when a version tag `v<version>` is pushed; they contain Tcl and need nothing installed. Until the first release, build from source. rMagic contains Magic's C
-code and scripts: Magic itself is not installed. It needs only Tcl 9 (the language Magic's
-scripts run in) and, to build, Rust 1.85 or newer and a C compiler.
-
-| System | Status |
-|---|---|
-| macOS (Apple silicon) | works |
-| Linux | builds and passes the tests (x86_64); the window is little tested |
-| Windows | builds (MinGW-w64); batch mode and MCP work; the window is little tested |
-
-macOS:
-
-```sh
-brew install tcl-tk@9
-cargo build --release -p rmagic
-target/release/rmagic -T scmos                        # or: rmagic -rcfile <pdk>.magicrc
+```tcl
+box 0 0 20 4
+paint metal1
+view
+save first
+gds write first
 ```
 
-Linux: a C compiler, zlib and Tcl 9 (the distribution's `tcl9.0-dev`
-where it exists, else `sh docs/plan/P7-platforms/scripts/build_tcl.sh ~/tcl9` and
-`export TCL_PREFIX=~/tcl9`), then `cargo build --release -p rmagic`.
+You now have a layout, `first.mag`, and a GDS file, `first.gds`.
 
-To install elsewhere, copy `target/release/rmagic` to a `bin/` folder and `runtime/magic` to
-`../share/rmagic/magic` next to it (or set `CAD_ROOT` to a folder holding `magic/`).
-
-## Command-line help
-
-`rmagic help` lists the options and topics; `rmagic help <topic>` (`gui`, `batch`, `mcp`,
-`mcp-attach`, ...) shows a topic's options and examples. A cell called `help` opens with
-`rmagic help.mag`.
-
-## MCP (Claude Code and other MCP clients)
-
-`rmg-mcp` serves Magic over MCP with six tools: `eval_tcl`, `search_commands`, `describe_command`,
-`list_windows`, `render` (a PNG of a window) and `export` (a window as SVG, PDF or EPS, also
-in the GUI as File ▸ Export Window…). It uses no third-party crates.
-
-```sh
-claude mcp add rmagic -- /path/to/rmagic --mcp           # its own off-screen rMagic (stdio)
-claude mcp add rmagic -- /path/to/rmagic --mcp-attach    # the rMagic window you have open
-```
-
-`--mcp-attach` needs File ▸ MCP Server ▸ Start in that window first. The server listens on
-127.0.0.1 only, on a port the system picks. A client must first send a random token, which is
-kept in `~/.rmagic/mcp/rmagic-<pid>.json` (readable by the user only; deleted when the server
-stops). Magic's `socketcmd.tcl` (no authentication) is not used.
-
-## PDKs
-
-Start rMagic with the PDK's start-up file, as Magic:
+`scmos` is a technology for learning. For a real chip, start with your PDK's file:
 
 ```sh
 rmagic -rcfile $PDK_ROOT/ihp-sg13g2/libs.tech/magic/ihp-sg13g2.magicrc
 ```
 
-The PDK's Devices menu, its additions to Magic's menus and its device dialogs are native.
-Checked with the IHP SG13G2 Open PDK: every device generator makes the same cells as C Magic
-Its device scripts were written for Tcl 8; on Tcl 9 they draw empty
-cells in C Magic, and rMagic's GUI makes them work.
+## Main features
 
-## Key bindings
+- **The Magic you know:** Magic 8.3.717's own code, commands and Tcl scripts, so your cells
+  and scripts keep working.
+- **A native window:** menus, console, and key bindings you can change.
+- **PDK support:** the PDK's device menus and dialogs work; checked with IHP SG13G2.
+- **Scripts without a window:** `rmagic -dnull -noconsole -T scmos script.tcl`
+- **Export** a window as SVG, PDF or EPS.
+- **Works with AI assistants:** a built-in MCP server lets Claude Code and others draw and
+  inspect layouts:
 
-Options ▸ Key Bindings lists Magic's key and mouse bindings per tool (box, wiring, nettool,
-pick), and sets, removes or resets them; a key can be named by pressing it, and a menu
-command can be given a key. Changes are saved in `~/.rmagic/keybindings.tcl` and applied
-when rMagic starts.
+  ```sh
+  claude mcp add rmagic -- /path/to/rmagic --mcp
+  ```
 
-## Licences
+rMagic is young. It is used mostly on macOS; the Linux and Windows windows are new, so
+please [report problems](https://github.com/GalaxyGroot/rMagic/issues).
 
-- Rust code: MIT (`LICENSE`).
-- Magic (`vendor/magic`, `patches/`): UC Berkeley notice, SPDX `HPND-UC-export-US` (`LICENSE-magic`).
-- Tcl: BSD-style (`LICENSE-tcl`, added when Tcl is bundled).
-- IHP Open PDK (`reference/IHP-Open-PDK-main`, test data only, not distributed): Apache-2.0.
+## Learn more
 
-Third-party Rust crates are permissive only; `cargo xtask licences` checks every crate in
-`Cargo.lock`. Reviewed crates: `cc` (MIT OR Apache-2.0, build only); `eframe`/`egui` (MIT OR Apache-2.0, the GUI); `muda` (Apache-2.0 OR MIT, the macOS menu bar); `objc2`, `objc2-app-kit` (MIT, macOS window behaviour).
+- `rmagic help`, or `rmagic help <topic>` for examples
+- [Guide](docs/guide.md): building from source, MCP, PDKs and key bindings
+- [Magic's documentation](http://opencircuitdesign.com/magic/) and tutorials
+
+## Licence
+
+Rust code: [MIT](LICENSE). Magic: [UC Berkeley's licence](LICENSE-magic).
