@@ -20,7 +20,7 @@ VER=${1:?usage: package.sh <version>}
 HERE=$(cd "$(dirname "$0")" && pwd)
 ROOT=$(cd "$HERE/../../../.." && pwd)
 cd "$ROOT"
-mkdir -p dist
+mkdir -p dist target
 case "$(uname -s)" in
   Darwin) OS=macos; NAME=rMagic-v$VER-macos-arm64 ;;
   Linux) OS=linux; NAME=rMagic-v$VER-linux-x86_64 ;;
