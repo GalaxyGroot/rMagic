@@ -6,16 +6,26 @@ edition.workspace = true
 license.workspace = true
 rust-version.workspace = true
 publish = false
+default-run = "rmagic"
 
 [[bin]]
 name = "rmagic"
 path = "src/main.rs"
+
+# opens the window without a console (Windows package)
+[[bin]]
+name = "rmagic-gui"
+path = "src/gui.rs"
+
 [dependencies]
 rmg-sys.workspace = true
 rmg-core = { workspace = true, optional = true }
 rmg-driver = { workspace = true, optional = true }
 rmg-ui = { workspace = true, optional = true }
 rmg-mcp = { workspace = true, optional = true }
+
+[target.'cfg(windows)'.build-dependencies]
+winresource.workspace = true
 
 [features]
 # Magic under Tcl (P2): batch runs go through magic.tcl like C Magic's Tcl build

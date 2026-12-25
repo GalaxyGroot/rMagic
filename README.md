@@ -20,8 +20,8 @@ included; there is nothing else to install.
 | System | Start |
 |---|---|
 | macOS (Apple silicon) | open `rMagic.app`; the first time, right-click it and choose Open |
-| Linux (x86_64) | `rmagic/bin/rmagic -T scmos` |
-| Windows (x86_64) | `rmagic\rmagic.exe -T scmos` |
+| Linux (x86_64) | `bin/rmagic -T scmos` |
+| Windows (x86_64) | double-click `rmagic-gui.exe`; `rmagic.exe` is the command-line tool |
 
 **3. Draw your first shape.** Type in the console:
 

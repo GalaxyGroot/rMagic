@@ -806,6 +806,33 @@ typedef struct FileState {
     int validMask;
 } FileState;
 
+#ifdef _WIN32
+/*
+ * Tcl's own channel procedures on Windows expect a larger record than
+ * FileState (e.g. FileInfo in tclWinChan.c) and write past its end, so the
+ * replacement for stdin may not use them.
+ */
+
+static int
+stdinClose2Proc(ClientData instanceData, Tcl_Interp *interp, int flags)
+{
+    if ((flags & (TCL_CLOSE_READ | TCL_CLOSE_WRITE)) != 0) return EINVAL;
+    Tcl_Free((char *)instanceData);
+    return 0;
+}
+
+static void
+stdinWatchProc(ClientData instanceData, int mask)
+{
+}
+
+static int
+stdinGetHandleProc(ClientData instanceData, int direction, ClientData *handlePtr)
+{
+    return TCL_ERROR;
+}
+#endif
+
 /*--------------------------------------------------------------*/
 /* Replacement for the Tcl "cd" command.  The paths of cells	*/
 /* read from files may be relative to the current directory,	*/
@@ -1045,8 +1072,24 @@ _magic_startup(ClientData clientData,
 	inChannel.inputProc = TerminalInputProc;
 
 	fsPtr = (FileState *)Tcl_Alloc(sizeof(FileState));
+#ifdef _WIN32
+	inChannel.close2Proc = stdinClose2Proc;
+	inChannel.watchProc = stdinWatchProc;
+	inChannel.getHandleProc = stdinGetHandleProc;
+	inChannel.setOptionProc = NULL;
+	inChannel.getOptionProc = NULL;
+	inChannel.blockModeProc = NULL;
+	inChannel.flushProc = NULL;
+	inChannel.handlerProc = NULL;
+	inChannel.wideSeekProc = NULL;
+	inChannel.threadActionProc = NULL;
+	inChannel.truncateProc = NULL;
+	fsPtr->validMask = TCL_READABLE;
+	fsPtr->fd = 0;
+#else
 	fsPtr->validMask = fsOrig->validMask;
 	fsPtr->fd = fsOrig->fd;
+#endif
 	fsPtr->channel = Tcl_CreateChannel(&inChannel, "stdin",
 	 	(ClientData)fsPtr, TCL_READABLE);
 

@@ -28,5 +28,6 @@ cd "$SRC/$DIR"
 ./configure --prefix="$PREFIX" --enable-64bit --disable-zipfs > configure.log 2>&1 || { tail -30 configure.log; exit 1; }
 make -j"$(nproc 2>/dev/null || sysctl -n hw.ncpu)" > make.log 2>&1 || { tail -30 make.log; exit 1; }
 make install > install.log 2>&1 || { tail -30 install.log; exit 1; }
+cp ../license.terms "$PREFIX/lib/tcl9.0/"   # package.sh ships it
 echo "Tcl $VER installed in $PREFIX:"
 ls "$PREFIX/lib" "$PREFIX/include" | head -20
