@@ -125,6 +125,37 @@ pub fn data() -> std::sync::Arc<eframe::egui::IconData> {
     .clone()
 }
 
+/// Windows: set the main window's icon again a few times after the start. The taskbar asks
+/// a new window for its icon only once; when the computer is busy, the answer comes too
+/// late and the taskbar keeps a blank icon until it is set again.
+#[cfg(windows)]
+pub fn settle(ctx: &eframe::egui::Context) {
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    use std::time::{Duration, Instant};
+    const AFTER: [u64; 5] = [1, 3, 8, 20, 40]; // seconds
+    static START: std::sync::OnceLock<Instant> = std::sync::OnceLock::new();
+    static DONE: AtomicUsize = AtomicUsize::new(0);
+
+    let done = DONE.load(Ordering::Relaxed);
+    let Some(after) = AFTER.get(done) else {
+        return;
+    };
+    let passed = START.get_or_init(Instant::now).elapsed();
+    let after = Duration::from_secs(*after);
+    if passed >= after {
+        DONE.store(done + 1, Ordering::Relaxed);
+        ctx.send_viewport_cmd_to(
+            eframe::egui::ViewportId::ROOT,
+            eframe::egui::ViewportCommand::Icon(Some(data())),
+        );
+    } else {
+        ctx.request_repaint_after(after - passed);
+    }
+}
+
+#[cfg(not(windows))]
+pub fn settle(_: &eframe::egui::Context) {}
+
 /// The icon as an RGBA PNG of `size`×`size` (for the macOS .app icon set and Windows
 /// .ico; stored deflate blocks, no compression dependency).
 pub fn png(size: u32) -> Vec<u8> {

@@ -39,9 +39,7 @@ fi
 docs_into() {
   cp README.md LICENSE LICENSE-magic "$1/"
   # what README.md shows and links to
-  mkdir -p "$1/docs"
   cp -R assets "$1/"
-  cp docs/guide.md "$1/docs/"
   cp "$TCL/lib/tcl9.0/license.terms" "$1/LICENSE-tcl"
 }
 

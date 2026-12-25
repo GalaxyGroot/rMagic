@@ -62,7 +62,7 @@ please [report problems](https://github.com/GalaxyGroot/rMagic/issues).
 ## Learn more
 
 - `rmagic help`, or `rmagic help <topic>` for examples
-- [Guide](docs/guide.md): building from source, MCP, PDKs and key bindings
+- [Guide](https://github.com/GalaxyGroot/rMagic/blob/main/docs/guide.md): building from source, MCP, PDKs and key bindings
 - [Magic's documentation](http://opencircuitdesign.com/magic/) and tutorials
 
 ## Licence

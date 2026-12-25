@@ -1870,7 +1870,7 @@ checksum = "19b30a45b0cd0bcca8037f3d0dc3421eaf95327a17cad11964fb8179b4fc4832"
 
 [[package]]
 name = "rmagic"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "rmg-core",
  "rmg-driver",
@@ -1882,14 +1882,14 @@ dependencies = [
 
 [[package]]
 name = "rmg-core"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "rmg-sys",
 ]
 
 [[package]]
 name = "rmg-driver"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "rmg-core",
  "rmg-sys",
@@ -1897,7 +1897,7 @@ dependencies = [
 
 [[package]]
 name = "rmg-mcp"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "rmg-core",
  "rmg-driver",
@@ -1905,14 +1905,14 @@ dependencies = [
 
 [[package]]
 name = "rmg-sys"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "cc",
 ]
 
 [[package]]
 name = "rmg-ui"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "eframe",
  "muda",
@@ -2957,7 +2957,7 @@ checksum = "e450f9b2ed1dff33c94c12589a87338689467b9c4f5d8a5710bd09a847d2c8a7"
 
 [[package]]
 name = "xtask"
-version = "0.1.1"
+version = "0.1.2"
 
 [[package]]
 name = "yoke"

@@ -2131,6 +2131,7 @@ impl eframe::App for App {
 
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
         let ctx = ui.ctx().clone();
+        icon::settle(&ctx);
         // Cmd+K (Ctrl+K): open / raise the console
         if ctx.input_mut(|i| i.consume_key(egui::Modifiers::COMMAND, egui::Key::K)) {
             self.menu_pick(&ctx, menus::Pick::Action("window:console".into()));
