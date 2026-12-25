@@ -10,8 +10,8 @@ use std::path::PathBuf;
 pub const SERVER_NAME: &str = "rmagic";
 
 /// Magic's command table (client, name, debug, usage, function, where), from the C sources
-/// (`docs/audit/inventory/commands.tsv`, P3).
-const COMMANDS: &str = include_str!("../../../docs/audit/inventory/commands.tsv");
+/// (`commands.tsv`, written by `xtask/audit/scripts/inventory.py`).
+const COMMANDS: &str = include_str!("commands.tsv");
 
 /// Longest tool text returned, in characters (the rest is cut, with a note).
 const MAX_TEXT: usize = 200_000;

@@ -37,7 +37,7 @@ fn root() -> PathBuf {
 
 /// The expected outputs `parity` compares with: `reference/expected` (the committed C
 /// reference), or `$RMG_EXPECTED` (a reference regenerated with C Magic on the same machine,
-/// docs/plan/P7-platforms/scripts/ci_parity.sh).
+/// scripts/ci_parity.sh).
 fn expected_dir() -> PathBuf {
     std::env::var_os("RMG_EXPECTED")
         .map(PathBuf::from)
@@ -421,8 +421,8 @@ fn audit(strict: bool) -> bool {
     // 1. status files: coverage and evidence rules
     let mut cmd = Command::new("python3");
     cmd.arg("-I")
-        .arg(r.join("docs/audit/scripts/audit_status.py"))
-        .arg(r.join("docs/audit"));
+        .arg(r.join("xtask/audit/scripts/audit_status.py"))
+        .arg(r.join("xtask/audit"));
     if strict {
         cmd.arg("--strict");
     }
@@ -446,15 +446,13 @@ fn audit(strict: bool) -> bool {
     // 3. vendor/magic = ../magic-master + patches (checksum written by sync_magic.sh)
     let vendor = r.join("vendor/magic");
     if vendor.is_dir() {
-        let sync = r.join("docs/plan/P0-setup/scripts/sync_magic.sh");
+        let sync = r.join("scripts/sync_magic.sh");
         ok &= run(
             "audit vendor checksum",
             Command::new("sh").arg(sync).arg("--check"),
         );
     } else {
-        eprintln!(
-            "audit: vendor/magic not synced yet (run docs/plan/P0-setup/scripts/sync_magic.sh)"
-        );
+        eprintln!("audit: vendor/magic not synced yet (run scripts/sync_magic.sh)");
     }
     eprintln!("{}", if ok { "audit ok" } else { "audit FAILED" });
     ok
@@ -464,7 +462,7 @@ fn audit(strict: bool) -> bool {
 /// (docs/audit/03-flows.md).
 fn parity(variant: &str) -> bool {
     let r = root();
-    let scripts = r.join("docs/plan/P0-setup/scripts");
+    let scripts = r.join("scripts");
     // tcl (the product): rMagic's own runtime (docs/plan/P2-tcl/scripts/make_runtime.sh).
     // notcl (the P1 regression build): Magic installs a different system .magicrc/.initrc
     // without Tcl, so it uses the C notcl install's runtime.
@@ -525,7 +523,7 @@ fn probes(bin: &Path, cad: &Path) -> bool {
         "probes run",
         Command::new("python3")
             .arg("-I")
-            .arg(r.join("docs/plan/P3-commands/scripts/run_probes.py"))
+            .arg(r.join("scripts/run_probes.py"))
             .arg(&out)
             .arg("--magic")
             .arg(bin)
@@ -535,7 +533,7 @@ fn probes(bin: &Path, cad: &Path) -> bool {
         "probes compare",
         Command::new("python3")
             .arg("-I")
-            .arg(r.join("docs/plan/P0-setup/scripts/refcheck.py"))
+            .arg(r.join("scripts/refcheck.py"))
             .arg("compare")
             .arg(expected_dir().join("probes"))
             .arg(&out),

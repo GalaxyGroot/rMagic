@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MIT
 """run_flows.py - run a flow over every corpus cell with a Magic binary, collect outputs.
 
-    python3 -I docs/plan/P0-setup/scripts/run_flows.py <notcl|tcl> <out-dir> [options]
+    python3 -I scripts/run_flows.py <notcl|tcl> <out-dir> [options]
 
 Options:
   --magic PATH      binary to run (default: the native C reference built by build_c_magic.sh,
@@ -27,7 +27,7 @@ import sys
 import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.abspath(os.path.join(HERE, "..", "..", "..", ".."))
+ROOT = os.path.abspath(os.path.join(HERE, ".."))
 
 
 def opt(args, name, default):

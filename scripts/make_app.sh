@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MIT
 # make_app.sh - build target/rMagic.app (macOS), with rMagic's icon.
 #
-#   sh docs/plan/P9-release/scripts/make_app.sh
+#   sh scripts/make_app.sh
 #
 # Builds rmagic (release), writes the icon set with `rmagic --write-iconset` and turns it
 # into AppIcon.icns with macOS's iconutil, and assembles:
@@ -13,7 +13,7 @@
 # signing/notarising are P9 tasks.
 set -eu
 HERE=$(cd "$(dirname "$0")" && pwd)
-ROOT=$(cd "$HERE/../../../.." && pwd)
+ROOT=$(cd "$HERE/.." && pwd)
 cd "$ROOT"
 export PATH=/opt/homebrew/opt/rustup/bin:$PATH
 cargo build --release -q -p rmagic

@@ -2,20 +2,22 @@
 # SPDX-License-Identifier: MIT
 """audit_status.py - create/merge the audit status files from the inventories.
 
-    python3 -I docs/audit/scripts/audit_status.py docs/audit [--strict]
+    python3 -I xtask/audit/scripts/audit_status.py xtask/audit [--strict]
 
 For each inventory (commands, gr_hooks, tk_usage, posix, tcl_procs) keeps a
 <name>.status.tsv with columns  key  status  evidence  note.
 New inventory items get a `todo` row; rows whose item disappeared become `gone`;
 existing statuses are kept. Prints coverage per file. With --strict, exits 1 if any row
 is not closed or a closed row lacks its required evidence (rules in docs/audit/01-inventories.md).
-Inventories are read from <audit>/inventory/, status files live in <audit>/status/.
+Inventories are read from <audit>/inventory/ (commands: crates/rmg-mcp/src/commands.tsv), status files live in <audit>/status/.
 """
 import os
 import sys
 
 CLOSED = {"verified", "gui-verified", "replaced", "patched", "n/a", "dropped"}
 ALL = CLOSED | {"todo", "gone"}
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
+COMMANDS = os.path.join(ROOT, "crates", "rmg-mcp", "src", "commands.tsv")
 
 
 def rows(path):
@@ -26,7 +28,7 @@ def rows(path):
 
 
 def keys(audit, name):
-    inv = rows(os.path.join(audit, "inventory", name + ".tsv"))
+    inv = rows(COMMANDS if name == "commands" else os.path.join(audit, "inventory", name + ".tsv"))
     if name == "commands":
         ks = [f"{r['client']}:{'*' if r['debug'] else ''}{r['name']}" for r in inv]
     elif name == "gr_hooks":
@@ -43,9 +45,6 @@ def keys(audit, name):
             seen.add(k)
             out.append(k)
     return out
-
-
-ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
 
 
 def probe_problems(evidence):

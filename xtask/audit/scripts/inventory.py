@@ -2,20 +2,24 @@
 # SPDX-License-Identifier: MIT
 """inventory.py - build the rMagic audit inventories from the Magic C/Tcl sources.
 
-    python3 -I docs/audit/scripts/inventory.py <magic source> docs/audit/inventory
+    python3 -I xtask/audit/scripts/inventory.py <magic source> xtask/audit/inventory
 
 Writes (all TSV, one row per item, columns documented in the header row):
   commands.tsv   every WindAddCommand: client, name, debug(*), usage, C function, file:line
+                 (goes to crates/rmg-mcp/src/, where the MCP server uses it)
   gr_hooks.tsv   every graphics driver hook (gr*Ptr / Gr*Ptr) and what grNull.c/grTCairo set it to
   tk_usage.tsv   every Tcl script line that uses Tk (widgets, wm, bind, winfo, ...)
   posix.tsv      every C line using a POSIX-only API (fork/exec/signals/termios/pwd/...)
   tcl_procs.tsv  every proc defined in tcltk/*.tcl (name, file:line)
-The audit status of each row is kept separately in docs/audit/status/*.status.tsv, so re-running
+The audit status of each row is kept separately in xtask/audit/status/*.status.tsv, so re-running
 this script after an upstream update shows what is new.
 """
 import os
 import re
 import sys
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
+COMMANDS = os.path.join(ROOT, "crates", "rmg-mcp", "src", "commands.tsv")
 
 
 def read(path):
@@ -151,7 +155,7 @@ def main():
         sys.exit(__doc__)
     root, out = sys.argv[1], sys.argv[2]
     os.makedirs(out, exist_ok=True)
-    write(os.path.join(out, "commands.tsv"), ("client", "name", "debug", "usage", "function", "where"), commands(root))
+    write(COMMANDS, ("client", "name", "debug", "usage", "function", "where"), commands(root))
     write(os.path.join(out, "gr_hooks.tsv"), ("hook", "header", "grNull", "grTCairo", "grTOGL"), gr_hooks(root))
     write(os.path.join(out, "tk_usage.tsv"), ("where", "tk_words", "line"), tk_usage(root))
     write(os.path.join(out, "posix.tsv"), ("where", "api", "line"), posix(root))

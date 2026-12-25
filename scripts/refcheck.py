@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: MIT
 """refcheck.py - compare two flow output trees (C reference vs rMagic, or two runs).
 
-    python3 -I docs/plan/P0-setup/scripts/refcheck.py compare <expected> <actual> [--max N]
-    python3 -I docs/plan/P0-setup/scripts/refcheck.py gds <file.gds>     dump GDS records
+    python3 -I scripts/refcheck.py compare <expected> <actual> [--max N]
+    python3 -I scripts/refcheck.py gds <file.gds>     dump GDS records
 
 Only things that legitimately change between runs are normalized (docs/audit/02-commands.md):
   .mag .ext        `timestamp N` lines

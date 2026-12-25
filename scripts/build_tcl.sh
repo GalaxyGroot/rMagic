@@ -3,7 +3,7 @@
 # build_tcl.sh - build Tcl 9 from source into a prefix (CI runners: macOS, Linux; Windows
 # under MSYS2/MinGW). rMagic then finds it with TCL_PREFIX=<prefix>.
 #
-#   sh docs/plan/P7-platforms/scripts/build_tcl.sh <prefix> [version]    (default 9.0.2)
+#   sh scripts/build_tcl.sh <prefix> [version]    (default 9.0.2)
 #
 # Downloads tcl<version>-src.tar.gz from Tcl's GitHub mirror (tag core-9-0-2), falling
 # back to SourceForge. Unix: unix/configure; Windows (MSYS2): win/configure.

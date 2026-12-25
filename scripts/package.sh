@@ -4,7 +4,7 @@
 # rmagic plus Tcl 9 (library + script folder) and Magic's runtime files. Nothing else
 # needs to be installed on the user's machine.
 #
-#   bash docs/plan/P9-release/scripts/package.sh <version>        (e.g. 0.1.0)
+#   bash scripts/package.sh <version>        (e.g. 0.1.0)
 #
 # Needs Tcl 9 at $TCL_PREFIX (macOS default: Homebrew tcl-tk@9). Output in dist/:
 #   macOS:   rMagic-v<v>-macos-arm64.zip     rMagic.app (Tcl and libtommath in Frameworks)
@@ -18,7 +18,7 @@
 set -euo pipefail
 VER=${1:?usage: package.sh <version>}
 HERE=$(cd "$(dirname "$0")" && pwd)
-ROOT=$(cd "$HERE/../../../.." && pwd)
+ROOT=$(cd "$HERE/.." && pwd)
 cd "$ROOT"
 mkdir -p dist target
 case "$(uname -s)" in

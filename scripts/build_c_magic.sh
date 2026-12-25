@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: MIT
 # build_c_magic.sh - build the C Magic reference natively from vendor/magic.
 #
-#   sh docs/plan/P0-setup/scripts/build_c_magic.sh notcl    no Tcl, no X (P1 reference)
-#   sh docs/plan/P0-setup/scripts/build_c_magic.sh tcl      Tcl 9 ($TCL_PREFIX, default Homebrew tcl-tk@9), no Tk, no X (P2+)
+#   sh scripts/build_c_magic.sh notcl    no Tcl, no X (P1 reference)
+#   sh scripts/build_c_magic.sh tcl      Tcl 9 ($TCL_PREFIX, default Homebrew tcl-tk@9), no Tk, no X (P2+)
 #
 # Output: target/cmagic/<variant>/install/usr/local/{bin/magic,lib/magic/sys,...}
 # Logs:   target/cmagic/<variant>/{configure,make,install}.log
@@ -12,7 +12,7 @@
 set -eu
 VARIANT=${1:-notcl}
 HERE=$(cd "$(dirname "$0")" && pwd)
-ROOT=$(cd "$HERE/../../../.." && pwd)
+ROOT=$(cd "$HERE/.." && pwd)
 OUT="$ROOT/target/cmagic/$VARIANT"
 [ -d "$ROOT/vendor/magic" ] || { echo "!! run sync_magic.sh first" >&2; exit 1; }
 

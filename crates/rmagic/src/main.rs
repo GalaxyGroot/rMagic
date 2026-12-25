@@ -33,7 +33,7 @@ fn main() -> ExitCode {
     let _ = rmg_core::use_bundled_tcl_library();
     let mut args: Vec<String> = std::env::args().collect();
     // `rmagic --write-iconset <dir>`: the icon at every size for the macOS .app
-    // (docs/plan/P9-release/scripts/make_app.sh)
+    // (scripts/make_app.sh)
     #[cfg(feature = "tcl")]
     if args.get(1).map(String::as_str) == Some("--write-iconset") {
         let Some(dir) = args.get(2) else {

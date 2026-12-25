@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MIT
 """make_corpus.py - list the reference corpus cells (the .mag files shipped with Magic).
 
-    python3 -I docs/plan/P0-setup/scripts/make_corpus.py vendor/magic reference/corpus/cells.tsv
+    python3 -I scripts/make_corpus.py vendor/magic reference/corpus/cells.tsv
 
 Columns: dir (relative to vendor/magic), cell, tech. The cells stay in vendor/magic; the
 runner copies a cell's whole directory into a scratch dir so subcells are found.

@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MIT
 """run_probes.py - run command probes (reference/probes/<client>/<name>/*.tcl) headless.
 
-    python3 -I docs/plan/P3-commands/scripts/run_probes.py <out-dir> [options]
+    python3 -I scripts/run_probes.py <out-dir> [options]
 
 Options:
   --magic PATH      binary (default: native C reference target/cmagic/tcl/.../bin/magic;
@@ -27,7 +27,7 @@ import sys
 import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.abspath(os.path.join(HERE, "..", "..", "..", ".."))
+ROOT = os.path.abspath(os.path.join(HERE, ".."))
 PROBES = os.path.join(ROOT, "reference", "probes")
 FIXTURE = os.path.join(ROOT, "vendor", "magic", "doc", "tutcells")
 

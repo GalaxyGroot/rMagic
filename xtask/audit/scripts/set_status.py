@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MIT
 """set_status.py - set one row of an audit status file.
 
-    python3 -I docs/audit/scripts/set_status.py <inventory> <key> <status> <evidence> [note]
+    python3 -I xtask/audit/scripts/set_status.py <inventory> <key> <status> <evidence> [note]
 
 e.g. set_status.py commands DBW:paint verified probes:DBW/paint "cursor form: GUI test P5-8"
 Then run audit_status.py (or `cargo xtask audit`): it checks the evidence rules.

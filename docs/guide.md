@@ -10,8 +10,8 @@ Status: early development. Used mostly on macOS; the Linux and Windows builds ar
 ```sh
 export PATH=/opt/homebrew/opt/rustup/bin:$PATH   # Homebrew rustup
 cargo xtask ci                                    # fmt, clippy, tests, layering, licences, audit
-cargo xtask audit                                 # audit coverage (docs/audit)
-sh docs/plan/P7-platforms/scripts/ci_parity.sh    # C Magic vs rMagic outputs, identical
+cargo xtask audit                                 # audit coverage (xtask/audit)
+sh scripts/ci_parity.sh    # C Magic vs rMagic outputs, identical
 ```
 
 | Path | What |
@@ -38,14 +38,14 @@ scripts run in) and, to build, Rust 1.85 or newer and a C compiler.
 macOS:
 
 ```sh
-sh docs/plan/P7-platforms/scripts/build_tcl.sh ~/tcl9   # Tcl 9.0 (Homebrew's is now 9.1)
+sh scripts/build_tcl.sh ~/tcl9   # Tcl 9.0 (Homebrew's is now 9.1)
 export TCL_PREFIX=~/tcl9
 cargo build --release -p rmagic
 target/release/rmagic -T scmos                        # or: rmagic -rcfile <pdk>.magicrc
 ```
 
 Linux: a C compiler, zlib and Tcl 9 (the distribution's `tcl9.0-dev`
-where it exists, else `sh docs/plan/P7-platforms/scripts/build_tcl.sh ~/tcl9` and
+where it exists, else `sh scripts/build_tcl.sh ~/tcl9` and
 `export TCL_PREFIX=~/tcl9`), then `cargo build --release -p rmagic`.
 
 To install elsewhere, copy `target/release/rmagic` to a `bin/` folder and `runtime/magic` to

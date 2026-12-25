@@ -2,14 +2,14 @@
 # SPDX-License-Identifier: MIT
 # sync_magic.sh - make vendor/magic = ../magic-master + patches/*.patch (in order).
 #
-#   sh docs/plan/P0-setup/scripts/sync_magic.sh           sync and write vendor/magic.sha256
-#   sh docs/plan/P0-setup/scripts/sync_magic.sh --check   verify vendor/magic is exactly that
+#   sh scripts/sync_magic.sh           sync and write vendor/magic.sha256
+#   sh scripts/sync_magic.sh --check   verify vendor/magic is exactly that
 #
 # ../magic-master is only read, never changed. Magic's own CI (.github) and macOS Finder
 # files are not copied. Fails if a patch does not apply cleanly.
 set -eu
 HERE=$(cd "$(dirname "$0")" && pwd)
-ROOT=$(cd "$HERE/../../../.." && pwd)
+ROOT=$(cd "$HERE/.." && pwd)
 # ../magic-master is absent in a clone of rMagic alone (e.g. GitHub CI): then --check only
 # verifies vendor/magic against its stored checksum
 SRC=$(cd "$ROOT/../magic-master" 2>/dev/null && pwd || true)
@@ -58,7 +58,7 @@ if [ "${1:-}" = "--check" ]; then
     echo "vendor/magic ok ($have)"
   else
     echo "!! vendor/magic differs from ../magic-master + patches (want $want, have $have, stored $stored)" >&2
-    echo "   run: sh docs/plan/P0-setup/scripts/sync_magic.sh" >&2
+    echo "   run: sh scripts/sync_magic.sh" >&2
     exit 1
   fi
 else
