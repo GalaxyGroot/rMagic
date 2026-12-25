@@ -25,7 +25,7 @@ sh docs/plan/P7-platforms/scripts/ci_parity.sh    # C Magic vs rMagic outputs, i
 
 ## Installation
 
-Release packages (macOS app, Linux archive, Windows zip) are built by the GitHub workflow `release` when a version tag `v<version>` is pushed; they contain Tcl and need nothing installed. Until the first release, build from source. rMagic contains Magic's C
+Release packages (macOS app, Linux archive, Windows zip) are built by the GitHub workflow `release` when a version tag `v<version>` is pushed; they contain Tcl and need nothing installed. On macOS and Linux the README's one-line command installs them. rMagic contains Magic's C
 code and scripts: Magic itself is not installed. It needs only Tcl 9 (the language Magic's
 scripts run in) and, to build, Rust 1.85 or newer and a C compiler.
 

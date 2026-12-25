@@ -11,17 +11,37 @@ No X11, Tk or XQuartz. macOS, Linux and Windows.</p>
 
 ## Quick start
 
-**1. Download** the package for your system from
-[Releases](https://github.com/GalaxyGroot/rMagic/releases) and unpack it. Everything is
-included; there is nothing else to install.
+**1. Install.** Everything is included; there is nothing else to install.
+
+macOS (Apple silicon) and Linux (x86_64, Ubuntu 22.04 or newer):
+
+```sh
+{ curl -fsSL https://github.com/GalaxyGroot/rMagic/releases/latest/download/install.sh 2>/dev/null || wget -qO- https://github.com/GalaxyGroot/rMagic/releases/latest/download/install.sh; } | sh
+```
+
+Run it again to update. It needs no `sudo`: everything goes into your home folder.
+
+Windows (x86_64): download the `.zip` from
+[Releases](https://github.com/GalaxyGroot/rMagic/releases) and unpack it.
 
 **2. Start it.**
 
 | System | Start |
 |---|---|
-| macOS (Apple silicon) | open `rMagic.app`; the first time, right-click it and choose Open |
-| Linux (x86_64) | `bin/rmagic -T scmos` |
-| Windows (x86_64) | double-click `rmagic-gui.exe`; `rmagic.exe` is the command-line tool |
+| macOS | open rMagic from `~/Applications` or Spotlight |
+| Linux | open rMagic from your applications menu, or run `rmagic -T scmos` |
+| Windows | double-click `rmagic-gui.exe`; `rmagic.exe` is the command-line tool |
+
+<details><summary>Install by hand, or remove</summary>
+
+- **By hand:** unpack the package from
+  [Releases](https://github.com/GalaxyGroot/rMagic/releases). On macOS open `rMagic.app` (the
+  first time, right-click it and choose Open); on Linux run `bin/rmagic -T scmos`.
+- **Remove:** delete `~/.local/opt/rMagic` and `~/.local/bin/rmagic`, and on macOS
+  `~/Applications/rMagic.app`, on Linux `~/.local/share/applications/rmagic.desktop`.
+- Linux needs glibc 2.35 or newer (Ubuntu 22.04, Debian 12).
+
+</details>
 
 **3. Draw your first shape.** Type in the console:
 

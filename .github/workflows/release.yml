@@ -6,6 +6,7 @@
 #   macOS:   rMagic-v<v>-macos-arm64.zip       (rMagic.app, ad hoc signed, not notarised)
 #   Linux:   rMagic-v<v>-linux-x86_64.tar.gz   (built on Ubuntu 22.04: glibc 2.35 or newer)
 #   Windows: rMagic-v<v>-windows-x86_64.zip    (MinGW build; no MSYS2 needed to run it)
+#   install.sh: installs the macOS or Linux package (from scripts/install.sh.in)
 name: release
 on:
   push:
@@ -107,10 +108,22 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
           path: dist
           merge-multiple: true
+      # the one-line install for Linux and macOS (README.md)
+      - name: install.sh
+        run: |
+          v="${VERSION#v}"
+          sum() { sha256sum "dist/rMagic-v$v-$1" | cut -d' ' -f1; }
+          linux=$(sum linux-x86_64.tar.gz)
+          mac=$(sum macos-arm64.zip)
+          sed -e "s/@VERSION@/$v/" -e "s/@SHA_LINUX_X86_64@/$linux/" -e "s/@SHA_MACOS_ARM64@/$mac/" \
+            docs/plan/P9-release/scripts/install.sh.in > dist/install.sh
+          if grep '@[A-Z_0-9]*@' dist/install.sh; then echo "::error::install.sh has an empty field"; exit 1; fi
+          sh -n dist/install.sh
       - run: ls -l dist
       - uses: softprops/action-gh-release@v2
         with:
