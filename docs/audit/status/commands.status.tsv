@@ -10,7 +10,7 @@ NM:dnet	verified	probes:NM/dnet	netlist window (specialopen netlist + setpoint),
 NM:dterm	verified	probes:NM/dterm	netlist window (specialopen netlist + setpoint), tut7b netlist
 NM:extract	verified	probes:NM/extract	netlist window (specialopen netlist + setpoint), tut7b netlist
 NM:find	verified	probes:NM/find	netlist window (specialopen netlist + setpoint), tut7b netlist
-NM:flush	verified	probes:NM/flush	netlist window (specialopen netlist + setpoint), tut7b netlist
+NM:flush	verified	probes:NM/flush	netlist window (specialopen netlist + setpoint), tut7b netlist; use-after-free without a name fixed by patches/0010
 NM:joinnets	verified	probes:NM/joinnets	netlist window (specialopen netlist + setpoint), tut7b netlist
 NM:netlist	verified	probes:NM/netlist	netlist window (specialopen netlist + setpoint), tut7b netlist
 NM:pushbutton	verified	probes:NM/pushbutton	netlist window (specialopen netlist + setpoint), tut7b netlist

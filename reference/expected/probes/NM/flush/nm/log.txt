@@ -32,7 +32,4 @@ Cell tut7b read from current working directory
 == dump drc list count total -> 1 {}
 == dump windownames -> 0 1
 == dump writeall force -> 0 {}
-Netlist file .net couldn't be found.
-Creating new netlist.
-Netlist "tut7b" isn't currently loaded.
 Usage: writeall

@@ -1,1 +1,0 @@
-(?s)Netlist file .{0,40}?\.net couldn't be found

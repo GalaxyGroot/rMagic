@@ -1017,5 +1017,13 @@ NMFlushNetlist(name)
      */
 
     if (list == nmCurrentNetlist)
-        NMNewNetlist(name);
+    {
+	/* "name" may be the netlist button's own text, which NMNewNetlist()
+	 * frees before it uses the name:  pass a copy.
+	 */
+	char *nameCopy = StrDup((char **) NULL, name);
+
+	NMNewNetlist(nameCopy);
+	freeMagic(nameCopy);
+    }
 }

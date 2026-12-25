@@ -1,0 +1,29 @@
+Patch: 0010-flush-netlist-use-after-free
+Why: `flush` without a name passes the netlist button's text (NMNetListButton.nmb_text) to
+  NMFlushNetlist(), which reloads the netlist with NMNewNetlist(name). That frees nmb_text
+  and then goes on using name: the netlist was reloaded under a garbage name, or not at
+  all, depending on the allocator. Fix: reload with a copy of the name.
+  (Found by probe NM/flush/nm: rmagic and C differed on macOS.)
+Affects: commands:NM:flush (without a name)
+Test: reference/probes/NM/flush/nm.tcl
+Upstreamable: yes
+Approved: U5 (fix C memory bugs found while porting)
+
+--- a/netmenu/NMnetlist.c	2026-12-24 21:00:00
++++ b/netmenu/NMnetlist.c	2026-12-24 21:00:00
+@@ -1017,5 +1017,13 @@
+      */
+ 
+     if (list == nmCurrentNetlist)
+-        NMNewNetlist(name);
+-}
++    {
++	/* "name" may be the netlist button's own text, which NMNewNetlist()
++	 * frees before it uses the name:  pass a copy.
++	 */
++	char *nameCopy = StrDup((char **) NULL, name);
++
++	NMNewNetlist(nameCopy);
++	freeMagic(nameCopy);
++    }
++}
