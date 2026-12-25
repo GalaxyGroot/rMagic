@@ -18,7 +18,7 @@ env:
   TCL_VERSION: "9.0.2"
 jobs:
   macos:
-    runs-on: macos-14   # Apple silicon: Homebrew in /opt/homebrew
+    runs-on: macos-15   # Apple silicon: Homebrew in /opt/homebrew
     steps:
       - uses: actions/checkout@v4
       - name: Tcl 9 (Homebrew tcl-tk@9; Magic is built against it, without Tk)
