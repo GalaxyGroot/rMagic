@@ -257,8 +257,9 @@ fn find_tcl(os: &str) -> Result<Tcl, String> {
     }
     Err(format!(
         "no Tcl 9 found in {} (tcl.h with TCL_MAJOR_VERSION 9, libtclstub, libtcl9.0); \
-         macOS: brew install tcl-tk@9; Linux: install Tcl 9 (e.g. tcl9.0-dev) or build it \
-         from source; or set TCL_PREFIX",
+         install Tcl 9.0 (Linux: e.g. tcl9.0-dev), or build it with \
+         `sh docs/plan/P7-platforms/scripts/build_tcl.sh <folder>` and set TCL_PREFIX=<folder> \
+         (Homebrew's tcl-tk@9 is now Tcl 9.1, which rMagic does not support yet)",
         prefixes
             .iter()
             .map(|p| p.display().to_string())

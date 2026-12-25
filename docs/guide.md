@@ -38,7 +38,8 @@ scripts run in) and, to build, Rust 1.85 or newer and a C compiler.
 macOS:
 
 ```sh
-brew install tcl-tk@9
+sh docs/plan/P7-platforms/scripts/build_tcl.sh ~/tcl9   # Tcl 9.0 (Homebrew's is now 9.1)
+export TCL_PREFIX=~/tcl9
 cargo build --release -p rmagic
 target/release/rmagic -T scmos                        # or: rmagic -rcfile <pdk>.magicrc
 ```

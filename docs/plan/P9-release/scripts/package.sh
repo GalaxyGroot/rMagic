@@ -27,6 +27,8 @@ case "$(uname -s)" in
 esac
 TCL=${TCL_PREFIX:-/opt/homebrew/opt/tcl-tk@9}
 [ -f "$TCL/lib/tcl9.0/init.tcl" ] || { echo "!! no Tcl 9 script library in $TCL/lib/tcl9.0" >&2; exit 1; }
+# room in the Mach-O headers for install_name_tool's longer library paths (below)
+[ "$OS" = macos ] && export RUSTFLAGS="${RUSTFLAGS:-} -C link-arg=-Wl,-headerpad_max_install_names"
 cargo build --release -p rmagic
 
 SMOKE=$(mktemp -d)
@@ -80,8 +82,8 @@ macos)
   # changed binaries must be signed again (ad hoc) or macOS refuses to run them on arm64
   for f in "$FW"/*.dylib "$APP/Contents/MacOS/rmagic"; do codesign --force --sign - "$f"; done
   codesign --force --sign - "$APP"
-  if otool -L "$APP/Contents/MacOS/rmagic" "$FW"/*.dylib | grep -q /opt/homebrew; then
-    echo "!! the app still refers to Homebrew" >&2; otool -L "$APP/Contents/MacOS/rmagic" "$FW"/*.dylib >&2; exit 1
+  if otool -L "$APP/Contents/MacOS/rmagic" "$FW"/*.dylib | grep -q -e /opt/homebrew -e "$TCL"; then
+    echo "!! the app still refers to the build machine's libraries" >&2; otool -L "$APP/Contents/MacOS/rmagic" "$FW"/*.dylib >&2; exit 1
   fi
   smoke "$ROOT/$APP/Contents/MacOS/rmagic"
   PKG="dist/rMagic-$VER-macos-arm64.zip"

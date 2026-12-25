@@ -22,9 +22,14 @@ env:
 jobs:
   macos:
     runs-on: macos-15
+    env:
+      TCL_PREFIX: /Users/runner/tcl9
+      MACOSX_DEPLOYMENT_TARGET: "11.0"   # as LSMinimumSystemVersion in make_app.sh
     steps:
       - uses: actions/checkout@v4
-      - run: brew install tcl-tk@9
+      # not Homebrew's tcl-tk@9: it moves on to newer versions (9.1 in 2026)
+      - name: Tcl ${{ env.TCL_VERSION }} from source
+        run: sh docs/plan/P7-platforms/scripts/build_tcl.sh "$TCL_PREFIX" "$TCL_VERSION"
       - name: Rust ${{ env.RUST_VERSION }}
         run: |
           rustup toolchain install "$RUST_VERSION" --profile minimal

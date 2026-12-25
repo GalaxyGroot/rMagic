@@ -1,7 +1,7 @@
 #!/bin/sh
 # SPDX-License-Identifier: MIT
-# build_tcl.sh - build Tcl 9 from source into a prefix (CI runners: Linux; Windows under
-# MSYS2/MinGW). rMagic then finds it with TCL_PREFIX=<prefix>.
+# build_tcl.sh - build Tcl 9 from source into a prefix (CI runners: macOS, Linux; Windows
+# under MSYS2/MinGW). rMagic then finds it with TCL_PREFIX=<prefix>.
 #
 #   sh docs/plan/P7-platforms/scripts/build_tcl.sh <prefix> [version]    (default 9.0.2)
 #

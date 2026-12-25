@@ -18,11 +18,21 @@ env:
   TCL_VERSION: "9.0.2"
 jobs:
   macos:
-    runs-on: macos-15   # Apple silicon: Homebrew in /opt/homebrew
+    runs-on: macos-15   # Apple silicon
+    env:
+      TCL_PREFIX: /Users/runner/tcl9
     steps:
       - uses: actions/checkout@v4
-      - name: Tcl 9 (Homebrew tcl-tk@9; Magic is built against it, without Tk)
-        run: brew install tcl-tk@9
+      # not Homebrew's tcl-tk@9: it moves on to newer versions (9.1 in 2026)
+      - name: Cache Tcl ${{ env.TCL_VERSION }}
+        id: tcl
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.TCL_PREFIX }}
+          key: tcl-${{ env.TCL_VERSION }}-macos-15
+      - name: Tcl ${{ env.TCL_VERSION }} from source
+        if: steps.tcl.outputs.cache-hit != 'true'
+        run: sh docs/plan/P7-platforms/scripts/build_tcl.sh "$TCL_PREFIX" "$TCL_VERSION"
       - name: Rust ${{ env.RUST_VERSION }}
         run: |
           rustup toolchain install "$RUST_VERSION" --profile minimal --component rustfmt,clippy
