@@ -449,25 +449,33 @@ impl Palette {
                         match mode {
                             Mode::List => {
                                 for e in members {
-                                    let r = ui
-                                        .horizontal(|ui| {
-                                            if let Some(t) = &e.icon {
-                                                bevel_button(
-                                                    ui,
-                                                    t,
-                                                    LIST_SQ,
-                                                    self_active == Some(e.name.as_str()),
-                                                );
-                                            }
-                                            let name = if e.locked {
-                                                format!("{} (locked)", e.name)
-                                            } else {
-                                                e.name.clone()
-                                            };
-                                            ui.label(name);
-                                        })
-                                        .response
-                                        .interact(egui::Sense::click());
+                                    // the square and the name lie on the row and take its
+                                    // clicks: the entry is all three
+                                    let row = ui.horizontal(|ui| {
+                                        let square = e.icon.as_ref().map(|t| {
+                                            bevel_button(
+                                                ui,
+                                                t,
+                                                LIST_SQ,
+                                                self_active == Some(e.name.as_str()),
+                                            )
+                                        });
+                                        let name = if e.locked {
+                                            format!("{} (locked)", e.name)
+                                        } else {
+                                            e.name.clone()
+                                        };
+                                        let name = ui.add(
+                                            egui::Label::new(name)
+                                                .selectable(false)
+                                                .sense(egui::Sense::click()),
+                                        );
+                                        match square {
+                                            Some(s) => s | name,
+                                            None => name,
+                                        }
+                                    });
+                                    let r = row.response.interact(egui::Sense::click()) | row.inner;
                                     handle(ui, r, e, mods, false, cmd, hovered);
                                 }
                             }
@@ -671,6 +679,24 @@ fn handle(
 mod tests {
     use super::*;
 
+    /// The squares in what was drawn: image shapes of their size.
+    fn squares_of(shapes: &[egui::epaint::ClippedShape], size: f32) -> Vec<egui::Rect> {
+        fn walk(sh: &egui::epaint::Shape, out: &mut Vec<egui::Rect>) {
+            match sh {
+                egui::epaint::Shape::Vec(v) => v.iter().for_each(|s| walk(s, out)),
+                egui::epaint::Shape::Mesh(m) => out.push(m.calc_bounds()),
+                egui::epaint::Shape::Rect(r) => out.push(r.rect),
+                _ => {}
+            }
+        }
+        let mut rects = Vec::new();
+        for cs in shapes {
+            walk(&cs.shape, &mut rects);
+        }
+        rects.retain(|r| (r.width() - size).abs() < 0.5 && (r.height() - size).abs() < 0.5);
+        rects
+    }
+
     /// Hovering a square in the grid shows its tooltip (the layer name): run egui
     /// headless, point at the first square, wait past the tooltip delay, look for the text.
     #[test]
@@ -716,25 +742,7 @@ mod tests {
             });
             out.textures_delta.clear(); // no GPU here
             if squares.is_empty() {
-                // the squares: image shapes of the size of a grid square
-                fn walk(sh: &egui::epaint::Shape, out: &mut Vec<egui::Rect>) {
-                    match sh {
-                        egui::epaint::Shape::Vec(v) => v.iter().for_each(|s| walk(s, out)),
-                        egui::epaint::Shape::Mesh(m) => out.push(m.calc_bounds()),
-                        egui::epaint::Shape::Rect(r) => out.push(r.rect),
-                        _ => {}
-                    }
-                }
-                let mut rects = Vec::new();
-                for cs in &out.shapes {
-                    walk(&cs.shape, &mut rects);
-                }
-                squares = rects
-                    .into_iter()
-                    .filter(|r| {
-                        (r.width() - GRID_SQ).abs() < 0.5 && (r.height() - GRID_SQ).abs() < 0.5
-                    })
-                    .collect();
+                squares = squares_of(&out.shapes, GRID_SQ);
             }
             text.clear();
             for cs in &out.shapes {
@@ -748,6 +756,99 @@ mod tests {
         assert_eq!(squares.len(), 3, "grid squares found");
         // the tooltip is just the layer name
         assert!(text.contains("|metal1|"), "no tooltip: {text}");
+    }
+
+    /// Every mouse button and the keys work on a layer's square and on its name.
+    #[test]
+    fn clicks_reach_the_layer_in_list_and_grid() {
+        use egui::PointerButton::{Middle, Primary, Secondary};
+        // the command of a click (or of P without a button) at `x` in the row of metal2
+        let run = |mode: Mode, x: f32, button: Option<egui::PointerButton>, shift: bool| {
+            let modifiers = if shift {
+                egui::Modifiers::SHIFT
+            } else {
+                egui::Modifiers::NONE
+            };
+            let ctx = egui::Context::default();
+            let icon = ctx.load_texture(
+                "sq",
+                egui::ColorImage::new([4, 4], vec![egui::Color32::RED; 16]),
+                egui::TextureOptions::NEAREST,
+            );
+            let mut pal = Palette {
+                mode,
+                entries: ["metal1", "metal2"]
+                    .iter()
+                    .map(|n| Entry {
+                        name: n.to_string(),
+                        locked: false,
+                        plane: None,
+                        icon: Some(icon.clone()),
+                    })
+                    .collect(),
+                ..Default::default()
+            };
+            let (mut cmd, mut hovered, mut at) = (None, None, egui::Pos2::ZERO);
+            for frame in 0..8 {
+                let mut raw = egui::RawInput {
+                    time: Some(f64::from(frame) * 0.05),
+                    screen_rect: Some(egui::Rect::from_min_size(
+                        egui::Pos2::ZERO,
+                        egui::vec2(300.0, 400.0),
+                    )),
+                    ..Default::default()
+                };
+                raw.events.push(egui::Event::ModifiersChanged(modifiers));
+                match (frame, button) {
+                    (2, _) => raw.events.push(egui::Event::PointerMoved(at)),
+                    (4 | 5, Some(button)) => raw.events.push(egui::Event::PointerButton {
+                        pos: at,
+                        button,
+                        pressed: frame == 4,
+                        modifiers,
+                    }),
+                    (4, None) => raw.events.push(egui::Event::Key {
+                        key: egui::Key::P,
+                        physical_key: None,
+                        pressed: true,
+                        repeat: false,
+                        modifiers,
+                    }),
+                    _ => {}
+                }
+                let mut out = ctx.run_ui(raw, |ui| {
+                    let r = pal.ui(ui);
+                    cmd = r.0.or(cmd.take());
+                    hovered = r.1;
+                });
+                out.textures_delta.clear(); // no GPU here
+                if frame == 1 {
+                    let size = if mode == Mode::Grid { GRID_SQ } else { LIST_SQ };
+                    let squares = squares_of(&out.shapes, size);
+                    assert_eq!(squares.len(), 2, "{mode:?}");
+                    at = squares[1].center() + egui::vec2(x, 0.0);
+                }
+            }
+            assert_eq!(hovered.as_deref(), Some("metal2"), "{mode:?} at {x}");
+            cmd.unwrap_or_default()
+        };
+        // on the square, between it and the name, on the name
+        for (mode, x) in [
+            (Mode::Grid, 0.0),
+            (Mode::List, 0.0),
+            (Mode::List, LIST_SQ / 2.0 + BEVEL + 4.0),
+            (Mode::List, LIST_SQ + 14.0),
+        ] {
+            for (button, shift, want) in [
+                (Some(Middle), false, "paint metal2"),
+                (Some(Middle), true, "erase metal2"),
+                (Some(Primary), false, "see metal2"),
+                (Some(Secondary), false, "see no metal2"),
+                (None, false, "paint metal2"),
+            ] {
+                assert_eq!(run(mode, x, button, shift), want, "{mode:?} {x}");
+            }
+        }
     }
 
     #[test]

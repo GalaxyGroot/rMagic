@@ -2441,6 +2441,14 @@ impl eframe::App for App {
     /// on (tests of hover behaviour such as tooltips).
     fn raw_input_hook(&mut self, _ctx: &egui::Context, raw: &mut egui::RawInput) {
         if let Some(r) = self.replay.as_mut() {
+            // Shift, Ctrl held: windows report them apart from the clicks and keys too
+            let held = r.pending.iter().find_map(|e| match e {
+                egui::Event::PointerButton { modifiers, .. }
+                | egui::Event::Key { modifiers, .. }
+                | egui::Event::MouseWheel { modifiers, .. } => Some(*modifiers),
+                _ => None,
+            });
+            raw.events.extend(held.map(egui::Event::ModifiersChanged));
             raw.events.append(&mut r.pending);
         }
         if self.shot.is_none() || self.frame_nr < 20 || self.frame_nr > 24 {
