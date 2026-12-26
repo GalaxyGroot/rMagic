@@ -1,6 +1,6 @@
 exit: 0
 
-Magic 8.3 revision 717 - Compiled on Wed Dec 23 16:23:03 PST 2026.
+Magic 8.3 revision 717 - Compiled on Sat Dec 26 01:43:00 UTC 2026.
 Starting magic under Tcl interpreter
 Using the terminal as the console.
 Using NULL graphics device.
@@ -32,7 +32,6 @@ Cell tut11b read from current working directory
 == dump drc list count total -> 0 0
 == dump windownames -> 0 0
 Writing 'nosuchcell'
-Cell nosuchcell read from current working directory
 Writing 'tut11a'
 Writing 'tut11b'
 Writing 'tut11c'
@@ -63,6 +62,5 @@ Usage: getcell cellName [child refPointChild] [parent refPointParent]
        or a pair of coordinates.  The transform is one of:
        90, 180, 270, v, 90v, 180v, 270v, h, 90h, 180h, or 270h.
 Box tool must be present
-File nosuchcell contained format error
-"nosuchcell" has a zero timestamp; it should be written out
-    to establish a correct timestamp.
+Cell nosuchcell could not be read, so it is not written.
+Could not write file.  Cell not written.

@@ -5677,6 +5677,18 @@ DBCellWrite(cellDef, fileName)
 
     result = FALSE;
 
+    /* A cell that is only known from a "use" line has not been read	*/
+    /* yet.  Read it now:  otherwise its (empty) planes would replace	*/
+    /* the contents of its file.					*/
+
+    if ((cellDef->cd_flags & CDAVAILABLE) == 0)
+	if (!DBCellRead(cellDef, TRUE, TRUE, NULL))
+	{
+	    TxError("Cell %s could not be read, so it is not written.\n",
+			cellDef->cd_name);
+	    return FALSE;
+	}
+
     if (fileName)
     {
 	/* Feature added 9/4/2025:  If the filename ends with ".tcl",

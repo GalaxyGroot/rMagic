@@ -1,6 +1,6 @@
 exit: 0
 
-Magic 8.3 revision 717 - Compiled on Wed Dec 23 16:23:03 PST 2026.
+Magic 8.3 revision 717 - Compiled on Sat Dec 26 01:43:00 UTC 2026.
 Starting magic under Tcl interpreter
 Using the terminal as the console.
 Using NULL graphics device.
@@ -21,10 +21,10 @@ Loading "<TMP>/probe.tcl" from command line.
 Creating new cell
 == {box values 0 0 10 10} -> 0 {}
 == {paint m1} -> 0 {}
-head=0xcb4059b80	tail=0xcb2cf2e80	cur=0xcb2cf2e80
-0xcb2cf2e80: 	(delimiter) 	f=0x0 	b=0xcb4088300
-0xcb4088300: 	paint 	f=0xcb2cf2e80 	b=0x104c59190
-0x104c59190: 	open cell 	f=0xcb4088300 	b=0xcb2cf2e60
+head=0x5653384c7970	tail=0x5653383258d0	cur=0x5653383258d0
+0x5653383258d0: 	(delimiter) 	f=(nil) 	b=0x5653375bf740
+0x5653375bf740: 	paint 	f=0x5653383258d0 	b=0x5653383258a0
+0x5653383258a0: 	open cell 	f=0x5653375bf740 	b=0x5653386cbf50
 == {undo print 3} -> 0 {}
 == {undo print} -> 0 {}
 == dump box values -> 0 {0 0 10 10}

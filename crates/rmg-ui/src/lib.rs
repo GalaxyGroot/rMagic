@@ -1199,7 +1199,7 @@ impl App {
                     self.console.run(&self.magic, c);
                 }
             }
-            // RMG_UI_OPEN: manager windows to open (tests): cell,drc,lib,tech,text,reorder
+            // RMG_UI_OPEN: windows to open (tests): cell,drc,lib,tech,3d,text,reorder
             if let Ok(list) = std::env::var("RMG_UI_OPEN") {
                 for w in list.split(',') {
                     let pick = match w.trim() {
@@ -1207,6 +1207,7 @@ impl App {
                         "drc" => menus::Pick::Check("DRC Manager".into(), true),
                         "lib" => menus::Pick::Check("Library Manager".into(), true),
                         "tech" => menus::Pick::Check("Tech Manager".into(), true),
+                        "3d" => menus::Pick::Check("3D Display".into(), true),
                         "text" => menus::Pick::Action("window:texthelper".into()),
                         "reorder" | "layers" => menus::Pick::Action("window:reorderlayers".into()),
                         // any menu action, e.g. action:open:mag, action:window:new

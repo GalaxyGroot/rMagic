@@ -1,6 +1,6 @@
 exit: 0
 
-Magic 8.3 revision 717 - Compiled on Wed Dec 23 16:23:03 PST 2026.
+Magic 8.3 revision 717 - Compiled on Sat Dec 26 01:55:38 UTC 2026.
 Starting magic under Tcl interpreter
 Using the terminal as the console.
 Using NULL graphics device.
@@ -20,6 +20,7 @@ Switching to BOX tool.
 Loading "<TMP>/probe.tcl" from command line.
 Cell tut11a read from current working directory
 == {path bogus} -> 0 {}
+== {path search .} -> 0 {}
 == dump box values -> 0 {}
 == dump cellname list self -> 0 tut11a
 == dump lsort [cellname list allcells] -> 0 {(UNNAMED) tut11a tut11b tut11c}

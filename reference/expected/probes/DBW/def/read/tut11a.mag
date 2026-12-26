@@ -1,6 +1,6 @@
 magic
 tech scmos
-timestamp 1798072266
+timestamp 1798249400
 << checkpaint >>
 rect -48 -259 244 52
 << polysilicon >>
@@ -72,19 +72,27 @@ rect 22 -222 28 -216
 rect 130 -222 136 -216
 use tut11b  bit_0
 timestamp 552706284
+transform 0 1 230 -1 0 -2
+box -40 -60 137 0
+use tut11b  bit_0
+timestamp 552706284
+transform 0 1 230 -1 0 -2
+box -40 -60 137 0
+use tut11b  bit_0
+timestamp 552706284
+transform 0 1 230 -1 0 -2
+box -40 -60 137 0
+use tut11b  bit_0
+timestamp 552706284
 transform 0 1 190 -1 0 -62
 box -40 -60 137 0
-use tut11b  bit_0
+use tut11c  bit_1
 timestamp 552706284
-transform 0 1 230 -1 0 -2
+transform 0 1 176 -1 0 -2
 box -40 -60 137 0
-use tut11b  bit_0
+use tut11c  bit_1
 timestamp 552706284
-transform 0 1 230 -1 0 -2
-box -40 -60 137 0
-use tut11b  bit_0
-timestamp 552706284
-transform 0 1 230 -1 0 -2
+transform 0 1 176 -1 0 -2
 box -40 -60 137 0
 use tut11c  bit_1
 timestamp 552706284
@@ -94,13 +102,9 @@ use tut11c  bit_1
 timestamp 552706284
 transform 0 1 136 -1 0 -62
 box -40 -60 137 0
-use tut11c  bit_1
+use tut11b  bit_2
 timestamp 552706284
-transform 0 1 176 -1 0 -2
-box -40 -60 137 0
-use tut11c  bit_1
-timestamp 552706284
-transform 0 1 176 -1 0 -2
+transform 0 1 122 -1 0 -2
 box -40 -60 137 0
 use tut11b  bit_2
 timestamp 552706284
@@ -114,25 +118,21 @@ use tut11b  bit_2
 timestamp 552706284
 transform 0 1 82 -1 0 -62
 box -40 -60 137 0
-use tut11b  bit_2
+use tut11c  bit_3
 timestamp 552706284
-transform 0 1 122 -1 0 -2
+transform 0 1 68 -1 0 -2
+box -40 -60 137 0
+use tut11c  bit_3
+timestamp 552706284
+transform 0 1 68 -1 0 -2
+box -40 -60 137 0
+use tut11c  bit_3
+timestamp 552706284
+transform 0 1 68 -1 0 -2
 box -40 -60 137 0
 use tut11c  bit_3
 timestamp 552706284
 transform 0 1 28 -1 0 -62
-box -40 -60 137 0
-use tut11c  bit_3
-timestamp 552706284
-transform 0 1 68 -1 0 -2
-box -40 -60 137 0
-use tut11c  bit_3
-timestamp 552706284
-transform 0 1 68 -1 0 -2
-box -40 -60 137 0
-use tut11c  bit_3
-timestamp 552706284
-transform 0 1 68 -1 0 -2
 box -40 -60 137 0
 << labels >>
 rlabel metal1 224 -35 224 -24 7 hold

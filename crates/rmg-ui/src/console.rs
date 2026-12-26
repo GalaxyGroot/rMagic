@@ -222,9 +222,11 @@ impl Console {
             let edit = egui::TextEdit::singleline(&mut self.line)
                 .id(id)
                 .font(egui::TextStyle::Monospace)
-                .desired_width(f32::INFINITY)
+                .desired_width(ui.available_width() - SEND_WIDTH - ui.spacing().item_spacing.x)
                 .lock_focus(true);
             let r = ui.add(edit);
+            let some = !self.line.trim().is_empty() || !self.pending.is_empty();
+            let send = send_button(ui, some, r.rect.height()).clicked();
             if self.focus {
                 r.request_focus();
                 if let Some(mut st) = egui::TextEdit::load_state(ui.ctx(), id) {
@@ -240,7 +242,7 @@ impl Console {
                 r.surrender_focus();
                 out.leave = true;
             }
-            if enter && (r.lost_focus() || r.has_focus()) {
+            if send || (enter && (r.lost_focus() || r.has_focus())) {
                 let line = std::mem::take(&mut self.line);
                 let cmd = if self.pending.is_empty() {
                     line
@@ -391,9 +393,72 @@ fn common_prefix<'a>(c: &[&'a str]) -> Option<&'a str> {
     Some(&first[..n])
 }
 
+/// Width of the Send button.
+const SEND_WIDTH: f32 = 32.0;
+
+/// The button at the end of the command line: a paper plane, drawn (fonts may lack one).
+fn send_button(ui: &mut egui::Ui, enabled: bool, height: f32) -> egui::Response {
+    let r = ui
+        .add_enabled(
+            enabled,
+            egui::Button::new("").min_size(egui::vec2(SEND_WIDTH, height)),
+        )
+        .on_hover_text("Send the command (Enter)");
+    let color = if enabled {
+        ui.visuals().selection.stroke.color
+    } else {
+        ui.visuals().weak_text_color()
+    };
+    let (c, s) = (r.rect.center(), height.min(20.0) * 0.32);
+    let at = |x: f32, y: f32| c + egui::vec2(x, y) * s;
+    for wing in [-1.0, 1.0] {
+        ui.painter().add(egui::Shape::convex_polygon(
+            vec![at(1.2, 0.0), at(-1.0, wing), at(-0.6, 0.12 * wing)],
+            color,
+            egui::Stroke::NONE,
+        ));
+    }
+    r
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_send_button_is_clicked_only_with_a_command() {
+        use egui::{pos2, Event, PointerButton};
+        for enabled in [true, false] {
+            let ctx = egui::Context::default();
+            let mut at = pos2(0.0, 0.0);
+            let mut clicked = false;
+            for step in 0..4 {
+                let button = |pressed| Event::PointerButton {
+                    pos: at,
+                    button: PointerButton::Primary,
+                    pressed,
+                    modifiers: egui::Modifiers::NONE,
+                };
+                let events = match step {
+                    0 => vec![],
+                    1 => vec![Event::PointerMoved(at)],
+                    2 => vec![button(true)],
+                    _ => vec![button(false)],
+                };
+                let input = egui::RawInput {
+                    events,
+                    ..Default::default()
+                };
+                let mut out = ctx.run_ui(input, |ui| {
+                    let r = send_button(ui, enabled, 20.0);
+                    at = r.rect.center();
+                    clicked |= r.clicked();
+                });
+                out.textures_delta.clear();
+            }
+            assert_eq!(clicked, enabled);
+        }
+    }
 
     #[test]
     fn helpers() {

@@ -1,6 +1,6 @@
 exit: 0
 
-Magic 8.3 revision 717 - Compiled on Wed Dec 23 16:23:03 PST 2026.
+Magic 8.3 revision 717 - Compiled on Sat Dec 26 01:43:00 UTC 2026.
 Starting magic under Tcl interpreter
 Using the terminal as the console.
 Using NULL graphics device.
@@ -21,7 +21,7 @@ Loading "<TMP>/probe.tcl" from command line.
 Cell tut11a read from current working directory
 == {box values -34 -245 0 -200} -> 0 {}
 == {paint m1} -> 0 {}
-Created database crash recovery file /var/folders/30/trqflbgd4s35wqr5lzkcs__00000gn/T/MAG58229.pi30p5
+Created database crash recovery file /tmp/MAG41938.vEoyq6
 == {crash save} -> 0 {}
 == {crash recover} -> 0 {}
 == dump box values -> 0 {-34 -245 0 -200}

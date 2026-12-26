@@ -1,6 +1,6 @@
 exit: 0
 
-Magic 8.3 revision 717 - Compiled on Wed Dec 23 16:23:03 PST 2026.
+Magic 8.3 revision 717 - Compiled on Sat Dec 26 01:43:00 UTC 2026.
 Starting magic under Tcl interpreter
 Using the terminal as the console.
 Using NULL graphics device.
@@ -39,4 +39,5 @@ Writing 'tut11d'
 Cell tut11d read from current working directory
 == dump writeall force -> 0 {}
 Couldn't find def corresponding to box
+Usage:  extresist threshold [value]
 Box tool must be present

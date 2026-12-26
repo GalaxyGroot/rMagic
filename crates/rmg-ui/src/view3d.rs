@@ -12,6 +12,8 @@
 //! far to near (painter's algorithm), simple lighting. Drag to orbit, right-drag or
 //! Shift-drag to pan, wheel to zoom.
 
+use std::f32::consts::{FRAC_PI_2, PI, TAU};
+
 use eframe::egui;
 use rmg_core::Magic;
 
@@ -97,7 +99,9 @@ pub struct View3d {
     yaw: f32,
     pitch: f32,
     zoom: f32,
-    pan: egui::Vec2,
+    pan: [f32; 3],
+    /// this drag started with the stack upside down on the screen
+    upside_down: bool,
     /// height exaggeration
     zscale: f32,
     /// centre of the scene (microns)
@@ -117,7 +121,8 @@ impl Default for View3d {
             yaw: -0.6,
             pitch: 0.9,
             zoom: 1.0,
-            pan: egui::Vec2::ZERO,
+            pan: [0.0; 3],
+            upside_down: false,
             zscale: 1.0,
             centre: [0.0; 3],
             fit: true,
@@ -248,7 +253,7 @@ impl View3d {
             (b[4] + b[5]) / 2.0 * self.zscale,
         ];
         self.zoom = 0.8 * size.x.min(size.y) / w.max(h);
-        self.pan = egui::Vec2::ZERO;
+        self.pan = [0.0; 3];
     }
 
     /// Project a scene point (microns, z already scaled) to screen (and depth: larger =
@@ -257,15 +262,36 @@ impl View3d {
         let (sy, cy) = self.yaw.sin_cos();
         let (sp, cp) = self.pitch.sin_cos();
         let (x, y, z) = (
-            p[0] - self.centre[0] - self.pan.x,
-            p[1] - self.centre[1] - self.pan.y,
-            p[2] - self.centre[2],
+            p[0] - self.centre[0] - self.pan[0],
+            p[1] - self.centre[1] - self.pan[1],
+            p[2] - self.centre[2] - self.pan[2],
         );
-        // rotate about z (yaw), then tilt about x (pitch): the camera looks down from +z
+        // rotate about z (yaw), then tilt about x (pitch). At pitch 0 the camera looks down
+        // from +z; at a quarter turn it looks from the side, with +z up on the screen; at half
+        // a turn it looks up from below.
         let (x1, y1) = (x * cy - y * sy, x * sy + y * cy);
-        let (y2, z2) = (y1 * cp - z * sp, y1 * sp + z * cp);
+        let (y2, z2) = (y1 * cp + z * sp, z * cp - y1 * sp);
         let c = rect.center();
         (egui::pos2(c.x + x1 * self.zoom, c.y - y2 * self.zoom), z2)
+    }
+
+    /// Turn with the mouse, all the way round in both directions: the near side follows it.
+    fn orbit_by(&mut self, d: egui::Vec2) {
+        let x = if self.upside_down { -d.x } else { d.x };
+        self.yaw = (self.yaw + x * 0.01).rem_euclid(TAU);
+        self.pitch = (self.pitch - d.y * 0.01).rem_euclid(TAU);
+    }
+
+    /// Move the scene with the mouse, whatever the camera's direction.
+    fn pan_by(&mut self, d: egui::Vec2) {
+        let (sy, cy) = self.yaw.sin_cos();
+        let (sp, cp) = self.pitch.sin_cos();
+        // the inverse of `project`
+        let (x1, y2) = (d.x / self.zoom, -d.y / self.zoom);
+        let (y1, z) = (y2 * cp, y2 * sp);
+        self.pan[0] -= x1 * cy + y1 * sy;
+        self.pan[1] -= y1 * cy - x1 * sy;
+        self.pan[2] -= z;
     }
 
     /// The window's contents; returns true when the scene should be reloaded.
@@ -299,9 +325,15 @@ impl View3d {
                 self.pitch = 0.9;
                 self.fit = true;
             }
-            if ui.button("Top").clicked() {
-                self.yaw = 0.0;
-                self.pitch = 0.0;
+            for (name, pitch, tip) in [
+                ("Top", 0.0, "look straight down"),
+                ("Side", FRAC_PI_2, "look from the side"),
+                ("Bottom", PI, "look up from below"),
+            ] {
+                if ui.button(name).on_hover_text(tip).clicked() {
+                    self.yaw = 0.0;
+                    self.pitch = pitch;
+                }
             }
             ui.add(
                 egui::Slider::new(&mut self.zscale, 1.0..=1000.0)
@@ -356,14 +388,12 @@ impl View3d {
             }
             let shift = ui.input(|i| i.modifiers.shift);
             if resp.dragged_by(egui::PointerButton::Secondary) || (shift && resp.dragged()) {
-                let d = resp.drag_delta() / self.zoom;
-                let (sy, cy) = self.yaw.sin_cos();
-                // screen drag -> scene x/y (inverse yaw)
-                self.pan -= egui::vec2(d.x * cy + (-d.y) * sy, -d.x * sy + (-d.y) * cy);
+                self.pan_by(resp.drag_delta());
             } else if resp.dragged() {
-                let d = resp.drag_delta();
-                self.yaw += d.x * 0.01;
-                self.pitch = (self.pitch + d.y * 0.01).clamp(0.0, 1.55);
+                if resp.drag_started() {
+                    self.upside_down = self.pitch.sin() < -1e-3;
+                }
+                self.orbit_by(resp.drag_delta());
             }
             if resp.hovered() {
                 let s = ui.input(|i| i.smooth_scroll_delta.y);
@@ -408,9 +438,10 @@ impl View3d {
                     [r[0], r[3], z1],
                 ];
                 let p: Vec<(egui::Pos2, f32)> = c.iter().map(|&v| self.project(v, rect)).collect();
-                // top, and the four sides (shade by side); bottoms are never seen from above
-                let quads: [([usize; 4], f32); 5] = [
+                // top, bottom and the four sides (shade by side)
+                let quads: [([usize; 4], f32); 6] = [
                     ([4, 5, 6, 7], 1.0),
+                    ([3, 2, 1, 0], 0.85),
                     ([0, 1, 5, 4], 0.62),
                     ([1, 2, 6, 5], 0.78),
                     ([2, 3, 7, 6], 0.55),
@@ -496,6 +527,35 @@ mod tests {
     }
 
     #[test]
+    fn turns_all_the_way_round_and_height_is_up() {
+        let rect = egui::Rect::from_min_size(egui::pos2(0.0, 0.0), egui::vec2(100.0, 100.0));
+        let mut v = View3d::default();
+        // tilted, a higher point is higher on the screen and nearer
+        let (low, high) = (v.project([0.0; 3], rect), v.project([0.0, 0.0, 5.0], rect));
+        assert!(high.0.y < low.0.y && high.1 > low.1);
+        // half a turn is the view from below: the higher point is farther
+        v.pitch = PI;
+        assert!(v.project([0.0, 0.0, 5.0], rect).1 < v.project([0.0; 3], rect).1);
+        // dragging never stops at an angle, and a full turn comes back
+        let start = v.project([3.0, 4.0, 5.0], rect).0;
+        let mut seen = 0.0f32;
+        for _ in 0..100 {
+            v.orbit_by(egui::vec2(TAU, TAU));
+            seen = seen.max(v.pitch);
+        }
+        assert!(seen > 6.0);
+        assert!((v.project([3.0, 4.0, 5.0], rect).0 - start).length() < 0.05);
+        // panning follows the mouse from any side
+        for (yaw, pitch) in [(0.0, 0.0), (1.0, 1.5), (4.0, 3.0), (2.0, 5.0)] {
+            (v.yaw, v.pitch) = (yaw, pitch);
+            let a = v.project([1.0, 2.0, 3.0], rect).0;
+            v.pan_by(egui::vec2(7.0, -9.0));
+            let b = v.project([1.0, 2.0, 3.0], rect).0;
+            assert!((b - a - egui::vec2(7.0, -9.0)).length() < 1e-3);
+        }
+    }
+
+    #[test]
     fn a_box_gives_its_visible_faces() {
         let mut v = View3d::default();
         v.layers.push(Layer {
@@ -512,5 +572,8 @@ mod tests {
         // seen from above at an angle: the top and two or three sides
         let faces = m.indices.len() / 6;
         assert!((2..=4).contains(&faces), "{faces}");
+        // straight from below: the bottom only
+        (v.yaw, v.pitch) = (0.0, PI);
+        assert_eq!(v.mesh(rect).indices.len() / 6, 1);
     }
 }
