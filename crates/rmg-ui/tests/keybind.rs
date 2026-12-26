@@ -8,7 +8,11 @@ use rmg_core::Magic;
 
 #[test]
 fn user_bindings_load_set_and_reset() {
-    let home = std::env::temp_dir().join(format!("rmg-kb-{}", std::process::id()));
+    let tmp = std::env::temp_dir();
+    // on macOS a link (/var is /private/var): Tcl reports the real path
+    #[cfg(unix)]
+    let tmp = tmp.canonicalize().expect("temp dir");
+    let home = tmp.join(format!("rmg-kb-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&home);
     std::fs::create_dir_all(home.join(".rmagic")).expect("home");
     std::fs::write(

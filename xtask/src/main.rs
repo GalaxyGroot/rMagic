@@ -405,7 +405,10 @@ fn ci() -> bool {
             "warnings",
         ]),
     );
-    ok &= run("test", cargo().args(["test", "--workspace", "--quiet"]));
+    ok &= run(
+        "test",
+        cargo().args(["test", "--workspace", "--quiet", "--no-fail-fast"]),
+    );
     ok &= layers();
     ok &= licences();
     ok &= audit(false);
