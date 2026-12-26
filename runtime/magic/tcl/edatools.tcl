@@ -331,6 +331,12 @@ proc ::edatools::sim::watch {node color} {
    dict set watched $node $element
 }
 
+# Magic's own command, for a Tcl version of IRSIM
+
+if {[info commands ::edatools::magic_irsim] eq {}} {
+   rename ::irsim ::edatools::magic_irsim
+}
+
 # irsim start [<parameters>] [<circuit>]     simulate the layout in the window
 # irsim <command>                            any IRSIM command
 # irsim quit
@@ -342,10 +348,17 @@ proc ::irsim {args} {
    } elseif {$first in {quit exit stop}} {
       ::edatools::sim::stop
    } elseif {$first eq {}} {
-      if {$::edatools::sim::pipe eq {}} {
-	 ::edatools::sim::start {}
-      } else {
+      if {$::edatools::sim::pipe ne {}} {
 	 puts stdout "IRSIM is running: irsim <command>, or irsim quit"
+      } elseif {[::edatools::setting IRSIM] eq {} && [::edatools::setting DOCKER_IMAGE] eq {}
+		&& [auto_execok irsim] eq {}} {
+	 ::edatools::magic_irsim
+	 if {[::rsvsim::in_window]} {
+	    puts stdout "Or use IRSIM in Docker:\
+		edatools docker ghcr.io/galaxygroot/asic-tools"
+	 }
+      } else {
+	 ::edatools::sim::start {}
       }
    } else {
       set answer [::edatools::sim::ask [join $args]]

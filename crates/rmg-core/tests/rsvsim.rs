@@ -20,6 +20,8 @@ fn layout_is_simulated_through_rsvsim() {
     let dir = std::env::temp_dir().join(format!("rmagic-rsvsim-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).expect("dir");
+    // macOS's temporary folder is behind a link, which Tcl's file normalize follows
+    let dir = dir.canonicalize().expect("dir");
     let fake = dir.join("rsvsim");
     std::fs::write(&fake, FAKE).expect("fake rsvsim");
     std::fs::set_permissions(&fake, std::fs::Permissions::from_mode(0o755)).expect("chmod");
