@@ -1,0 +1,64 @@
+# SPDX-License-Identifier: MIT
+# The Help menu (title, kind, label, Tcl, action), the last menu. " > " in a label makes a
+# submenu. doc:FILE opens a file of runtime/magic/docs; cell:NAME opens a practice cell.
+Help	command	Quick Start		window:quickstart
+Help	command	Find Command...		window:findcommand
+Help	separator			
+Help	command	Tutorials > 1 Getting Started		doc:tutorials/tut1.pdf
+Help	command	Tutorials > 2 Basic Painting and Selection		doc:tutorials/tut2.pdf
+Help	command	Tutorials > 3 Advanced Painting (Wiring and Plowing)		doc:tutorials/tut3.pdf
+Help	command	Tutorials > 4 Cell Hierarchies		doc:tutorials/tut4.pdf
+Help	command	Tutorials > 5 Multiple Windows		doc:tutorials/tut5.pdf
+Help	command	Tutorials > 6 Design-Rule Checking		doc:tutorials/tut6.pdf
+Help	command	Tutorials > 7 Netlists and Routing		doc:tutorials/tut7.pdf
+Help	command	Tutorials > 8 Circuit Extraction		doc:tutorials/tut8.pdf
+Help	command	Tutorials > 9 Format Conversion for CIF and GDS		doc:tutorials/tut9.pdf
+Help	command	Tutorials > 10 The Interactive Router		doc:tutorials/tut10.pdf
+Help	command	Tutorials > 11 Using IRSIM with Magic		doc:tutorials/tut11.pdf
+Help	command	Tcl Tutorials > 1 Introduction		doc:tutorials-tcl/tuttcl1.pdf
+Help	command	Tcl Tutorials > 4 Simulation with IRSIM		doc:tutorials-tcl/tuttcl4.pdf
+Help	command	Scheme Tutorials (old) > 1 The Scheme Command-Line Interpreter		doc:tutorials-scheme/tutscm1.pdf
+Help	command	Scheme Tutorials (old) > 2 Boxes and Labels		doc:tutorials-scheme/tutscm2.pdf
+Help	command	Scheme Tutorials (old) > 3 Transistor Stacks		doc:tutorials-scheme/tutscm3.pdf
+Help	command	Open Practice Cell > tut1 (Getting Started)		cell:tut1
+Help	command	Open Practice Cell > 2 Basic Painting > tut2a		cell:tut2a
+Help	command	Open Practice Cell > 2 Basic Painting > tut2b		cell:tut2b
+Help	command	Open Practice Cell > 2 Basic Painting > tut2c		cell:tut2c
+Help	command	Open Practice Cell > 2 Basic Painting > tut2d		cell:tut2d
+Help	command	Open Practice Cell > 3 Wiring and Plowing > tut3a		cell:tut3a
+Help	command	Open Practice Cell > 3 Wiring and Plowing > tut3b		cell:tut3b
+Help	command	Open Practice Cell > 3 Wiring and Plowing > tut3c		cell:tut3c
+Help	command	Open Practice Cell > 3 Wiring and Plowing > tut3d		cell:tut3d
+Help	command	Open Practice Cell > 3 Wiring and Plowing > tut3e		cell:tut3e
+Help	command	Open Practice Cell > 3 Wiring and Plowing > tut3f		cell:tut3f
+Help	command	Open Practice Cell > 3 Wiring and Plowing > tut3g		cell:tut3g
+Help	command	Open Practice Cell > 3 Wiring and Plowing > tut3h		cell:tut3h
+Help	command	Open Practice Cell > 4 Cell Hierarchies > tut4a		cell:tut4a
+Help	command	Open Practice Cell > 5 Multiple Windows > tut5a		cell:tut5a
+Help	command	Open Practice Cell > 5 Multiple Windows > tut5b		cell:tut5b
+Help	command	Open Practice Cell > 6 Design-Rule Checking > tut6a		cell:tut6a
+Help	command	Open Practice Cell > 6 Design-Rule Checking > tut6b		cell:tut6b
+Help	command	Open Practice Cell > 6 Design-Rule Checking > tut6c		cell:tut6c
+Help	command	Open Practice Cell > 7 Netlists and Routing > tut7a		cell:tut7a
+Help	command	Open Practice Cell > 7 Netlists and Routing > tut7b		cell:tut7b
+Help	command	Open Practice Cell > 7 Netlists and Routing > tut7d		cell:tut7d
+Help	command	Open Practice Cell > 8 Circuit Extraction > tut8a		cell:tut8a
+Help	command	Open Practice Cell > 8 Circuit Extraction > tut8b		cell:tut8b
+Help	command	Open Practice Cell > 8 Circuit Extraction > tut8c		cell:tut8c
+Help	command	Open Practice Cell > 8 Circuit Extraction > tut8d		cell:tut8d
+Help	command	Open Practice Cell > 8 Circuit Extraction > tut8e		cell:tut8e
+Help	command	Open Practice Cell > 8 Circuit Extraction > tut8f		cell:tut8f
+Help	command	Open Practice Cell > 8 Circuit Extraction > tut8g		cell:tut8g
+Help	command	Open Practice Cell > 8 Circuit Extraction > tut8h		cell:tut8h
+Help	command	Open Practice Cell > 8 Circuit Extraction > tut8i		cell:tut8i
+Help	command	Open Practice Cell > 8 Circuit Extraction > tut8j		cell:tut8j
+Help	command	Open Practice Cell > 8 Circuit Extraction > tut8k		cell:tut8k
+Help	command	Open Practice Cell > 8 Circuit Extraction > tut8l		cell:tut8l
+Help	command	Open Practice Cell > 8 Circuit Extraction > tut8n		cell:tut8n
+Help	command	Open Practice Cell > 8 Circuit Extraction > tut8r		cell:tut8r
+Help	command	Open Practice Cell > 9 CIF and GDS > tut9a		cell:tut9a
+Help	command	Open Practice Cell > 9 CIF and GDS > tut9b		cell:tut9b
+Help	command	Open Practice Cell > 11 Simulation > tut11a		cell:tut11a
+Help	separator			
+Help	command	Magic Website		web:magic
+Help	command	About rMagic		about

@@ -770,6 +770,73 @@ int rmg_cif3d(int use_box, rmg_cif3d_cb cb, void *ud)
     return CIFCurStyle->cs_nLayers;
 }
 
+/* What a CIF layer is made of: the Magic types it takes in with "or", also through other
+ * (temporary) layers. */
+static void rmgCif3dCollect(int i, int depth, TileTypeBitMask *types)
+{
+    CIFOp *op;
+    int j;
+
+    for (op = CIFCurStyle->cs_layers[i]->cl_ops; op != NULL; op = op->co_next)
+    {
+	if (op->co_opcode != CIFOP_OR) continue;
+	TTMaskSetMask(types, &op->co_paintMask);
+	if (depth < 8)
+	    for (j = 0; j < CIFCurStyle->cs_nLayers; j++)
+		if (j != i && TTMaskHasType(&op->co_cifMask, j))
+		    rmgCif3dCollect(j, depth + 1, types);
+    }
+}
+
+/* Puts at most `max` types into `out` and returns how many; *temporary: a templayer. */
+int rmg_cif3d_layer_types(int i, int *temporary, int *out, int max)
+{
+    TileTypeBitMask types;
+    int t, n = 0;
+
+    if (CIFCurStyle == NULL || i < 0 || i >= CIFCurStyle->cs_nLayers) return 0;
+    *temporary = (CIFCurStyle->cs_layers[i]->cl_flags & CIF_TEMP) ? 1 : 0;
+    TTMaskZero(&types);
+    rmgCif3dCollect(i, 0, &types);
+    for (t = TT_TECHDEPBASE; t < DBNumUserLayers && n < max; t++)
+	if (TTMaskHasType(&types, t)) out[n++] = t;
+    return n;
+}
+
+/* Type `t`: its name (NULL: no such type), plane, whether it is a contact, the types a
+ * contact connects (at most `max`, their number in *nres) and its colour (*r < 0: none). */
+const char *rmg_cif3d_type(int t, int *plane, int *contact, int *res, int max, int *nres,
+	int *r, int *g, int *b)
+{
+    TileType s;
+    int i;
+
+    *nres = 0;
+    *r = -1;
+    *plane = -1;
+    *contact = 0;
+    if (t < 0 || t >= DBNumUserLayers) return NULL;
+    if (t < TT_TECHDEPBASE) return "";
+    *plane = DBPlane(t);
+    if (DBIsContact(t))
+    {
+	TileTypeBitMask *mask = DBResidueMask(t);
+	*contact = 1;
+	for (s = TT_TECHDEPBASE; s < DBNumUserLayers && *nres < max; s++)
+	    if (s != t && TTMaskHasType(mask, s)) res[(*nres)++] = s;
+    }
+    /* the first style that fills the layer, solid before stippled */
+    for (i = 0; i < 2 * DBWNumStyles && *r < 0; i++)
+    {
+	int style = i % DBWNumStyles;
+	int fill = GrStyleTable[style + TECHBEGINSTYLES].fill;
+	if (fill == (i < DBWNumStyles ? GR_STSOLID : GR_STSTIPPLE)
+		&& TTMaskHasType(DBWStyleToTypes(style), t))
+	    GrGetColor(GrStyleTable[style + TECHBEGINSTYLES].color, r, g, b);
+    }
+    return DBTypeLongNameTbl[t];
+}
+
 /* The colour of a display style given as in a tech `render` line (number or long name);
  * 0 when unknown. */
 int rmg_render_style_rgb(const char *spec, int *r, int *g, int *b)

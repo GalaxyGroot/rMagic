@@ -2730,7 +2730,7 @@ badTransform:
 				pathptr + 1))))
 			pathOK = TRUE;
 		}
-		else if (!strcmp(cwddir, pathptr)) pathOK = TRUE;
+		else if (cwddir && !strcmp(cwddir, pathptr)) pathOK = TRUE;
 
 		/* Apply same check as done in DBWprocs, which is to check the
 		 * inode of the two files and declare the path okay if they are

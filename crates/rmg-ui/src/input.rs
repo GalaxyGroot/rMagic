@@ -215,6 +215,20 @@ pub fn key(key: Key, m: Modifiers) -> Option<i32> {
     Some((km << 16) | ch)
 }
 
+/// Control (macOS: Cmd) with x, c or v, which egui reports as cut, copy and paste instead of
+/// key presses (paste only when the clipboard holds text).
+pub fn clipboard(e: &eframe::egui::Event, m: Modifiers) -> Option<i32> {
+    use eframe::egui::Event;
+    let k = match e {
+        Event::Cut => Key::X,
+        Event::Copy => Key::C,
+        Event::Paste(_) => Key::V,
+        _ => return None,
+    };
+    // not Shift+Delete, Ctrl+Insert... or a clipboard key
+    ((m.ctrl && !m.shift) || m.mac_cmd).then(|| key(k, m))?
+}
+
 /// The system pointer closest to Magic's cursor glyph `n` (`utils/styles.h` STYLE_CURS_*;
 /// egui cannot show Magic's own cursor bitmaps).
 pub fn cursor_icon(n: i32) -> eframe::egui::CursorIcon {
@@ -299,6 +313,15 @@ mod tests {
             Some((CONTROL << 16) | 0xfeea)
         );
         assert_eq!(wheel(true, Modifiers::default()), 0xfeec);
+    }
+
+    #[test]
+    fn control_x_is_not_lost_as_cut() {
+        use eframe::egui::Event;
+        // Magic's ^X (expand toggle)
+        assert_eq!(clipboard(&Event::Cut, m(false, true, false)), Some(24));
+        assert_eq!(clipboard(&Event::Cut, m(true, false, false)), None);
+        assert_eq!(clipboard(&Event::Copy, Modifiers::default()), None);
     }
 
     #[test]

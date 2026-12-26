@@ -744,6 +744,12 @@ pub struct TechMgr {
     drcstyle: String,
     /// menus
     techs: Vec<(String, String)>,
+    /// a technology chosen while a layout is open: name and command, to be confirmed
+    pending: Option<(String, String)>,
+    /// the Open technology file button was pressed
+    open_file: bool,
+    /// a layout is open (a cell other than the empty first one)
+    layout: bool,
     istyles: Vec<String>,
     ostyles: Vec<String>,
     extstyles: Vec<String>,
@@ -760,10 +766,17 @@ impl TechMgr {
         // technologies: *.tech / *.tech27 in the system path; open PDKs under $PDK_ROOT
         self.techs = tcl_list(
             magic,
-            "set rmg_t {}; foreach rmg_i [subst [path sys]] { \
-             foreach rmg_f [concat [glob -nocomplain $rmg_i/*.tech] [glob -nocomplain $rmg_i/*.tech27]] { \
+            // (each folder by itself: on Windows $CAD_ROOT has backslashes, which list and glob
+            // commands would drop, and it may hold spaces)
+            "set rmg_t {}; foreach rmg_i [path sys] { \
+             if {[catch {file normalize [subst -nocommands $rmg_i]} rmg_i]} continue; \
+             foreach rmg_f [lsort [glob -nocomplain -directory $rmg_i *.tech *.tech27]] { \
              lappend rmg_t [list [file tail [file rootname $rmg_f]] \
-             \"tech load [file tail [file rootname $rmg_f]]\"] } }; \
+             \"tech load [file tail [file rootname $rmg_f]] -noprompt\"] } }; \
+             if {[info exists ::env(CAD_ROOT)]} { foreach rmg_f [lsort [glob -nocomplain \
+             -directory [file normalize $::env(CAD_ROOT)] magic/technology/*/*.tech]] { \
+             lappend rmg_t [list [file tail [file rootname $rmg_f]] \
+             [list tech load $rmg_f -noprompt]] } }; \
              set rmg_d {}; if {[catch {set rmg_d $PDK_ROOT}]} {catch {set rmg_d $::env(PDK_ROOT)}}; \
              if {$rmg_d ne {}} { foreach rmg_i [glob -nocomplain $rmg_d/*] { set rmg_j [file tail $rmg_i]; \
              lappend rmg_t [list $rmg_j \"source $rmg_i/libs.tech/magic/$rmg_j.magicrc\"] } }; \
@@ -784,11 +797,19 @@ impl TechMgr {
         let num = |i: usize| tl.get(i).and_then(|v| v.parse::<f64>().ok()).unwrap_or(1.0);
         self.tech_lambda = (num(0), num(1));
         let tscale = self.tech_lambda.1 / self.tech_lambda.0;
+        self.layout = tcl_list(magic, "cellname list allcells")
+            .iter()
+            .any(|c| c != "(UNNAMED)")
+            || !tcl(magic, "cellname list modified").trim().is_empty();
         self.name = tcl(magic, "tech name").trim().to_string();
         let v = tcl_list(magic, "tech version");
         self.version = v.first().cloned().unwrap_or_default();
         self.description = v.get(1).cloned().unwrap_or_default();
-        let scale = |s: &str| tcl(magic, s).trim().parse::<f64>().unwrap_or(0.0) * tscale;
+        // Magic gives a float: 0.3, not 0.30000001192092896
+        let scale = |s: &str| {
+            let v = tcl(magic, s).trim().parse::<f64>().unwrap_or(0.0) * tscale;
+            (v * 1e6).round() / 1e6
+        };
         self.lambda_out = format!("{}", scale("cif scale output"));
         self.lambda_in = format!("{}", scale("cif scale input"));
         self.istyle = tcl(magic, "cif list istyle").trim().to_string();
@@ -799,6 +820,42 @@ impl TechMgr {
             tl.get(1).cloned().unwrap_or_default(),
             tl.first().cloned().unwrap_or_default(),
         );
+    }
+
+    /// The technologies in the menu.
+    pub fn tech_names(&self) -> Vec<&str> {
+        self.techs.iter().map(|(t, _)| t.as_str()).collect()
+    }
+
+    /// Choose technology `name` in the menu: the command to run now, or none when it must be
+    /// confirmed first, because a layout is open.
+    pub fn choose(&mut self, name: &str) -> Option<String> {
+        let t = self.techs.iter().find(|(t, _)| t == name)?.clone();
+        if self.layout {
+            self.pending = Some(t);
+            return None;
+        }
+        Some(t.1)
+    }
+
+    /// Change to the technology file `cmd` loads (Open technology file): as
+    /// [`TechMgr::choose`].
+    pub fn choose_file(&mut self, name: &str, cmd: &str) -> Option<String> {
+        if self.layout {
+            self.pending = Some((name.to_string(), cmd.to_string()));
+            return None;
+        }
+        Some(cmd.to_string())
+    }
+
+    /// The Open technology file button was pressed.
+    pub fn take_open(&mut self) -> bool {
+        std::mem::take(&mut self.open_file)
+    }
+
+    /// The answer to the question [`TechMgr::choose`] left open.
+    pub fn confirm(&mut self, yes: bool) -> Option<String> {
+        self.pending.take().filter(|_| yes).map(|(_, c)| c)
     }
 
     /// magic::techparseunits: the `scalegrid` command for the two entries.
@@ -813,20 +870,49 @@ impl TechMgr {
     /// Draw the window contents; returns commands to run (the app calls `refresh` after).
     pub fn ui(&mut self, ui: &mut egui::Ui) -> Vec<String> {
         let mut cmds = Vec::new();
+        let mut chosen = None;
         let red = egui::Color32::from_rgb(205, 0, 0);
         let blue = egui::Color32::from_rgb(0, 0, 205);
         ui.horizontal(|ui| {
             ui.label("Technology: ");
             ui.menu_button(egui::RichText::new(&self.name).color(red), |ui| {
-                for (t, cmd) in &self.techs {
+                for (t, _) in &self.techs {
                     if ui.button(t).clicked() {
-                        cmds.push(cmd.clone());
+                        chosen = Some(t.clone());
                         ui.close();
                     }
+                }
+                if self.techs.is_empty() {
+                    ui.weak("no technology files found");
                 }
             });
             ui.colored_label(blue, format!("(version {})", self.version));
         });
+        if ui
+            .button("Open technology file...")
+            .on_hover_text("Use a Magic technology file (.tech) that is not in the list")
+            .clicked()
+        {
+            self.open_file = true;
+        }
+        if let Some(t) = chosen {
+            cmds.extend(self.choose(&t));
+        }
+        if let Some((t, _)) = &self.pending {
+            let t = t.clone();
+            ui.label(format!(
+                "Change to {t}? The open layout was drawn in {}.\nIts shapes may disappear or change layer. Save it first.",
+                self.name
+            ));
+            ui.horizontal(|ui| {
+                if ui.button(format!("Change to {t}")).clicked() {
+                    cmds.extend(self.confirm(true));
+                }
+                if ui.button("Cancel").clicked() {
+                    self.confirm(false);
+                }
+            });
+        }
         ui.colored_label(egui::Color32::from_rgb(139, 71, 38), &self.description);
         ui.separator();
         egui::Grid::new("techmgr").num_columns(2).show(ui, |ui| {

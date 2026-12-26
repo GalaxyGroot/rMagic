@@ -120,6 +120,8 @@ pub mod tcl {
             result: *mut *const c_char,
         ) -> c_int;
         fn rmg_tcl_do_events() -> c_int;
+        fn rmg_tcl_do_events_until_request() -> c_int;
+        fn rmg_tcl_count_request(delta: c_int);
     }
 
     static STARTED: AtomicBool = AtomicBool::new(false);
@@ -192,6 +194,26 @@ pub mod tcl {
             let n = unsafe { rmg_tcl_do_events() };
             usize::try_from(n).unwrap_or(0)
         }
+
+        /// As [`Interp::do_events`], but return soon after a request is announced with
+        /// [`request_sent`]: a background DRC stops, and goes on in the next call.
+        pub fn do_events_until_request(&self) -> usize {
+            // SAFETY: called on the interpreter's thread (Interp is !Send).
+            let n = unsafe { rmg_tcl_do_events_until_request() };
+            usize::try_from(n).unwrap_or(0)
+        }
+    }
+
+    /// Announce a request to the interpreter's thread (from any thread, before sending it).
+    pub fn request_sent() {
+        // SAFETY: only changes an atomic counter.
+        unsafe { rmg_tcl_count_request(1) }
+    }
+
+    /// The interpreter's thread took a request announced with [`request_sent`].
+    pub fn request_taken() {
+        // SAFETY: only changes an atomic counter.
+        unsafe { rmg_tcl_count_request(-1) }
     }
 }
 
@@ -698,6 +720,23 @@ pub mod cif3d {
             cb: extern "C" fn(*mut c_void, c_int, c_int, c_int, c_int, c_int),
             ud: *mut c_void,
         ) -> c_int;
+        fn rmg_cif3d_layer_types(
+            i: c_int,
+            temporary: *mut c_int,
+            out: *mut c_int,
+            max: c_int,
+        ) -> c_int;
+        fn rmg_cif3d_type(
+            t: c_int,
+            plane: *mut c_int,
+            contact: *mut c_int,
+            res: *mut c_int,
+            max: c_int,
+            nres: *mut c_int,
+            r: *mut c_int,
+            g: *mut c_int,
+            b: *mut c_int,
+        ) -> *const c_char;
         fn rmg_render_style_rgb(
             spec: *const c_char,
             r: *mut c_int,
@@ -750,6 +789,102 @@ pub mod cif3d {
         })
     }
 
+    /// What a CIF layer is made of.
+    #[derive(Debug, Clone, PartialEq, Eq)]
+    pub struct LayerInfo {
+        /// layer name
+        pub name: String,
+        /// the Magic types it takes in, as indices of [`types`]
+        pub types: Vec<usize>,
+        /// a `templayer`: not in the output
+        pub temporary: bool,
+    }
+
+    /// A Magic type (layer).
+    #[derive(Debug, Clone, PartialEq, Eq)]
+    pub struct TypeInfo {
+        /// long name
+        pub name: String,
+        /// home plane
+        pub plane: i32,
+        /// contact or via
+        pub contact: bool,
+        /// the types a contact connects
+        pub residues: Vec<usize>,
+        /// display colour
+        pub rgb: Option<[u8; 3]>,
+    }
+
+    /// The layers of the current CIF output style, by index.
+    pub fn layer_infos() -> Vec<LayerInfo> {
+        let n = style().map_or(0, |s| s.layers.len());
+        let mut buf = [0 as c_int; 1024];
+        (0..c_int::try_from(n).unwrap_or(0))
+            .map(|i| {
+                let mut temporary = 0;
+                // SAFETY: out-pointers to locals; at most `buf.len()` types are written.
+                let (name, got) = unsafe {
+                    let got = rmg_cif3d_layer_types(
+                        i,
+                        &mut temporary,
+                        buf.as_mut_ptr(),
+                        buf.len() as c_int,
+                    );
+                    (string(rmg_cif3d_layer_name(i)), got)
+                };
+                LayerInfo {
+                    name,
+                    types: indices(&buf, got),
+                    temporary: temporary != 0,
+                }
+            })
+            .collect()
+    }
+
+    /// The Magic types, by index.
+    pub fn types() -> Vec<TypeInfo> {
+        let mut buf = [0 as c_int; 64];
+        (0..)
+            .map_while(|t| {
+                let (mut plane, mut contact, mut nres) = (0, 0, 0);
+                let (mut r, mut g, mut b) = (0, 0, 0);
+                // SAFETY: out-pointers to locals; at most `buf.len()` types are written.
+                let p = unsafe {
+                    rmg_cif3d_type(
+                        t,
+                        &mut plane,
+                        &mut contact,
+                        buf.as_mut_ptr(),
+                        buf.len() as c_int,
+                        &mut nres,
+                        &mut r,
+                        &mut g,
+                        &mut b,
+                    )
+                };
+                (!p.is_null()).then(|| TypeInfo {
+                    name: string(p),
+                    plane,
+                    contact: contact != 0,
+                    residues: indices(&buf, nres),
+                    rgb: (r >= 0).then(|| [byte(r), byte(g), byte(b)]),
+                })
+            })
+            .collect()
+    }
+
+    fn indices(buf: &[c_int], n: c_int) -> Vec<usize> {
+        let n = usize::try_from(n).unwrap_or(0).min(buf.len());
+        buf[..n]
+            .iter()
+            .filter_map(|&t| usize::try_from(t).ok())
+            .collect()
+    }
+
+    fn byte(v: c_int) -> u8 {
+        u8::try_from(v.clamp(0, 255)).unwrap_or(0)
+    }
+
     /// One CIF tile: layer index and rectangle in CIF units.
     pub type Tile = (usize, i32, i32, i32, i32);
 
@@ -783,7 +918,6 @@ pub mod cif3d {
         let (mut r, mut g, mut b) = (0, 0, 0);
         // SAFETY: NUL-terminated string and out-pointers to locals for the call.
         let ok = unsafe { rmg_render_style_rgb(c.as_ptr(), &mut r, &mut g, &mut b) };
-        let byte = |v: c_int| u8::try_from(v.clamp(0, 255)).unwrap_or(0);
         (ok != 0).then(|| [byte(r), byte(g), byte(b)])
     }
 }

@@ -47,10 +47,13 @@ pub enum Pick {
     Check(String, bool),
 }
 
-/// The menus from `menus.tsv`.
+/// The menus from `menus.tsv`, then rMagic's Help menu (`help.tsv`).
 pub fn load() -> Vec<Menu> {
     let mut menus: Vec<Menu> = Vec::new();
-    for line in include_str!("menus.tsv").lines() {
+    for line in include_str!("menus.tsv")
+        .lines()
+        .chain(include_str!("help.tsv").lines())
+    {
         if line.starts_with('#') || line.starts_with("menu\t") || line.trim().is_empty() {
             continue;
         }
@@ -88,7 +91,8 @@ pub fn load() -> Vec<Menu> {
 /// with `@index` for an item inserted at a Tk menu index.
 ///
 /// Items for a menu that is already in `base` (File, Drc, ...) go into it, at their index
-/// (clamped) or at the end; other menus follow, in the order they were added.
+/// (clamped) or at the end; other menus follow, in the order they were added, and Help
+/// stays last.
 pub fn merge_user_menus(base: &[Menu], s: &str) -> Vec<Menu> {
     let mut all = base.to_vec();
     let mut added: Vec<Menu> = Vec::new();
@@ -133,8 +137,47 @@ pub fn merge_user_menus(base: &[Menu], s: &str) -> Vec<Menu> {
             None => menu.entries.push(entry),
         }
     }
-    all.extend(added);
+    let at = all
+        .iter()
+        .position(|m| m.title == "Help")
+        .unwrap_or(all.len());
+    all.splice(at..at, added);
     all
+}
+
+/// The path of a menu option, as key bindings name it: "File > Open...".
+pub fn path(title: &str, label: &str) -> String {
+    format!("{title} > {label}")
+}
+
+/// The option at `path`: what a click on it does (a check button's new state is the
+/// opposite of the one in `checks`).
+pub fn find(
+    menus: &[Menu],
+    checks: &std::collections::HashMap<String, bool>,
+    path: &str,
+) -> Option<Pick> {
+    let (title, label) = path.split_once(" > ")?;
+    menus
+        .iter()
+        .filter(|m| m.title == title)
+        .flat_map(|m| m.entries.iter())
+        .find_map(|e| match e {
+            Entry::Command {
+                label: l,
+                tcl,
+                action,
+            } if l == label => Some(if action.is_empty() {
+                Pick::Tcl(tcl.clone())
+            } else {
+                Pick::Action(action.clone())
+            }),
+            Entry::Check { label: l, .. } if l == label => Some(Pick::Check(
+                l.clone(),
+                !checks.get(l).copied().unwrap_or(false),
+            )),
+            _ => None,
+        })
 }
 
 /// Menu entries that are not available, with the reason shown as a tooltip (greyed out).
@@ -144,61 +187,137 @@ pub fn unavailable(_action: &str, _label: &str) -> Option<&'static str> {
     None
 }
 
-/// Draw the menu bar; `checks` holds the state of the check buttons (by label).
+/// Splits " > " in the labels of rMagic's own entries (those with an action) into submenus.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Node<'a> {
+    /// an entry, and the text shown for it (the last part of its label)
+    Entry(&'a Entry, &'a str),
+    /// a submenu: its title and what is in it
+    Sub(&'a str, Vec<Node<'a>>),
+}
+
+/// The entries of a menu as a tree; entries of one submenu follow each other.
+pub fn tree(entries: &[Entry]) -> Vec<Node<'_>> {
+    let items: Vec<(&Entry, &str)> = entries
+        .iter()
+        .map(|e| match e {
+            Entry::Command { label, .. } | Entry::Check { label, .. } => (e, label.as_str()),
+            Entry::Separator => (e, ""),
+        })
+        .collect();
+    group(&items)
+}
+
+fn group<'a>(items: &[(&'a Entry, &'a str)]) -> Vec<Node<'a>> {
+    // a PDK's own label may contain " > "
+    let split = |(e, l): (&'a Entry, &'a str)| match e {
+        Entry::Command { action, .. } if !action.is_empty() => l.split_once(" > "),
+        _ => None,
+    };
+    let mut out = Vec::new();
+    let mut i = 0;
+    while let Some(&it) = items.get(i) {
+        let Some((title, _)) = split(it) else {
+            out.push(Node::Entry(it.0, it.1));
+            i += 1;
+            continue;
+        };
+        let sub: Vec<(&Entry, &str)> = items[i..]
+            .iter()
+            .map_while(|x| {
+                split(*x)
+                    .filter(|(t, _)| *t == title)
+                    .map(|(_, l)| (x.0, l))
+            })
+            .collect();
+        i += sub.len();
+        out.push(Node::Sub(title, group(&sub)));
+    }
+    out
+}
+
+/// Draw the menu bar; `checks` holds the state of the check buttons (by label), `keys` the
+/// keys shown beside the options (by [`path`]).
 pub fn bar(
     ui: &mut egui::Ui,
     menus: &[Menu],
     checks: &mut std::collections::HashMap<String, bool>,
+    keys: &std::collections::HashMap<String, String>,
 ) -> Option<Pick> {
     let mut pick = None;
     egui::MenuBar::new().ui(ui, |ui| {
         for m in menus {
             ui.menu_button(m.title.as_str(), |ui| {
-                for e in &m.entries {
-                    match e {
-                        Entry::Separator => {
-                            ui.separator();
-                        }
-                        Entry::Command { label, tcl, action } => {
-                            let why = unavailable(action, label);
-                            let r =
-                                ui.add_enabled(why.is_none(), egui::Button::new(label.as_str()));
-                            let r = match why {
-                                Some(w) => r.on_disabled_hover_text(w),
-                                None => r,
-                            };
-                            if r.clicked() {
-                                pick = Some(if action.is_empty() {
-                                    Pick::Tcl(tcl.clone())
-                                } else {
-                                    Pick::Action(action.clone())
-                                });
-                                ui.close();
-                            }
-                        }
-                        Entry::Check { label, action, .. } => {
-                            let why = unavailable(action, label);
-                            let mut on = checks.get(label).copied().unwrap_or(false);
-                            let r = ui.add_enabled(
-                                why.is_none(),
-                                egui::Checkbox::new(&mut on, label.as_str()),
-                            );
-                            let r = match why {
-                                Some(w) => r.on_disabled_hover_text(w),
-                                None => r,
-                            };
-                            if r.changed() {
-                                checks.insert(label.clone(), on);
-                                pick = Some(Pick::Check(label.clone(), on));
-                                ui.close();
-                            }
-                        }
-                    }
-                }
+                items(ui, &m.title, &tree(&m.entries), checks, keys, &mut pick);
             });
         }
     });
     pick
+}
+
+/// The contents of one menu or submenu.
+fn items(
+    ui: &mut egui::Ui,
+    title: &str,
+    nodes: &[Node<'_>],
+    checks: &mut std::collections::HashMap<String, bool>,
+    keys: &std::collections::HashMap<String, String>,
+    pick: &mut Option<Pick>,
+) {
+    for n in nodes {
+        let (e, text) = match n {
+            Node::Entry(e, text) => (*e, *text),
+            Node::Sub(name, sub) => {
+                ui.menu_button(*name, |ui| items(ui, title, sub, checks, keys, pick));
+                continue;
+            }
+        };
+        match e {
+            Entry::Separator => {
+                ui.separator();
+            }
+            Entry::Command { label, tcl, action } => {
+                let why = unavailable(action, label);
+                let mut b = egui::Button::new(text);
+                if let Some(k) = keys.get(&path(title, label)) {
+                    b = b.shortcut_text(k.as_str());
+                }
+                let r = ui.add_enabled(why.is_none(), b);
+                let r = match why {
+                    Some(w) => r.on_disabled_hover_text(w),
+                    None => r,
+                };
+                if r.clicked() {
+                    *pick = Some(if action.is_empty() {
+                        Pick::Tcl(tcl.clone())
+                    } else {
+                        Pick::Action(action.clone())
+                    });
+                    ui.close();
+                }
+            }
+            Entry::Check { label, action, .. } => {
+                let why = unavailable(action, label);
+                let mut on = checks.get(label).copied().unwrap_or(false);
+                let k = keys.get(&path(title, label));
+                let text = (
+                    text,
+                    egui::Atom::grow(),
+                    egui::RichText::new(k.map_or("", String::as_str)).weak(),
+                );
+                let r = ui.add_enabled(why.is_none(), egui::Checkbox::new(&mut on, text));
+                let r = match why {
+                    Some(w) => r.on_disabled_hover_text(w),
+                    None => r,
+                };
+                if r.changed() {
+                    checks.insert(label.clone(), on);
+                    *pick = Some(Pick::Check(label.clone(), on));
+                    ui.close();
+                }
+            }
+        }
+    }
 }
 
 /// The Tcl script for a check button change (as wrapper.tcl's -command for that check).
@@ -213,6 +332,8 @@ pub fn check_tcl(label: &str, on: bool) -> Option<String> {
             "if {[windownames color] != {}} {closewindow [windownames color]} else {specialopen color}".into()
         }
         ("Crosshair", false) => "crosshair off".into(),
+        ("Auto DRC", true) => "drc on".into(),
+        ("Auto DRC", false) => "drc off".into(),
         _ => return None,
     })
 }
@@ -265,7 +386,48 @@ mod tests {
         assert!(
             matches!(drc.entries.last(), Some(Entry::Command { tcl, .. }) if tcl == "drc style drc(routing)")
         );
-        assert_eq!(m.last().map(|m| m.title.as_str()), Some("Devices"));
+        let last: Vec<&str> = m.iter().rev().take(2).map(|m| m.title.as_str()).collect();
+        assert_eq!(last, ["Help", "Devices"], "Help stays at the right end");
+    }
+
+    #[test]
+    fn help_has_submenus() {
+        let m = load();
+        let help = m.last().expect("Help");
+        assert_eq!(help.title, "Help");
+        let t = tree(&help.entries);
+        let subs: Vec<(&str, usize)> = t
+            .iter()
+            .filter_map(|n| match n {
+                Node::Sub(s, l) => Some((*s, l.len())),
+                Node::Entry(..) => None,
+            })
+            .collect();
+        assert_eq!(
+            subs,
+            [
+                ("Tutorials", 11),
+                ("Tcl Tutorials", 2),
+                ("Scheme Tutorials (old)", 3),
+                ("Open Practice Cell", 10)
+            ]
+        );
+        // an option in a submenu is found by its whole path (key bindings, ::rmg::menu)
+        assert_eq!(
+            find(
+                &m,
+                &Default::default(),
+                "Help > Tutorials > 1 Getting Started"
+            ),
+            Some(Pick::Action("doc:tutorials/tut1.pdf".into()))
+        );
+        // a PDK's label is left alone
+        let e = [Entry::Command {
+            label: "a > b".into(),
+            tcl: "x".into(),
+            action: String::new(),
+        }];
+        assert!(matches!(tree(&e)[..], [Node::Entry(_, "a > b")]));
     }
 
     #[test]
@@ -274,7 +436,7 @@ mod tests {
         let titles: Vec<&str> = m.iter().map(|m| m.title.as_str()).collect();
         assert_eq!(
             titles,
-            ["File", "Edit", "Cell", "Window", "Layers", "Drc", "Options"]
+            ["File", "Edit", "Cell", "Window", "Layers", "Drc", "Options", "Help"]
         );
         let count = |t: &str| {
             m.iter()
@@ -292,9 +454,10 @@ mod tests {
                 count("Drc"),
                 count("Options")
             ],
-            // File: wrapper.tcl's 7 + Console, Export Window, MCP Server, About;
-            // Options: wrapper.tcl's 11 + Key Bindings
-            [11, 17, 13, 25, 4, 5, 12]
+            // File: wrapper.tcl's 7 + Console, Export Window, MCP Server;
+            // Window: wrapper.tcl's 25, its 6 grid sizes as one;
+            // Drc: wrapper.tcl's 5 + Auto DRC; Options: wrapper.tcl's 11 + Key Bindings
+            [10, 17, 13, 20, 4, 6, 12]
         );
         // first and last entries of the Edit menu, as in wrapper.tcl
         let edit = &m[1].entries;

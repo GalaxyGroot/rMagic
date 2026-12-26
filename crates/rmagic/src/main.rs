@@ -167,6 +167,7 @@ fn render_view(a: &[String]) -> ExitCode {
             return ExitCode::from(1);
         }
     };
+    let _ = m.run(rmg_driver::record_text_boxes);
     let prelude = format!(
         "windowcaption off; windowscrollbars off; windowborder off; \
          set rmg_old [windownames all]; specialopen 0 0 {} {} layout; \

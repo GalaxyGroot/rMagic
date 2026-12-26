@@ -99,6 +99,26 @@ fn managers_against_magic() {
     // ---- tech manager
     mg.tech.refresh(&m);
     assert_eq!(mg.tech.name, "scmos");
+    let techs = mg.tech.tech_names();
+    for t in [
+        "minimum",
+        "nmos",
+        "scmos",
+        "scmosWR",
+        "SCN3ME_SUBM.30",
+        "SCN4M_SUBM.20",
+    ] {
+        assert!(techs.contains(&t), "{t} in {techs:?}");
+    }
+    // a layout is open: asked first
+    assert_eq!(mg.tech.choose("nmos"), None);
+    assert_eq!(mg.tech.confirm(false), None);
+    assert_eq!(mg.tech.choose("nmos"), None);
+    assert_eq!(
+        mg.tech.confirm(true).as_deref(),
+        Some("tech load nmos -noprompt")
+    );
+    assert_eq!(mg.tech.confirm(true), None, "asked once");
     assert_eq!(mg.tech.techparseunits().as_deref(), Some("scalegrid 1 1"));
 
     // ---- text helper: selected labels analysed, change and new-label commands run

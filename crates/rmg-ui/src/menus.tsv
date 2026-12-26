@@ -11,7 +11,6 @@ File	separator
 File	command	Console		window:console
 File	command	Export Window...		export:window
 File	command	MCP Server...		window:mcp
-File	command	About rMagic		about
 File	separator			
 File	command	Save All and Quit	magic::saveallandquit	quit:saveall
 File	command	Quit	magic::quit	quit
@@ -69,6 +68,7 @@ Window	command	Zoom Box	magic::findbox zoom
 Window	separator			
 Window	command	Grid on	magic::grid on	
 Window	command	Grid off	magic::grid off	
+Window	command	Set grid...		grid
 Window	command	Snap-to-grid on	magic::snap on	
 Window	command	Snap-to-grid off	magic::snap off	
 Window	command	Measure box	magic::box	
@@ -78,25 +78,20 @@ Window	command	Report lambda units	magic::units lambda
 Window	command	Report micron units	magic::units microns	
 Window	command	Report grid units	magic::units grid	
 Window	check	Display units	Opts(printunits)	
-Window	separator			
-Window	command	Set grid 0.05um	magic::grid 0.05um	
-Window	command	Set grid 0.10um	magic::grid 0.10um	
-Window	command	Set grid 0.50um	magic::grid 0.50um	
-Window	command	Set grid 1.00um	magic::grid 1.00um	
-Window	command	Set grid 5.00um	magic::grid 5.00um	
-Window	command	Set grid 10.0um	magic::grid 10.0um	
 Layers	command	Protect Base Layers	magic::tech revert	
 Layers	command	Unlock Base Layers	magic::tech unlock *	
 Layers	separator			
 Layers	command	Clear Feedback	magic::feedback clear	
 Layers	separator			
 Layers	command	Layer Manager...	magic::reorderToolbar ${layoutframe}	window:reorderlayers
-Drc	command	DRC update	drc check; drc why	
+Drc	command	DRC update	drc check; if {![drc status]} {drc catchup}; drc why	
 Drc	command	DRC report	drc why	
 Drc	command	DRC Find next error	drc find; findbox zoom	
 Drc	separator			
 Drc	command	DRC Fast	drc style drc(fast)	
 Drc	command	DRC Complete	drc style drc(full)	
+Drc	separator			
+Drc	check	Auto DRC		
 Options	check	Toolbar	Winopts(${framename},toolbar)	toggle:toolbar
 Options	check	Toolbar Hide Locked	Opts(hidelocked)	toggle:toolbar
 Options	check	Cell Manager	Opts(cellmgr)	window:cellmgr

@@ -86,17 +86,94 @@ Checked with the IHP SG13G2 Open PDK: every device generator makes the same cell
 Its device scripts were written for Tcl 8; on Tcl 9 they draw empty
 cells in C Magic, and rMagic's GUI makes them work.
 
+## Help menu
+
+- **Quick Start:** one page on the window, the mouse and the main keys. It opens by itself the
+  first time you start rMagic.
+- **Find Command:** search Magic's commands by name or by what they do. Put one in the console
+  or open its full page.
+- **Tutorials:** Magic's own, as PDFs. They were written for Magic 7. The simulation tutorials
+  need the separate program IRSIM, and the Scheme commands do not work in rMagic.
+- **Open Practice Cell:** the cells the tutorials use. rMagic opens your copy in
+  `~/.rmagic/practice`; delete a file there to get the original back.
+
+The files are in `runtime/magic/docs`, so they work without internet.
+
+## Technologies
+
+Options ▸ Tech Manager lists the technologies: click the name beside "Technology" to change it.
+Change it before you draw: the shapes of an open layout may disappear. Open technology file
+loads any Magic `.tech` file, and a file in a folder of its own in `magic/technology` (Windows:
+`lib\magic\technology`) is in the list the next time you open the window.
+
+## Grid
+
+Window ▸ Set grid (Ctrl+G) sets the grid to any size in microns and shows it. The
+recommended size is one lambda, the unit of the technology's design rules. A grid can only be a
+whole number of the technology's own steps, so the dialog says when a size is too small or will be
+rounded. Grid on and Grid off (Alt+G, Alt+Shift+G) show and hide it.
+
+## 3D view
+
+Options ▸ 3D Display (Shift+F9) shows the cell in 3D. Every layer has a default height, from the
+order of the technology's layers: well, diffusion, poly, metal 1, metal 2 and so on, with each
+contact between the layers it connects. Heights in the technology file replace the defaults, layer
+by layer; point at a layer in the list to see which it has. To give your own, add a line for a
+layer to the file's `cifoutput` style (display style, bottom and thickness in microns):
+
+```
+render CM1 metal1 1.0 0.5
+```
+
+A file without `render` lines may also give them as `height` lines in its `extract` section.
+
+## Design rule checking
+
+rMagic checks the design rules by itself, in the background: a command does not wait for it,
+and the check goes on afterwards. Drc ▸ Auto DRC (Alt+D, or `drc off` / `drc on` in the
+console) turns this off and on. While it is off, new errors are not marked, and Drc ▸ DRC
+update checks once. The light in the status bar is green (on, no errors), red (errors), yellow
+(checking) or unlit (off). Turning it on checks what was missed. It is on
+again the next time rMagic starts, unless your start-up file turns it off.
+
 ## Key bindings
 
-Options ▸ Key Bindings lists Magic's key and mouse bindings per tool (box, wiring, nettool,
-pick), and sets, removes or resets them; a key can be named by pressing it, and a menu
-command can be given a key. Changes are saved in `~/.rmagic/keybindings.tcl` and applied
-when rMagic starts.
+The menus show the key of each option. Magic's own keys are kept (`u` is Edit ▸ Undo);
+rMagic adds keys for the options that had none, such as Ctrl+O for File ▸ Open.
+
+Options ▸ Key Bindings has two lists:
+
+- **Menu options:** every option with its keys. Add a key by pressing it, click a key to
+  remove it, or reset the option. This applies to all tools.
+- **All bindings:** Magic's key and mouse macros of one tool (box, wiring, nettool, pick).
+
+Your changes are saved in `~/.rmagic/keybindings.tcl`, a Tcl file that rMagic runs when it
+starts. You can also edit it yourself (Open file); Check lists its problems and Reload puts
+it into effect. The file explains the commands, for example:
+
+```tcl
+::rmg::kb_set all ^B {::rmg::menu {File > Read GDS}}
+::rmg::kb_set box j {box size 9 9}
+```
+
+To keep your keys in a file of your own, save every key with Save as, change the file, and
+load it with Load file. The console does the same:
+
+```tcl
+keybindings save D:/keys/mykeys.tcl
+keybindings load D:/keys/mykeys.tcl
+keybindings reset
+```
+
+A loaded file is copied to `~/.rmagic/keybindings.tcl`, so rMagic uses it after a restart
+too; load it again after changing it. The file it replaces is kept as `keybindings-old.tcl`.
 
 ## Licences
 
 - Rust code: MIT (`LICENSE`).
 - Magic (`vendor/magic`, `patches/`): UC Berkeley notice, SPDX `HPND-UC-export-US` (`LICENSE-magic`).
+- `runtime/magic/technology`: two technology files under the GPL, separate from the program (see the
+  README there).
 - Tcl: BSD-style (`LICENSE-tcl`, added when Tcl is bundled).
 - IHP Open PDK (`reference/IHP-Open-PDK-main`, test data only, not distributed): Apache-2.0.
 

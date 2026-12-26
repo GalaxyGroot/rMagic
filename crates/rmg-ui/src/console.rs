@@ -129,6 +129,13 @@ impl Console {
         self.raise = true;
     }
 
+    /// Put `text` on the command line, ready to finish (Help ▸ Find Command).
+    pub fn prefill(&mut self, text: &str) {
+        self.line = text.to_string();
+        self.pending.clear();
+        self.focus();
+    }
+
     /// Give the command line the keyboard (e.g. Window Command Entry).
     pub fn focus(&mut self) {
         self.show = true;

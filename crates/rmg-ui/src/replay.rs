@@ -21,7 +21,9 @@
 //! | `expect NAME SCRIPT == VALUE` | run Tcl; PASS when the result is VALUE (`~=`: contains) |
 //! | `menu action:NAME` / `menu check:LABEL` / `menu item:TITLE/LABEL` | pick a menu entry, as a click on it |
 //! | `ui keybind-capture` / `ui keybind-set CMD` | Key Bindings: "Press key…"; type CMD as the command and press Set |
-//! | `expect NAME ui:Q == VALUE` | the app's own state: `console`, `console-shown`, `cellmgr`, `windows`, `dialog`, `dialog-text`, `status-caption`, `status-box`, `status-pos`, `drc`, `view3d`, `gencell`, `keybind`, `keybind-key` |
+//! | `ui find WORDS` | Find Command: type WORDS |
+//! | `ui tech NAME` / `ui tech-yes NAME` | Tech Manager: choose NAME (and confirm); `ui tech-open`: Open technology file |
+//! | `expect NAME ui:Q == VALUE` | the app's own state: `console`, `console-shown`, `cellmgr`, `windows`, `dialog`, `dialog-text`, `status-caption`, `status-box`, `status-pos`, `drc`, `drc-text`, `view3d`, `gencell`, `keybind`, `keybind-key`, `find`, `layers`, `techs`, `quickstart`, `message`, `menu-key TITLE > LABEL` |
 //! | `close WID\|console\|ID` | close a window as its close button does |
 //! | `embed on\|off` | draw tool windows inside the main window (for screenshots) |
 //! | `shot NAME` | screenshot of the main window to `NAME.png` |

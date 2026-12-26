@@ -229,8 +229,9 @@ struct State {
     diagonals: Vec<Shape>,
     fonts: Option<text::Fonts>,
     char_size: i32,
-    /// device-space boxes of text drawn per window (masked in raster comparisons)
-    text_boxes: HashMap<i32, Vec<(i32, i32, i32, i32)>>,
+    /// device-space boxes of text drawn per window (masked in raster comparisons): only
+    /// after [`record_text_boxes`], as nothing else empties the lists
+    text_boxes: Option<HashMap<i32, Vec<TextBox>>>,
     /// the MagWindow pointer of each window id (for reframing from the UI)
     ptrs: HashMap<i32, usize>,
     /// vector export: the window being recorded and its drawing so far
@@ -700,7 +701,7 @@ extern "C" fn scroll_backing_store(w: Win, wid: c_int, sh: *const Point) -> c_in
         let (wd, ht) = (i64::from(sa.xtop - sa.xbot), i64::from(sa.ytop - sa.ybot));
         let (xs, ys) = (i64::from(shift.x), -i64::from(shift.y));
         // text drawn before moves with the pixels: its boxes too (raster masks, P4)
-        if let Some(tb) = s.text_boxes.get_mut(&wid) {
+        if let Some(tb) = s.text_boxes.as_mut().and_then(|t| t.get_mut(&wid)) {
             let (dx, dy) = (shift.x, -shift.y);
             let moved: Vec<_> = tb
                 .iter()
@@ -843,10 +844,11 @@ extern "C" fn put_text(t: *const c_char, p: *const Point, c: *const Rect) {
             None,
         );
         let Some(wid) = s.cur else { return };
-        s.text_boxes
-            .entry(wid)
-            .or_default()
-            .push((bx + e0, by - e3, bx + e2, by - e1));
+        if let Some(t) = &mut s.text_boxes {
+            t.entry(wid)
+                .or_default()
+                .push((bx + e0, by - e3, bx + e2, by - e1));
+        }
         let Some(w) = s.win() else { return };
         let (sw, sh) = (w.surface.w as i32, w.surface.h as i32);
         let mut lit = Vec::new();
@@ -1163,10 +1165,25 @@ pub fn take_recording(wid: i32) -> Option<export::Recording> {
     })
 }
 
+/// x0, y0, x1, y1 in device space.
+pub type TextBox = (i32, i32, i32, i32);
+
+/// Keep the boxes of the text drawn from now on, for [`take_text_boxes`] (Magic thread).
+/// Only for a run that takes them: the lists grow with every redraw and scroll.
+pub fn record_text_boxes() {
+    ST.with(|s| {
+        s.borrow_mut().text_boxes.get_or_insert_default();
+    });
+}
+
 /// Device-space boxes (x0, y0, x1, y1) of the text drawn in window `wid` since the last
 /// call (Magic thread); used to mask text in raster comparisons.
-pub fn take_text_boxes(wid: i32) -> Vec<(i32, i32, i32, i32)> {
-    ST.with(|s| s.borrow_mut().text_boxes.remove(&wid).unwrap_or_default())
+pub fn take_text_boxes(wid: i32) -> Vec<TextBox> {
+    ST.with(|s| {
+        let boxes = s.borrow_mut().text_boxes.as_mut()?.remove(&wid);
+        boxes
+    })
+    .unwrap_or_default()
 }
 
 /// The area of window `wid` changed since the last call (x0, y0, x1, y1 inclusive, device

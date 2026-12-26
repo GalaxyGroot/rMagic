@@ -5,6 +5,10 @@
 //! threads (UI, console, MCP) hold a [`Magic`] handle and send requests; each reply carries
 //! the Tcl result and everything Magic printed while handling the request. After every
 //! request the Magic thread services pending Tcl events (`after`, file events, idle).
+//!
+//! Magic checks design rules in such an idle event. By default a reply waits for it, so
+//! scripts see finished results. A window asks for [`Magic::background_drc`]: then its
+//! replies come first, and the next request interrupts the check, which goes on afterwards.
 #![forbid(unsafe_code)]
 
 use std::path::{Path, PathBuf};
@@ -88,7 +92,8 @@ impl Log {
 }
 
 enum Request {
-    Eval(String, Sender<Reply>),
+    /// a script, and whether its reply waits for the events after it
+    Eval(String, bool, Sender<Reply>),
     /// a closure and the channel to signal once it ran and its output was collected
     Run(Box<dyn FnOnce() + Send>, Sender<()>),
     Shutdown,
@@ -100,6 +105,7 @@ pub struct Magic {
     tx: Sender<Request>,
     thread: Option<JoinHandle<()>>,
     log: Arc<Log>,
+    background: Arc<AtomicBool>,
     /// Output Magic printed during start-up (banner, tech file messages, .magicrc), captured
     /// from the very start.
     pub startup: Reply,
@@ -180,9 +186,11 @@ chan push stdout {::rmg::cap out}
 chan push stderr {::rmg::cap err}
 "#;
 
-fn run(interp: &rmg_sys::tcl::Interp, script: &str) -> Reply {
+fn run(interp: &rmg_sys::tcl::Interp, script: &str, settle: bool) -> Reply {
     let (code, result) = interp.eval(script);
-    interp.do_events();
+    if settle {
+        interp.do_events();
+    }
     let (_, out) = interp.eval("::rmg::take out");
     let (_, err) = interp.eval("::rmg::take err");
     Reply {
@@ -224,22 +232,32 @@ impl Magic {
         let (start_tx, start_rx) = channel::<Result<Reply, Error>>();
         let log = Arc::new(Log::default());
         let log2 = log.clone();
+        let background = Arc::new(AtomicBool::new(false));
+        let background2 = background.clone();
         let thread = std::thread::Builder::new()
             .name("magic".into())
-            .spawn(move || magic_thread(&argv, &rx, &start_tx, idle, &log2))
+            .spawn(move || magic_thread(&argv, &rx, &start_tx, idle, &log2, &background2))
             .map_err(|e| Error::Start(e.to_string()))?;
         let startup = start_rx.recv().map_err(|_| Error::Gone)??;
         Ok(Magic {
             tx,
             thread: Some(thread),
             log,
+            background,
             startup,
         })
     }
 
     /// Evaluate a Tcl script on the Magic thread and wait for the reply.
     pub fn eval(&self, script: &str) -> Result<Reply, Error> {
-        eval_on(&self.tx, script)
+        eval_on(&self.tx, script, !self.background.load(Ordering::Relaxed))
+    }
+
+    /// Whether design rules are checked in the background, as in Magic's own window:
+    /// replies from this handle don't wait for the check, and requests interrupt it.
+    /// Off at the start. A [`Handle`]'s `eval` always waits.
+    pub fn background_drc(&self, on: bool) {
+        self.background.store(on, Ordering::Relaxed);
     }
 
     /// A handle other threads can use to send requests (an MCP server); it does not keep
@@ -260,7 +278,7 @@ pub struct Handle {
 impl Handle {
     /// As [`Magic::eval`].
     pub fn eval(&self, script: &str) -> Result<Reply, Error> {
-        eval_on(&self.tx, script)
+        eval_on(&self.tx, script, true)
     }
 
     /// As [`Magic::run`].
@@ -272,10 +290,18 @@ impl Handle {
     }
 }
 
-fn eval_on(tx: &Sender<Request>, script: &str) -> Result<Reply, Error> {
+/// Send a request, announced so that it can interrupt a background check.
+fn send(tx: &Sender<Request>, r: Request) -> Result<(), Error> {
+    rmg_sys::tcl::request_sent();
+    tx.send(r).map_err(|_| {
+        rmg_sys::tcl::request_taken();
+        Error::Gone
+    })
+}
+
+fn eval_on(tx: &Sender<Request>, script: &str, settle: bool) -> Result<Reply, Error> {
     let (rtx, rrx) = channel();
-    tx.send(Request::Eval(script.to_string(), rtx))
-        .map_err(|_| Error::Gone)?;
+    send(tx, Request::Eval(script.to_string(), settle, rtx))?;
     rrx.recv().map_err(|_| Error::Gone)
 }
 
@@ -299,16 +325,13 @@ fn run_on<R: Send + 'static>(
     let slot = Arc::new(Mutex::new(None));
     let s2 = slot.clone();
     let (dtx, drx) = channel();
-    tx.send(Request::Run(
-        Box::new(move || {
-            let r = f();
-            if let Ok(mut s) = s2.lock() {
-                *s = Some(r);
-            }
-        }),
-        dtx,
-    ))
-    .map_err(|_| Error::Gone)?;
+    let job = Box::new(move || {
+        let r = f();
+        if let Ok(mut s) = s2.lock() {
+            *s = Some(r);
+        }
+    });
+    send(tx, Request::Run(job, dtx))?;
     drx.recv().map_err(|_| Error::Gone)?;
     let r = slot.lock().ok().and_then(|mut s| s.take());
     r.ok_or(Error::Gone)
@@ -334,7 +357,7 @@ impl Magic {
 
 impl Drop for Magic {
     fn drop(&mut self) {
-        let _ = self.tx.send(Request::Shutdown);
+        let _ = send(&self.tx, Request::Shutdown);
         if let Some(t) = self.thread.take() {
             let _ = t.join();
         }
@@ -347,6 +370,7 @@ fn magic_thread(
     start: &Sender<Result<Reply, Error>>,
     mut idle: Box<dyn FnMut() + Send>,
     log: &Log,
+    background: &AtomicBool,
 ) {
     // the output capture is installed before Magic's start-up, so the banner and the
     // technology messages are captured too (Magic::startup)
@@ -368,24 +392,40 @@ fn magic_thread(
     }));
     idle();
     loop {
-        match rx.recv_timeout(std::time::Duration::from_millis(30)) {
-            Ok(Request::Eval(script, reply)) => {
-                let r = run(&interp, &script);
+        let request = rx.recv_timeout(std::time::Duration::from_millis(30));
+        if request.is_ok() {
+            rmg_sys::tcl::request_taken();
+        }
+        let in_background = background.load(Ordering::Relaxed);
+        match request {
+            Ok(Request::Eval(script, settle, reply)) => {
+                let r = run(&interp, &script, settle);
                 log.push(&r.stdout, &r.stderr);
+                if !settle {
+                    idle(); // what the script drew, before the events after it
+                }
                 let _ = reply.send(r);
             }
             Ok(Request::Run(f, done)) => {
                 f();
-                interp.do_events();
+                if !in_background {
+                    interp.do_events();
+                }
                 drain(&interp, log);
+                if in_background {
+                    idle();
+                }
                 let _ = done.send(());
             }
             Ok(Request::Shutdown) | Err(std::sync::mpsc::RecvTimeoutError::Disconnected) => break,
-            Err(std::sync::mpsc::RecvTimeoutError::Timeout) => {
-                interp.do_events();
-                drain(&interp, log);
-            }
+            Err(std::sync::mpsc::RecvTimeoutError::Timeout) => {}
         }
+        if in_background {
+            interp.do_events_until_request();
+        } else {
+            interp.do_events();
+        }
+        drain(&interp, log);
         idle();
     }
 }

@@ -1,0 +1,21 @@
+Patch: 0015-missing-pwd
+Why: dbReadUse() passes getenv("PWD") to strcmp() without checking it. PWD is set by shells
+  only: started from the desktop (Explorer, Finder, a menu) Magic crashed when it read a
+  subcell whose file is already known, e.g. on expand, DRC or the 3D view of tut11a. The
+  same check a few lines below already allows for a missing PWD.
+Affects: database (reading "use" lines)
+Test: crates/rmg-core/tests/no_pwd.rs
+Upstreamable: yes
+Approved: U5 (fix C memory bugs found while porting)
+
+--- a/database/DBio.c	2026-12-25 12:00:00
++++ b/database/DBio.c	2026-12-25 12:00:00
+@@ -2730,7 +2730,7 @@
+ 				pathptr + 1))))
+ 			pathOK = TRUE;
+ 		}
+-		else if (!strcmp(cwddir, pathptr)) pathOK = TRUE;
++		else if (cwddir && !strcmp(cwddir, pathptr)) pathOK = TRUE;
+ 
+ 		/* Apply same check as done in DBWprocs, which is to check the
+ 		 * inode of the two files and declare the path okay if they are

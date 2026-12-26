@@ -87,4 +87,5 @@ please [report problems](https://github.com/GalaxyGroot/rMagic/issues).
 
 ## Licence
 
-Rust code: [MIT](LICENSE). Magic: [UC Berkeley's licence](LICENSE-magic).
+Rust code: [MIT](LICENSE). Magic: [UC Berkeley's licence](LICENSE-magic). The two
+technology files in `magic/technology` are separate works under the GPL.

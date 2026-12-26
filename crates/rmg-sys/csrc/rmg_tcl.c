@@ -7,11 +7,18 @@
  * magic.tcl does) is redirected to it. Everything else is magicdnull.c: Tcl_Main with
  * magic.tcl as the startup ("rc") file and batch_mode set.
  */
+#include <stdatomic.h>
 #include <tcl.h>
 #include "tcltk/tcldir.h"
 
 extern int Tclmagic_Init(Tcl_Interp *interp);
 extern int Tclmagic_SafeInit(Tcl_Interp *interp);
+
+/* from drc/drc.h, which needs most of Magic's headers */
+enum { DRC_NOT_RUNNING, DRC_IN_PROGRESS, DRC_BREAK_PENDING };
+extern unsigned char DRCStatus;
+extern void DRCBreak(void);
+extern void DRCContinuous(void);
 
 /* magic.tcl loads [file join $MAGIC_TCL_DIR tclmagic[info sharedlibextension]]; that
  * file does not exist for rmagic, so any load of "tclmagic*" loads the static package. */
@@ -50,6 +57,68 @@ rmg_tcl_main(int argc, char **argv)
 
 /* ---- embedded mode (rmg-core): no Tcl_Main, the caller drives everything ---- */
 
+/* Background DRC and waiting requests. DRCContinuous() checks a piece of the layout, then
+ * services Tcl events, and stops when one of them called DRCBreak(). rMagic's requests are
+ * not Tcl events, so an event source stands in for them: while a request waits, it queues
+ * an event that breaks the check. The check goes on after the request. */
+static atomic_int rmg_requests;     /* sent and not yet taken by the Magic thread */
+static int rmg_may_break = 0;       /* in rmg_tcl_do_events_until_request() */
+static int rmg_drc_broken = 0;      /* a check was stopped: go on with it */
+
+void
+rmg_tcl_count_request(int delta)
+{
+    atomic_fetch_add(&rmg_requests, delta);
+}
+
+static int
+rmg_break_event(Tcl_Event *event, int flags)
+{
+    (void) event;
+    (void) flags;
+    DRCBreak();
+    if (DRCStatus == DRC_BREAK_PENDING) rmg_drc_broken = 1;
+    return 1;
+}
+
+static void
+rmg_break_check(void *data, int flags)
+{
+    Tcl_Event *event;
+
+    (void) data;
+    (void) flags;
+    if (!rmg_may_break || atomic_load(&rmg_requests) <= 0 || DRCStatus != DRC_IN_PROGRESS)
+        return;
+    event = (Tcl_Event *) Tcl_Alloc(sizeof(Tcl_Event));
+    event->proc = rmg_break_event;
+    Tcl_QueueEvent(event, TCL_QUEUE_HEAD);
+}
+
+static void
+rmg_break_setup(void *data, int flags)
+{
+    (void) data;
+    (void) flags;
+}
+
+static void
+rmg_drc_resume(void *data)
+{
+    (void) data;
+    DRCContinuous();
+}
+
+/* Go on with a check that a request stopped. */
+static void
+rmg_drc_requeue(void)
+{
+    if (rmg_drc_broken) {
+        rmg_drc_broken = 0;
+        Tcl_DoWhenIdle(rmg_drc_resume, NULL);
+    }
+}
+
 /* Create the interpreter, set argv/argc/argv0 like Tcl_Main does, run rmg_AppInit and
  * then `prelude` (if not NULL), then magic.tcl (Magic's start-up). Returns the interpreter, or NULL with *err set to a
  * message (static or Tcl-owned; valid until the next call). */
@@ -65,6 +134,7 @@ rmg_tcl_create(int argc, char **argv, const char *prelude, const char **err)
     Tcl_FindExecutable(argv[0]);
     interp = Tcl_CreateInterp();
     if (interp == NULL) { *err = "Tcl_CreateInterp failed"; return NULL; }
+    Tcl_CreateEventSource(rmg_break_setup, rmg_break_check, NULL);
     list = Tcl_NewListObj(0, NULL);
     for (i = 1; i < argc; i++)
         Tcl_ListObjAppendElement(NULL, list, Tcl_NewStringObj(argv[i], -1));
@@ -103,6 +173,24 @@ int
 rmg_tcl_do_events(void)
 {
     int n = 0;
+    rmg_drc_requeue();
     while (n < 100000 && Tcl_DoOneEvent(TCL_ALL_EVENTS | TCL_DONT_WAIT)) n++;
+    return n;
+}
+
+/* Service pending Tcl events, but return soon after a request arrives: at least one event
+ * is serviced, and a background DRC gets on by at least one piece. */
+int
+rmg_tcl_do_events_until_request(void)
+{
+    int n = 0;
+
+    rmg_drc_requeue();
+    rmg_may_break = 1;
+    while (n < 100000 && Tcl_DoOneEvent(TCL_ALL_EVENTS | TCL_DONT_WAIT)) {
+        n++;
+        if (atomic_load(&rmg_requests) > 0) break;
+    }
+    rmg_may_break = 0;
     return n;
 }

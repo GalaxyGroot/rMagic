@@ -9,10 +9,10 @@
 //! code (in the window used last, as Tk's wrapper menus act on their own window).
 //!
 //! Shortcuts: Magic's keys are plain keys typed in the layout window (its macros), so they
-//! stay with the window; native accelerators are only Cmd+K (File ▸ Console) and the
+//! stay with the window and are shown after the label; native accelerators are only Cmd+K (File ▸ Console) and the
 //! application menu's Cmd+Q (Quit, with the unsaved-cells check) and Cmd+H.
 
-use crate::menus::{unavailable, Entry, Menu, Pick};
+use crate::menus::{tree, unavailable, Entry, Menu, Node, Pick};
 
 /// One item of the native menu plan.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -21,6 +21,8 @@ pub enum PlanItem {
     Command {
         /// label
         label: String,
+        /// the option's keys in the layout window, shown after the label (may be empty)
+        keys: String,
         /// enabled (false: not available, as greyed out in the egui menu)
         enabled: bool,
         /// what a click does
@@ -32,40 +34,67 @@ pub enum PlanItem {
     Check {
         /// label
         label: String,
+        /// the option's keys in the layout window, shown after the label (may be empty)
+        keys: String,
         /// enabled
         enabled: bool,
     },
     /// A separator.
     Separator,
+    /// A submenu: title and items.
+    Sub(String, Vec<PlanItem>),
 }
 
-/// The native plan of the menus: (title, items) per menu, in order.
-pub fn plan(menus: &[Menu]) -> Vec<(String, Vec<PlanItem>)> {
+/// An item's text: its label, and its keys if it has any.
+pub fn text(label: &str, keys: &str) -> String {
+    if keys.is_empty() {
+        label.to_string()
+    } else {
+        format!("{label}    ({keys})")
+    }
+}
+
+/// The native plan of the menus: (title, items) per menu, in order; `keys` by option path.
+pub fn plan(
+    menus: &[Menu],
+    keys: &std::collections::HashMap<String, String>,
+) -> Vec<(String, Vec<PlanItem>)> {
     menus
         .iter()
-        .map(|m| {
-            let items = m
-                .entries
-                .iter()
-                .map(|e| match e {
-                    Entry::Separator => PlanItem::Separator,
-                    Entry::Command { label, tcl, action } => PlanItem::Command {
-                        label: label.clone(),
-                        enabled: unavailable(action, label).is_none(),
-                        pick: if action.is_empty() {
-                            Pick::Tcl(tcl.clone())
-                        } else {
-                            Pick::Action(action.clone())
-                        },
-                        cmd_key: (action == "window:console").then_some('k'),
-                    },
-                    Entry::Check { label, action, .. } => PlanItem::Check {
-                        label: label.clone(),
-                        enabled: unavailable(action, label).is_none(),
-                    },
-                })
-                .collect();
-            (m.title.clone(), items)
+        .map(|m| (m.title.clone(), nodes(&m.title, &tree(&m.entries), keys)))
+        .collect()
+}
+
+fn nodes(
+    title: &str,
+    tree: &[Node<'_>],
+    keys: &std::collections::HashMap<String, String>,
+) -> Vec<PlanItem> {
+    let key = |label: &str| {
+        keys.get(&crate::menus::path(title, label))
+            .cloned()
+            .unwrap_or_default()
+    };
+    tree.iter()
+        .map(|n| match n {
+            Node::Sub(name, sub) => PlanItem::Sub(name.to_string(), nodes(title, sub, keys)),
+            Node::Entry(Entry::Separator, _) => PlanItem::Separator,
+            Node::Entry(Entry::Command { label, tcl, action }, text) => PlanItem::Command {
+                label: text.to_string(),
+                keys: key(label),
+                enabled: unavailable(action, label).is_none(),
+                pick: if action.is_empty() {
+                    Pick::Tcl(tcl.clone())
+                } else {
+                    Pick::Action(action.clone())
+                },
+                cmd_key: (action == "window:console").then_some('k'),
+            },
+            Node::Entry(Entry::Check { label, action, .. }, _) => PlanItem::Check {
+                label: label.clone(),
+                keys: key(label),
+                enabled: unavailable(action, label).is_none(),
+            },
         })
         .collect()
 }
@@ -73,7 +102,7 @@ pub fn plan(menus: &[Menu]) -> Vec<(String, Vec<PlanItem>)> {
 #[cfg(target_os = "macos")]
 pub mod macos {
     //! The native menu bar itself (main thread only).
-    use super::{plan, PlanItem};
+    use super::{plan, text, PlanItem};
     use crate::menus::{Menu, Pick};
     use muda::accelerator::{Accelerator, Code, Modifiers};
     use muda::{
@@ -107,12 +136,65 @@ pub mod macos {
         })
     }
 
+    /// Fills submenus, collecting what their items do.
+    struct Build<'a> {
+        acts: &'a mut HashMap<MenuId, Act>,
+        checks: &'a mut Vec<(String, CheckMenuItem)>,
+        count: &'a mut usize,
+        checked: &'a dyn Fn(&str) -> bool,
+    }
+
+    impl Build<'_> {
+        fn fill(&mut self, sub: &Submenu, items: Vec<PlanItem>) -> Result<(), muda::Error> {
+            for it in items {
+                match it {
+                    PlanItem::Separator => sub.append(&PredefinedMenuItem::separator())?,
+                    PlanItem::Sub(title, items) => {
+                        let inner = Submenu::new(&title, true);
+                        self.fill(&inner, items)?;
+                        sub.append(&inner)?;
+                    }
+                    PlanItem::Command {
+                        label,
+                        keys,
+                        enabled,
+                        pick,
+                        cmd_key,
+                    } => {
+                        let acc = cmd_key
+                            .and_then(code)
+                            .map(|c| Accelerator::new(Modifiers::META, c));
+                        let item = MenuItem::new(text(&label, &keys), enabled, acc);
+                        sub.append(&item)?;
+                        self.acts.insert(item.id().clone(), Act::Pick(pick));
+                        *self.count += 1;
+                    }
+                    PlanItem::Check {
+                        label,
+                        keys,
+                        enabled,
+                    } => {
+                        let t = text(&label, &keys);
+                        let item = CheckMenuItem::new(t, enabled, (self.checked)(&label), None);
+                        sub.append(&item)?;
+                        self.acts
+                            .insert(item.id().clone(), Act::Check(label.clone()));
+                        self.checks.push((label, item));
+                        *self.count += 1;
+                    }
+                }
+            }
+            Ok(())
+        }
+    }
+
     impl NativeMenu {
         /// Build the menu bar from Magic's menus and install it as the application's main
         /// menu. `checked` gives the state of the check items. Main thread, after
         /// `NSApplication` exists (the eframe app creator).
         pub fn install(
             menus: &[Menu],
+            keys: &HashMap<String, String>,
             checked: &dyn Fn(&str) -> bool,
             ctx: &eframe::egui::Context,
         ) -> Result<NativeMenu, String> {
@@ -150,36 +232,15 @@ pub mod macos {
             app.append(&quit).map_err(err)?;
             menu.append(&app).map_err(err)?;
             // Magic's menus (wrapper.tcl)
-            for (title, items) in plan(menus) {
+            for (title, items) in plan(menus, keys) {
                 let sub = Submenu::new(&title, true);
-                for it in items {
-                    match it {
-                        PlanItem::Separator => {
-                            sub.append(&PredefinedMenuItem::separator()).map_err(err)?
-                        }
-                        PlanItem::Command {
-                            label,
-                            enabled,
-                            pick,
-                            cmd_key,
-                        } => {
-                            let acc = cmd_key
-                                .and_then(code)
-                                .map(|c| Accelerator::new(Modifiers::META, c));
-                            let item = MenuItem::new(&label, enabled, acc);
-                            sub.append(&item).map_err(err)?;
-                            acts.insert(item.id().clone(), Act::Pick(pick));
-                            count += 1;
-                        }
-                        PlanItem::Check { label, enabled } => {
-                            let item = CheckMenuItem::new(&label, enabled, checked(&label), None);
-                            sub.append(&item).map_err(err)?;
-                            acts.insert(item.id().clone(), Act::Check(label.clone()));
-                            checks.push((label, item));
-                            count += 1;
-                        }
-                    }
-                }
+                let mut b = Build {
+                    acts: &mut acts,
+                    checks: &mut checks,
+                    count: &mut count,
+                    checked,
+                };
+                b.fill(&sub, items).map_err(err)?;
                 menu.append(&sub).map_err(err)?;
             }
             let (tx, rx) = mpsc::channel();
@@ -248,31 +309,39 @@ mod tests {
     #[test]
     fn plan_has_every_menu_entry() {
         let menus = crate::menus::load();
-        let p = plan(&menus);
+        let keys = std::collections::HashMap::from([(
+            "Options > 3D Display".to_string(),
+            "Shift+F9".to_string(),
+        )]);
+        let p = plan(&menus, &keys);
         let titles: Vec<&str> = p.iter().map(|(t, _)| t.as_str()).collect();
         assert_eq!(
             titles,
-            ["File", "Edit", "Cell", "Window", "Layers", "Drc", "Options"]
+            ["File", "Edit", "Cell", "Window", "Layers", "Drc", "Options", "Help"]
         );
         let leaves: usize = p
             .iter()
+            .filter(|(t, _)| t != "Help")
             .map(|(_, items)| items.iter().filter(|i| **i != PlanItem::Separator).count())
             .sum();
         assert_eq!(
-            leaves, 87,
-            "wrapper.tcl's 82 entries + File ▸ Console, Export Window, MCP Server, About rMagic + Options ▸ Key Bindings"
+            leaves, 82,
+            "wrapper.tcl's 82 entries, its 6 grid sizes as one, + File ▸ Console, Export Window, MCP Server + Drc ▸ Auto DRC + Options ▸ Key Bindings"
         );
         // Console has Cmd+K; every entry is enabled (3D Display: the native 3D view)
         let file = &p[0].1;
         assert!(file.iter().any(|i| matches!(i,
             PlanItem::Command { label, cmd_key: Some('k'), .. } if label == "Console")));
+        assert!(p[7].1.iter().any(|i| matches!(i,
+            PlanItem::Sub(t, l) if t == "Tutorials" && l.len() == 11)));
         let opts = &p[6].1;
         assert!(opts.iter().any(|i| matches!(i,
-            PlanItem::Check { label, enabled: true } if label == "3D Display")));
+            PlanItem::Check { label, keys, enabled: true }
+                if text(label, keys) == "3D Display    (Shift+F9)")));
         // nothing greyed out (Window ▸ New / Clone / Close were, after P5-7 made them work)
         assert!(p.iter().flat_map(|(_, i)| i).all(|i| match i {
             PlanItem::Command { enabled, .. } | PlanItem::Check { enabled, .. } => *enabled,
-            PlanItem::Separator => true,
+            PlanItem::Separator | PlanItem::Sub(..) => true,
         }));
     }
 }

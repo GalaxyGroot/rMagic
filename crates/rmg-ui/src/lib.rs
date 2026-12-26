@@ -12,6 +12,7 @@ mod console;
 mod dialogs;
 mod filedialog;
 mod gencell;
+pub mod help;
 pub mod icon;
 mod input;
 pub mod keybind;
@@ -22,9 +23,10 @@ pub mod menus;
 mod native_menu;
 mod palette;
 mod replay;
+mod stack;
 pub mod tkshim;
 pub mod toolwins;
-mod view3d;
+pub mod view3d;
 
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
@@ -75,6 +77,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
         .map_err(|e| e.to_string())?;
     let wid = r.result.trim().parse::<i32>().unwrap_or(-1);
     magic.log_output(true);
+    magic.background_drc(true);
     managers::install_procs(&magic);
     tkshim::install(&magic);
     let mut console = console::Console::new(show_console);
@@ -124,10 +127,18 @@ pub fn run(args: &[String]) -> Result<(), String> {
         keybind: keybind::KeyBindings::default(),
         mcp: None,
         view3d: view3d::View3d::default(),
+        palette_tech: String::new(),
         mcp_window: false,
         mcp_error: String::new(),
         base_menus: menus::load(),
+        kb_list: String::new(),
+        menu_keys: HashMap::new(),
+        menu_texts: HashMap::new(),
         user_menu_gen: String::new(),
+        finder: help::Finder::default(),
+        quickstart: std::env::var_os("RMG_UI_SCREENSHOT").is_none()
+            && std::env::var_os("RMG_UI_EVENTS").is_none()
+            && help::first_start(),
         about: false,
         about_tex: None,
         #[cfg(target_os = "macos")]
@@ -271,6 +282,8 @@ struct App {
     keybind: keybind::KeyBindings,
     /// the 3D view (Options ▸ 3D Display): native replacement of Magic's OpenGL wind3d
     view3d: view3d::View3d,
+    /// file of the technology whose layers the palette shows
+    palette_tech: String,
     /// the local MCP server (File ▸ MCP Server, P8), off until started
     mcp: Option<rmg_mcp::tcp::TcpServer>,
     mcp_window: bool,
@@ -278,7 +291,17 @@ struct App {
     /// Magic's menus (wrapper.tcl) before scripts / PDKs added theirs, and the change
     /// counter of the added ones (`::rmg::um(gen)`)
     base_menus: Vec<menus::Menu>,
+    /// the current tool's bindings (`::rmg::kb_list`), from which:
+    kb_list: String,
+    /// key name -> menu option it runs
+    menu_keys: HashMap<String, String>,
+    /// menu option -> its keys, as the menus show them
+    menu_texts: HashMap<String, String>,
     user_menu_gen: String,
+    /// Help ▸ Find Command
+    finder: help::Finder,
+    /// Help ▸ Quick Start is open
+    quickstart: bool,
     /// the About window is open; its icon texture
     about: bool,
     about_tex: Option<egui::TextureHandle>,
@@ -298,7 +321,7 @@ struct App {
     frame_nr: u64,
     /// screenshot mode: saved
     shot_saved: bool,
-    /// background DRC: state (busy / idle) and error count (magic::drcstate)
+    /// background DRC: state (busy / idle / off) and error count (magic::drcstate)
     drc: (String, u32),
     /// pointer position text over a layout window (wrapper.tcl cursorview): window, pixel, text
     cursor_text: Option<(i32, (i32, i32), String)>,
@@ -427,6 +450,24 @@ impl App {
                         }
                     }
                 }
+                // keys of menu options work wherever the pointer is in the window
+                egui::Event::Key {
+                    key,
+                    pressed: true,
+                    modifiers,
+                    ..
+                } if !keys_ok && !ctx.egui_wants_keyboard_input() && self.dialog.is_none() => {
+                    let path = input::key(key, modifiers)
+                        .and_then(|k| {
+                            let name = self.magic.run(move || rmg_sys::driver::macro_name(k));
+                            name.ok()
+                        })
+                        .and_then(|name| self.menu_keys.get(&name).cloned());
+                    if let Some(p) = path {
+                        self.active = wid;
+                        self.menu_path(ctx, &p);
+                    }
+                }
                 egui::Event::Key { .. } if !keys_ok => {}
                 egui::Event::Key {
                     key,
@@ -443,6 +484,14 @@ impl App {
                     }
                     if let Some(p) = hover.filter(|p| rect.contains(*p)) {
                         if let Some(k) = input::key(key, modifiers) {
+                            presses.push((k, to_magic(p)));
+                        }
+                    }
+                }
+                egui::Event::Cut | egui::Event::Copy | egui::Event::Paste(_) if keys_ok => {
+                    let mods = ctx.input(|i| i.modifiers);
+                    if let Some(p) = hover.filter(|p| rect.contains(*p)) {
+                        if let Some(k) = input::clipboard(&ev, mods) {
                             presses.push((k, to_magic(p)));
                         }
                     }
@@ -536,6 +585,7 @@ impl App {
         });
         self.motion_wins = tkshim::motion_windows(&self.magic);
         self.managers.after_input(&self.magic);
+        self.menu_requests(ctx);
         if let Ok(Some((text, x, y))) = interactive {
             self.console
                 .interactive(&text, console::Point { wid, x, y });
@@ -577,6 +627,64 @@ impl App {
             .lock()
             .map(|f| f.values().filter(|f| f.client == "layout").count())
             .unwrap_or(0)
+    }
+
+    /// Choose the menu option at `path` ("File > Open...").
+    fn menu_path(&mut self, ctx: &egui::Context, path: &str) {
+        let Some(p) = menus::find(&self.menus, &self.checks, path) else {
+            self.message = format!("error: there is no menu option \"{path}\"");
+            return;
+        };
+        if let menus::Pick::Check(label, on) = &p {
+            self.checks.insert(label.clone(), *on);
+        }
+        self.menu_pick(ctx, p);
+    }
+
+    /// Choose the menu options a key or a script asked for (`::rmg::menu`).
+    fn menu_requests(&mut self, ctx: &egui::Context) {
+        let paths = self
+            .magic
+            .eval("::rmg::take_menureq")
+            .ok()
+            .filter(|r| r.ok())
+            .map(|r| r.result)
+            .unwrap_or_default();
+        for p in paths.split('\x1f').filter(|p| !p.is_empty()) {
+            if p.starts_with("keybindings ") {
+                // the `keybindings` command loaded or reset them
+                self.keybind.changed_by_command(&self.magic, &self.menus);
+                self.update_menu_keys(ctx);
+            } else {
+                self.menu_path(ctx, p);
+            }
+        }
+    }
+
+    /// The keys shown in the menus follow the bindings of the tool in use.
+    fn update_menu_keys(&mut self, ctx: &egui::Context) {
+        let list = self
+            .magic
+            .eval("::rmg::kb_list [expr {[info exists ::Opts(tool)] ? $::Opts(tool) : {box}}]")
+            .ok()
+            .filter(|r| r.ok())
+            .map(|r| r.result)
+            .unwrap_or_default();
+        if list == self.kb_list {
+            return;
+        }
+        self.menu_keys = keybind::menu_keys(&list);
+        let texts = keybind::menu_texts(&self.menus, &list);
+        self.kb_list = list;
+        if texts != self.menu_texts {
+            self.menu_texts = texts;
+            #[cfg(target_os = "macos")]
+            if self.native.is_some() {
+                self.native = None;
+                self.init_native_menu(ctx);
+            }
+        }
+        let _ = ctx;
     }
 
     /// A menu entry was chosen.
@@ -636,6 +744,27 @@ impl App {
                 "open:getcell" => self.dialog = Some(Dialog::file(FileKind::GetCell)),
                 "save:mag" => self.dialog = Some(Dialog::file(FileKind::SaveMag)),
                 "save:gds" => self.dialog = Some(Dialog::file(FileKind::SaveGds)),
+                "grid" => {
+                    // the present size, of the window the menu is for
+                    self.run_tcl("lindex [grid what] 2");
+                    let get = |c: &str| {
+                        self.magic
+                            .eval(c)
+                            .ok()
+                            .filter(|r| r.ok())
+                            .and_then(|r| r.result.trim().parse::<f64>().ok())
+                    };
+                    let units = get("expr {[lindex [grid what] 2] - [lindex [grid what] 0]}");
+                    let step = get("cif scale output");
+                    let lambda =
+                        get("expr {double([lindex [tech lambda] 1]) / [lindex [tech lambda] 0]}");
+                    self.message.clear();
+                    self.dialog = Some(Dialog::Grid(dialogs::GridDialog::new(
+                        units.unwrap_or(1.0),
+                        step.unwrap_or(1.0),
+                        lambda.unwrap_or(1.0),
+                    )));
+                }
                 "prompt:new" => {
                     self.dialog = Some(Dialog::Prompt {
                         title: "New cell".into(),
@@ -702,7 +831,18 @@ impl App {
                         self.run_tcl(&format!("closewindow {wid}"));
                     }
                 }
-                other => self.message = format!("{other}: not available yet"),
+                "window:quickstart" => self.quickstart = true,
+                "window:findcommand" => self.finder.show(&self.magic, &self.kb_list),
+                "web:magic" => self.open_external(help::WEBSITE),
+                other => {
+                    if let Some(f) = other.strip_prefix("doc:") {
+                        self.open_doc(f);
+                    } else if let Some(c) = other.strip_prefix("cell:") {
+                        self.practice(c);
+                    } else {
+                        self.message = format!("{other}: not available yet");
+                    }
+                }
             },
         }
     }
@@ -753,15 +893,27 @@ impl App {
             return;
         }
         let (kb, magic) = (&mut self.keybind, &self.magic);
+        let mut run = None;
         if show_window(
             ctx,
             "keybind",
             "Key Bindings",
-            Fit::Fill([720.0, 560.0]),
+            Fit::Fill([720.0, 640.0]),
             &mut self.fitted,
-            |ui| kb.ui(ui, magic),
+            |ui| run = kb.ui(ui, magic),
         ) {
             self.keybind.open = false;
+        }
+        match run {
+            Some(keybind::Run::Menu(p)) => self.menu_path(ctx, &p),
+            Some(keybind::Run::Tcl(c)) => self.run_tcl(&c),
+            Some(keybind::Run::Load) => {
+                self.dialog = Some(dialogs::Dialog::file(dialogs::FileKind::LoadKeys))
+            }
+            Some(keybind::Run::Save) => {
+                self.dialog = Some(dialogs::Dialog::file(dialogs::FileKind::SaveKeys))
+            }
+            None => {}
         }
     }
 
@@ -794,6 +946,7 @@ impl App {
         let (gen, req) = r.split_once('\t').unwrap_or((r.as_str(), ""));
         let (gen, req) = (gen.to_string(), req.trim().to_string());
         self.file_request(&req);
+        self.menu_requests(ctx); // from a script
         if gen == self.user_menu_gen {
             return;
         }
@@ -804,6 +957,8 @@ impl App {
             .map(|r| r.result)
             .unwrap_or_default();
         self.menus = menus::merge_user_menus(&self.base_menus, &state);
+        self.kb_list.clear(); // the new items' keys
+        self.update_menu_keys(ctx);
         #[cfg(target_os = "macos")]
         if self.native.is_some() {
             self.native = None;
@@ -1011,6 +1166,106 @@ impl App {
         }
     }
 
+    /// Load a technology: the layers in the list change with it.
+    fn change_tech(&mut self, ctx: &egui::Context, cmd: &str) {
+        self.run_tcl(cmd);
+        self.palette.order = None;
+        self.palette.build(&self.magic, ctx);
+    }
+
+    fn open_external(&mut self, target: &str) {
+        self.message = match help::open_external(target) {
+            Ok(()) => format!("opening {target}"),
+            Err(e) => format!("error: {e}"),
+        };
+    }
+
+    /// Open a help file (`runtime/magic/docs`) with the system's program.
+    fn open_doc(&mut self, rel: &str) {
+        match help::doc(rel) {
+            Ok(f) => self.open_external(&f.to_string_lossy()),
+            Err(e) => self.message = format!("error: {e}"),
+        }
+    }
+
+    /// Open the user's copy of a tutorial's practice cell.
+    fn practice(&mut self, name: &str) {
+        let tech = self
+            .magic
+            .eval("tech name")
+            .map(|r| r.result.trim().to_string())
+            .unwrap_or_default();
+        if !tech.starts_with("scmos") {
+            self.message = format!(
+                "error: the practice cells need the technology scmos, not {tech}: start rmagic -T scmos"
+            );
+            return;
+        }
+        match help::practice_dir() {
+            Ok(d) => {
+                self.run_tcl(&help::practice_tcl(&d, name));
+                if !self.message.starts_with("error") {
+                    let _ = self.magic.eval("view");
+                    self.message = format!("{name}: your own copy");
+                }
+            }
+            Err(e) => self.message = format!("error: {e}"),
+        }
+    }
+
+    /// Help ▸ Find Command and Quick Start.
+    fn help_windows(&mut self, ctx: &egui::Context) {
+        if self.finder.open {
+            let f = &mut self.finder;
+            let mut ask = None;
+            if show_window(
+                ctx,
+                "findcommand",
+                "Find Command",
+                Fit::Fill([760.0, 520.0]),
+                &mut self.fitted,
+                |ui| ask = f.ui(ui),
+            ) {
+                self.finder.open = false;
+            }
+            match ask {
+                Some(help::Ask::Console(c)) => {
+                    self.console.prefill(&c);
+                    self.checks.insert("Window Command Entry".into(), true);
+                }
+                Some(help::Ask::Doc(d)) => self.open_doc(&d),
+                None => {}
+            }
+        }
+        if self.quickstart {
+            let list = keybind::parse_list(&self.kb_list, "");
+            let key = |cmd: &str| {
+                list.iter()
+                    .find(|b| b.cmd.split_whitespace().eq(cmd.split_whitespace()))
+                    .map(|b| keybind::pretty(&b.key))
+                    .unwrap_or_default()
+            };
+            let mut act = None;
+            if show_window(
+                ctx,
+                "quickstart",
+                "Quick Start",
+                Fit::Content,
+                &mut self.fitted,
+                |ui| act = help::quick_start(ui, &key),
+            ) {
+                self.quickstart = false;
+            }
+            match act {
+                Some(help::Start::Practice) => self.practice("tut2a"),
+                Some(help::Start::Tutorial) => self.open_doc("tutorials/tut1.pdf"),
+                Some(help::Start::Find) => self.finder.show(&self.magic, &self.kb_list),
+                Some(help::Start::Close) => self.quickstart = false,
+                None => {}
+            }
+        }
+    }
+
     /// About rMagic: the icon, versions and licences.
     fn about_window(&mut self, ctx: &egui::Context) {
         if !self.about {
@@ -1125,6 +1380,9 @@ impl App {
         {
             closed.push("Tech Manager");
             mg.tech.show = false;
+        }
+        if mg.tech.take_open() {
+            self.dialog = Some(dialogs::Dialog::file(dialogs::FileKind::OpenTech));
         }
         let mut text_close = false;
         if mg.text.show
@@ -1271,6 +1529,7 @@ impl App {
                 _ => self.main.boxtext.clone(),
             },
             "drc" => format!("{} {}", self.drc.0, self.drc.1),
+            "drc-text" => drc_status(&self.drc.0, self.drc.1).1,
             "view3d" => format!(
                 "{} {}",
                 self.view3d.open,
@@ -1289,7 +1548,17 @@ impl App {
                 .unwrap_or_default(),
             // the Key Bindings window: open, and its message line
             "keybind" => format!("{} {}", self.keybind.open, self.keybind.message()),
+            // Help: Find Command (open, hits, selected), Quick Start, the message line
+            "find" => self.finder.state(),
+            "layers" => self.palette.names().join(" "),
+            "techs" => self.managers.tech.tech_names().join(" "),
+            "quickstart" => self.quickstart.to_string(),
+            "message" => self.message.clone(),
             "keybind-key" => self.keybind.key().to_string(),
+            // the keys the menus show for an option: "menu-key File > Open..."
+            q if q.starts_with("menu-key ") => {
+                self.menu_texts.get(&q[9..]).cloned().unwrap_or_default()
+            }
             // the device dialog: its title, or "" when closed
             "gencell" => {
                 if self.gencell.open {
@@ -1492,24 +1761,8 @@ impl App {
                         menus::Pick::Check(c.into(), on)
                     } else if let Some(item) = m.strip_prefix("item:") {
                         // a menu item by "Title/Label" (scripts' and PDKs' items too)
-                        let (title, label) = item.split_once('/').unwrap_or((item, ""));
-                        let found = self
-                            .menus
-                            .iter()
-                            .filter(|mm| mm.title == title)
-                            .flat_map(|mm| mm.entries.iter())
-                            .find_map(|e| match e {
-                                menus::Entry::Command {
-                                    label: l,
-                                    tcl,
-                                    action,
-                                } if l == label => Some(if action.is_empty() {
-                                    menus::Pick::Tcl(tcl.clone())
-                                } else {
-                                    menus::Pick::Action(action.clone())
-                                }),
-                                _ => None,
-                            });
+                        let found =
+                            menus::find(&self.menus, &self.checks, &item.replacen('/', " > ", 1));
                         match found {
                             Some(p) => p,
                             None => {
@@ -1534,6 +1787,21 @@ impl App {
                     let (act, arg) = what.split_once(' ').unwrap_or((what.as_str(), ""));
                     match act {
                         "keybind-capture" => self.keybind.start_capture(),
+                        "find" => self.finder.set_query(arg.trim()),
+                        "tech-open" => {
+                            self.dialog = Some(dialogs::Dialog::file(dialogs::FileKind::OpenTech));
+                        }
+                        // choose a technology in the Tech Manager (and confirm it)
+                        "tech" | "tech-yes" => {
+                            let t = &mut self.managers.tech;
+                            let mut cmd = t.choose(arg.trim());
+                            if act == "tech-yes" {
+                                cmd = cmd.or_else(|| t.confirm(true));
+                            }
+                            if let Some(c) = cmd {
+                                self.change_tech(ctx, &c);
+                            }
+                        }
                         "keybind-set" => self.keybind.replay_set(&self.magic, arg.trim()),
                         other => r.log.push(format!("FAIL ui {other:?}: unknown")),
                     }
@@ -1639,6 +1907,42 @@ enum Fit {
     Content,
     /// a list that fills the window: starts at this size, grows if a row needs more
     Fill([f32; 2]),
+}
+
+/// The status bar's DRC light (none: off), its text and its tooltip.
+fn drc_status(state: &str, count: u32) -> (Option<egui::Color32>, String, &'static str) {
+    let errors = match count {
+        1 => "1 error".to_string(),
+        n => format!("{n} errors"),
+    };
+    let (green, yellow, red) = (
+        egui::Color32::from_rgb(30, 160, 60),
+        egui::Color32::from_rgb(200, 150, 0),
+        egui::Color32::from_rgb(210, 40, 40),
+    );
+    match (state, count) {
+        ("off", _) => (
+            None,
+            "DRC off".into(),
+            "New errors are not marked. Drc menu: DRC update checks once, Auto DRC turns checking on",
+        ),
+        ("busy", 0) => (Some(yellow), "DRC checking".into(), "The check is running"),
+        ("busy", _) => (
+            Some(yellow),
+            format!("DRC checking, {errors}"),
+            "The check is running; these are the errors so far",
+        ),
+        (_, 0) => (
+            Some(green),
+            "DRC on".into(),
+            "Checked: no design rule errors",
+        ),
+        _ => (
+            Some(red),
+            format!("DRC {errors}"),
+            "Design rule errors in the layout (Drc menu: find, report)",
+        ),
+    }
 }
 
 /// Show a native window (an egui viewport) with `add` as its contents; true when the
@@ -1748,7 +2052,8 @@ impl App {
         }
         let checks = self.checks.clone();
         let checked = |l: &str| checks.get(l).copied().unwrap_or(false);
-        match native_menu::macos::NativeMenu::install(&self.menus, &checked, ctx) {
+        match native_menu::macos::NativeMenu::install(&self.menus, &self.menu_texts, &checked, ctx)
+        {
             Ok(m) => {
                 if std::env::var_os("RMG_UI_DEBUG_MENU").is_some() {
                     eprintln!("rmagic: native menu bar: {} items", m.count);
@@ -1885,7 +2190,7 @@ impl App {
             let mut pick = None;
             if !self.native_menu_active() {
                 egui::Panel::top(format!("menubar{wid}")).show(ui, |ui| {
-                    pick = menus::bar(ui, &self.menus, &mut self.checks);
+                    pick = menus::bar(ui, &self.menus, &mut self.checks, &self.menu_texts);
                 });
             }
             if let Some(p) = pick {
@@ -1926,7 +2231,7 @@ impl App {
             egui::Panel::bottom(format!("status{wid}")).show(ui, |ui| {
                 ui.horizontal(|ui| {
                     // wrapper.tcl's title bar: caption, position (cursor over the layout,
-                    // else the box), message; DRC count at the right (busy: yellow)
+                    // else the box), message; the DRC light at the right
                     let caption = if !v.caption.is_empty() {
                         v.caption.as_str()
                     } else if v.title.is_empty() {
@@ -1948,20 +2253,21 @@ impl App {
                         ui.label(&self.message);
                     }
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                        let (state, count) = (&self.drc.0, self.drc.1);
-                        let color = if state == "busy" {
-                            egui::Color32::from_rgb(220, 180, 0)
-                        } else if count > 0 {
-                            egui::Color32::from_rgb(210, 40, 40)
-                        } else {
-                            egui::Color32::from_rgb(30, 160, 60)
+                        let (light, text, tip) = drc_status(&self.drc.0, self.drc.1);
+                        // right to left: the text, then the light before it
+                        ui.colored_label(light.unwrap_or(ui.visuals().weak_text_color()), text)
+                            .on_hover_text(tip);
+                        let (r, _) =
+                            ui.allocate_exact_size(egui::vec2(12.0, 12.0), egui::Sense::hover());
+                        match light {
+                            Some(c) => ui.painter().circle_filled(r.center(), 5.0, c),
+                            // off: an unlit lamp
+                            None => ui.painter().circle_stroke(
+                                r.center(),
+                                4.5,
+                                egui::Stroke::new(1.5, ui.visuals().weak_text_color()),
+                            ),
                         };
-                        ui.colored_label(color, format!("DRC={count}"))
-                            .on_hover_text(if state == "busy" {
-                                "DRC running"
-                            } else {
-                                "DRC errors in the layout (Drc menu: find / why)"
-                            });
                     });
                 });
             });
@@ -1971,7 +2277,7 @@ impl App {
             .show(ui, |ui| {
                 if wid < 0 {
                     ui.centered_and_justified(|ui| {
-                        ui.label("No layout window. Window ▸ New opens one.");
+                        ui.label("No layout window. Window > New opens one.");
                     });
                     return;
                 }
@@ -2065,6 +2371,21 @@ impl App {
     }
 
     /// Window titles: the cell shown in each layout window.
+    /// Show the layers of the present technology, whatever changed it: opening a cell of
+    /// another technology does, as well as `tech load`.
+    fn follow_tech(&mut self, ctx: &egui::Context) {
+        let Ok(r) = self.magic.eval("tech filename") else {
+            return;
+        };
+        let file = r.result.trim();
+        if !r.ok() || file == self.palette_tech {
+            return;
+        }
+        self.palette_tech = file.to_string();
+        self.palette.order = None;
+        self.palette.build(&self.magic, ctx);
+    }
+
     fn update_titles(&mut self) {
         let wids: Vec<i32> = std::iter::once(&self.main)
             .chain(self.extra.iter())
@@ -2090,6 +2411,8 @@ impl App {
                 .unwrap_or_default();
             if let [cap, bx, state, count] = st.as_slice() {
                 self.drc = (state.clone(), count.parse().unwrap_or(0));
+                // also when a script or the console switched it
+                self.checks.insert("Auto DRC".into(), state != "off");
                 let v = if self.main.wid == wid {
                     Some(&mut self.main)
                 } else {
@@ -2160,6 +2483,7 @@ impl eframe::App for App {
         self.mcp_window(&ctx);
         self.view3d_window(&ctx);
         self.about_window(&ctx);
+        self.help_windows(&ctx);
         if let Some(d) = self.dialog.as_mut() {
             let title = d.title().to_string();
             let mut outcome = dialogs::Outcome::Open;
@@ -2194,6 +2518,14 @@ impl eframe::App for App {
                             Err(e) => format!("export: {e}"),
                         };
                 }
+                dialogs::Outcome::Run(tcl) if tcl.starts_with(dialogs::TECH) => {
+                    let name = self.dialog.as_ref().map_or("", |d| d.text());
+                    let name = name.rsplit(['/', '\\']).next().unwrap_or(name).to_string();
+                    self.dialog = None;
+                    if let Some(c) = self.managers.tech.choose_file(&name, &tcl) {
+                        self.change_tech(&ctx, &c);
+                    }
+                }
                 dialogs::Outcome::Run(tcl) => {
                     let quit_after =
                         matches!(self.dialog, Some(dialogs::Dialog::ConfirmQuit { .. }));
@@ -2217,6 +2549,8 @@ impl eframe::App for App {
             || std::mem::take(&mut self.status_dirty)
         {
             self.update_titles();
+            self.follow_tech(&ctx);
+            self.update_menu_keys(&ctx);
         }
         self.fitted.end_frame();
         self.screenshot(&ctx);

@@ -442,4 +442,19 @@ fn rmg_driver_registration() {
         m.run(rmg_driver::window_ids).expect("run").is_empty(),
         "GrClose kept windows"
     );
+
+    // ---- a long scroll keeps no history: the list of text boxes doubled at each step ----
+    let r = m.eval("load tut11a; view; update").expect("eval");
+    assert!(r.ok(), "{r:?}");
+    let before = counts()["GrScrollBackingStorePtr"];
+    for i in 0..20 {
+        let d = ["left", "right"][i % 2];
+        let r = m.eval(&format!("scroll {d} 0.05; update")).expect("eval");
+        assert!(r.ok(), "{r:?}");
+    }
+    assert!(counts()["GrScrollBackingStorePtr"] > before, "it scrolled");
+    let boxes = m
+        .run(move || rmg_driver::take_text_boxes(wid))
+        .expect("run");
+    assert!(boxes.is_empty(), "{} text boxes kept", boxes.len());
 }

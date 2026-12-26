@@ -5,17 +5,20 @@
 //! The geometry is the one Magic's 3D window draws: the cell flattened and turned into the
 //! CIF layers of the current CIF output style (`rmg_sys::cif3d`, as `W3DCIFredisplay`);
 //! each CIF layer is extruded by its tech file `render <layer> <style> <height> <thickness>`
-//! line (microns) and drawn in that display style's colour. Layers without a `render`
-//! line are hidden by default (in Magic they stay at height 0, thickness 0).
+//! line (microns, height of the bottom as in Magic) and drawn in that display style's
+//! colour. Layers without a `render` line get their place from [`crate::stack`] (in Magic
+//! they stay at height 0, thickness 0).
 //!
-//! Drawing is CPU projection into egui meshes: boxes, back faces dropped, faces sorted
-//! far to near (painter's algorithm), simple lighting. Drag to orbit, right-drag or
+//! Drawing is on the CPU: boxes, back faces dropped, simple lighting, and the nearest
+//! face chosen for each pixel (a depth buffer), into a texture. Drag to orbit, right-drag or
 //! Shift-drag to pan, wheel to zoom.
 
 use std::f32::consts::{FRAC_PI_2, PI, TAU};
 
 use eframe::egui;
 use rmg_core::Magic;
+
+use crate::stack::{self, Kind};
 
 /// A tech file `render` line.
 #[derive(Clone, Debug, PartialEq)]
@@ -24,7 +27,7 @@ pub struct Render {
     pub layer: String,
     /// display style (number or long name)
     pub style: String,
-    /// top of the layer, microns
+    /// bottom of the layer, microns
     pub height: f32,
     /// thickness, microns
     pub thick: f32,
@@ -71,8 +74,8 @@ pub struct Layer {
     pub rgb: [u8; 3],
     /// drawn
     pub visible: bool,
-    /// has a `render` line
-    pub rendered: bool,
+    /// where the height comes from, for the tooltip
+    pub source: &'static str,
     /// rectangles (x0, y0, x1, y1), microns
     pub rects: Vec<[f32; 4]>,
 }
@@ -107,6 +110,19 @@ pub struct View3d {
     /// centre of the scene (microns)
     centre: [f32; 3],
     fit: bool,
+    /// changes with the layers' rectangles
+    generation: u64,
+    /// the picture of the scene, and what it shows
+    picture: Option<(Shown, egui::TextureHandle)>,
+}
+
+/// All a picture depends on.
+#[derive(Clone, PartialEq)]
+struct Shown {
+    generation: u64,
+    visible: Vec<bool>,
+    camera: [f32; 10],
+    size: [usize; 2],
 }
 
 impl Default for View3d {
@@ -126,12 +142,134 @@ impl Default for View3d {
             zscale: 1.0,
             centre: [0.0; 3],
             fit: true,
+            generation: 0,
+            picture: None,
         }
     }
 }
 
-/// The most faces drawn (the rest are left out, with a note).
-const MAX_FACES: usize = 300_000;
+/// The projection as a linear map to [x, y, nearness].
+struct Axes {
+    origin: [f32; 3],
+    centre: [f32; 3],
+    x: [f32; 3],
+    y: [f32; 3],
+    z: [f32; 3],
+}
+
+impl Axes {
+    /// The corners of a box: the bottom four, then the top four above them.
+    fn box_corners(&self, r: [f32; 4], z: (f32, f32)) -> [[f32; 3]; 8] {
+        let at = |x: f32, y: f32, z: f32| {
+            let (x, y, z) = (x - self.centre[0], y - self.centre[1], z - self.centre[2]);
+            std::array::from_fn(|i| self.origin[i] + x * self.x[i] + y * self.y[i] + z * self.z[i])
+        };
+        [
+            at(r[0], r[1], z.0),
+            at(r[2], r[1], z.0),
+            at(r[2], r[3], z.0),
+            at(r[0], r[3], z.0),
+            at(r[0], r[1], z.1),
+            at(r[2], r[1], z.1),
+            at(r[2], r[3], z.1),
+            at(r[0], r[3], z.1),
+        ]
+    }
+}
+
+/// The first and last of the pixels `from..to` whose centre is in `lo..hi`; something
+/// thinner than a pixel still gets one, so that thin wires don't vanish.
+fn span(lo: f32, hi: f32, from: usize, to: usize) -> Option<(usize, usize)> {
+    let (mut i, mut j) = ((lo - 0.5).ceil(), (hi - 0.5).floor());
+    if j < i {
+        i = ((lo + hi) / 2.0).floor();
+        j = i;
+    }
+    (j >= from as f32 && i < to as f32)
+        .then(|| (i.max(from as f32) as usize, (j as usize).min(to - 1)))
+}
+
+/// Some rows of the picture, with the nearness of what is drawn in each pixel.
+struct Band<'a> {
+    width: usize,
+    /// first row
+    first: usize,
+    pixels: &'a mut [egui::Color32],
+    depth: Vec<f32>,
+    /// a difference in nearness that counts as none
+    tie: f32,
+}
+
+impl Band<'_> {
+    fn end(&self) -> usize {
+        self.first + self.pixels.len() / self.width
+    }
+
+    /// Whether anything with these corners may be in this band.
+    fn sees(&self, p: &[[f32; 3]]) -> bool {
+        let out = |i: usize, lo: f32, hi: f32| {
+            p.iter().all(|p| p[i] < lo - 1.0) || p.iter().all(|p| p[i] > hi + 1.0)
+        };
+        !out(1, self.first as f32, self.end() as f32) && !out(0, 0.0, self.width as f32)
+    }
+
+    /// Fill a side of a box (a parallelogram) where it is nearer than what is there.
+    fn face(&mut self, p: [[f32; 3]; 4], color: egui::Color32) {
+        // nearness is a plane over the screen
+        let edge = |i: usize| [p[i][0] - p[0][0], p[i][1] - p[0][1], p[i][2] - p[0][2]];
+        let (a, b) = (edge(1), edge(3));
+        let det = a[0] * b[1] - a[1] * b[0];
+        let (gx, gy) = if det.abs() > 1e-6 {
+            (
+                (a[2] * b[1] - b[2] * a[1]) / det,
+                (b[2] * a[0] - a[2] * b[0]) / det,
+            )
+        } else {
+            (0.0, 0.0)
+        };
+        let range = |i: usize| {
+            p.iter()
+                .fold((f32::MAX, f32::MIN), |(l, h), p| (l.min(p[i]), h.max(p[i])))
+        };
+        let ((top, bottom), (far, near)) = (range(1), range(2));
+        let Some((y0, y1)) = span(top, bottom, self.first, self.end()) else {
+            return;
+        };
+        for y in y0..=y1 {
+            let cy = (y as f32 + 0.5).clamp(top, bottom);
+            let (mut lo, mut hi) = (f32::MAX, f32::MIN);
+            for i in 0..4 {
+                let (s, e) = (p[i], p[(i + 1) % 4]);
+                if cy < s[1].min(e[1]) || cy > s[1].max(e[1]) {
+                    continue;
+                }
+                if (e[1] - s[1]).abs() < 1e-6 {
+                    lo = lo.min(s[0].min(e[0]));
+                    hi = hi.max(s[0].max(e[0]));
+                } else {
+                    let x = s[0] + (cy - s[1]) * (e[0] - s[0]) / (e[1] - s[1]);
+                    lo = lo.min(x);
+                    hi = hi.max(x);
+                }
+            }
+            if lo > hi {
+                continue;
+            }
+            let Some((x0, x1)) = span(lo, hi, 0, self.width) else {
+                continue;
+            };
+            let row = (y - self.first) * self.width;
+            for x in x0..=x1 {
+                let d = p[0][2] + (x as f32 + 0.5 - p[0][0]) * gx + (cy - p[0][1]) * gy;
+                let d = d.clamp(far, near);
+                if d >= self.depth[row + x] - self.tie {
+                    self.depth[row + x] = self.depth[row + x].max(d);
+                    self.pixels[row + x] = color;
+                }
+            }
+        }
+    }
+}
 
 impl View3d {
     /// Open and load the scene.
@@ -146,9 +284,11 @@ impl View3d {
         let got = magic.run(move || {
             let style = rmg_sys::cif3d::style();
             let tiles = rmg_sys::cif3d::tiles(use_box);
-            (style, tiles)
+            let infos = rmg_sys::cif3d::layer_infos();
+            (style, tiles, infos, rmg_sys::cif3d::types())
         });
-        let Ok((Some(style), Some(tiles))) = got else {
+        self.generation += 1;
+        let Ok((Some(style), Some(tiles), infos, types)) = got else {
             self.message = "no cell or no CIF output style".into();
             self.layers.clear();
             return;
@@ -168,6 +308,18 @@ impl View3d {
                     .collect()
             })
             .unwrap_or_default();
+        // the file's own heights replace the defaults, layer by layer
+        let given = |name: &str| renders.iter().find(|r| r.layer == name);
+        let mut known = stack::layer_heights(&infos, &types, |name| {
+            given(name).map(|r| (r.height, r.height + r.thick.max(0.0)))
+        });
+        for (t, z) in stack::extract_heights(&tech, &types) {
+            // the two kinds of line may count from different levels: don't mix them
+            if renders.is_empty() {
+                known.insert(t, z);
+            }
+        }
+        let places = stack::places(&infos, &types, &known);
         let per_micron = 100.0 * style.expander as f32;
         let old: std::collections::HashMap<String, bool> = self
             .layers
@@ -177,25 +329,45 @@ impl View3d {
         let mut layers: Vec<Layer> = style
             .layers
             .iter()
-            .map(|name| {
+            .enumerate()
+            .map(|(i, name)| {
+                let place = places.get(i);
                 let r = renders.iter().position(|r| &r.layer == name);
-                let (z, rgb, rendered) = match r {
+                let (z, rgb, source, show) = match r {
                     Some(i) => {
                         let r = &renders[i];
                         (
-                            (r.height - r.thick, r.height),
+                            (r.height, r.height + r.thick.max(0.0)),
                             colours.get(i).copied().flatten().unwrap_or([160, 160, 160]),
+                            "from the technology file",
                             true,
                         )
                     }
-                    None => ((0.0, 0.0), [190, 190, 190], false),
+                    None => place.map_or(((0.0, 0.0), [190; 3], "", false), |p| {
+                        // implants and markers are not material; and a file that draws
+                        // some layers leaves the wells out on purpose
+                        let show = match p.kind {
+                            Kind::Other => false,
+                            Kind::Well => renders.is_empty(),
+                            _ => true,
+                        };
+                        let source = if p.given {
+                            "from the technology file"
+                        } else {
+                            "default: the technology file gives no height"
+                        };
+                        (p.z, p.rgb, source, show)
+                    }),
                 };
+                // often the colour of the diffusion in it, which would then not be seen
+                let well = place.is_some_and(|p| p.kind == Kind::Well);
+                let rgb = if well { rgb.map(|c| 130 + c / 2) } else { rgb };
                 Layer {
                     name: name.clone(),
                     z,
                     rgb,
-                    visible: old.get(name).copied().unwrap_or(rendered),
-                    rendered,
+                    visible: old.get(name).copied().unwrap_or(show),
+                    source,
                     rects: Vec::new(),
                 }
             })
@@ -210,7 +382,10 @@ impl View3d {
                 ]);
             }
         }
-        layers.retain(|l| !l.rects.is_empty());
+        let mut temporary = infos
+            .iter()
+            .map(|l| l.temporary && given(&l.name).is_none());
+        layers.retain(|l| !temporary.next().unwrap_or(false) && !l.rects.is_empty());
         let n: usize = layers.iter().map(|l| l.rects.len()).sum();
         self.cell = magic
             .eval("cellname list self")
@@ -218,6 +393,16 @@ impl View3d {
             .unwrap_or_default();
         self.style = style.name;
         self.message = format!("{n} rectangles in {} layers", layers.len());
+        if layers
+            .iter()
+            .any(|l| l.visible && l.source.starts_with("default"))
+        {
+            self.message += if known.is_empty() {
+                "\ndefault heights: this technology gives none"
+            } else {
+                "\nsome heights are defaults (point at a layer)"
+            };
+        }
         self.layers = layers;
         self.fit = true;
     }
@@ -358,20 +543,13 @@ impl View3d {
                                     2.0,
                                     egui::Color32::from_rgb(l.rgb[0], l.rgb[1], l.rgb[2]),
                                 );
-                                ui.checkbox(&mut l.visible, &l.name)
-                                    .on_hover_text(if l.rendered {
-                                        format!(
-                                            "{:.3} to {:.3} µm, {} rectangles",
-                                            l.z.0,
-                                            l.z.1,
-                                            l.rects.len()
-                                        )
-                                    } else {
-                                        format!(
-                                            "no render line (height 0), {} rectangles",
-                                            l.rects.len()
-                                        )
-                                    });
+                                ui.checkbox(&mut l.visible, &l.name).on_hover_text(format!(
+                                    "{:.3} to {:.3} µm ({}), {} rectangles",
+                                    l.z.0,
+                                    l.z.1,
+                                    l.source,
+                                    l.rects.len()
+                                ));
                             });
                         }
                     });
@@ -401,87 +579,164 @@ impl View3d {
                     self.zoom *= (1.0 + s * 0.002).clamp(0.5, 2.0);
                 }
             }
-            // mid-dark grey: black contact styles (style 19) stay visible
-            painter.rect_filled(rect, 0.0, egui::Color32::from_rgb(92, 96, 104));
-            let mesh = self.mesh(rect);
-            painter.add(egui::Shape::mesh(mesh));
+            let ppp = ui.ctx().pixels_per_point();
+            let texture = self.texture(ui.ctx(), rect.size(), ppp);
+            let uv = egui::Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(1.0, 1.0));
+            painter.image(texture, rect, uv, egui::Color32::WHITE);
         });
         reload
     }
 
-    /// The scene as one mesh, faces sorted far to near.
-    fn mesh(&self, rect: egui::Rect) -> egui::Mesh {
-        struct Face {
-            depth: f32,
-            pts: [egui::Pos2; 4],
-            color: egui::Color32,
-        }
-        let mut faces: Vec<Face> = Vec::new();
-        let light = |rgb: [u8; 3], f: f32| {
-            egui::Color32::from_rgb(
-                (f32::from(rgb[0]) * f) as u8,
-                (f32::from(rgb[1]) * f) as u8,
-                (f32::from(rgb[2]) * f) as u8,
-            )
+    /// The picture of the scene, drawn again only when something changed.
+    fn texture(&mut self, ctx: &egui::Context, size: egui::Vec2, ppp: f32) -> egui::TextureId {
+        let shown = Shown {
+            generation: self.generation,
+            visible: self.layers.iter().map(|l| l.visible).collect(),
+            camera: [
+                self.yaw,
+                self.pitch,
+                self.zoom,
+                self.zscale,
+                self.pan[0],
+                self.pan[1],
+                self.pan[2],
+                self.centre[0],
+                self.centre[1],
+                self.centre[2],
+            ],
+            size: [
+                (size.x * ppp).round().clamp(1.0, 8192.0) as usize,
+                (size.y * ppp).round().clamp(1.0, 8192.0) as usize,
+            ],
         };
-        'outer: for l in self.layers.iter().filter(|l| l.visible) {
-            let (z0, z1) = (l.z.0 * self.zscale, l.z.1 * self.zscale);
-            for r in &l.rects {
-                let c = [
-                    [r[0], r[1], z0],
-                    [r[2], r[1], z0],
-                    [r[2], r[3], z0],
-                    [r[0], r[3], z0],
-                    [r[0], r[1], z1],
-                    [r[2], r[1], z1],
-                    [r[2], r[3], z1],
-                    [r[0], r[3], z1],
-                ];
-                let p: Vec<(egui::Pos2, f32)> = c.iter().map(|&v| self.project(v, rect)).collect();
-                // top, bottom and the four sides (shade by side)
-                let quads: [([usize; 4], f32); 6] = [
-                    ([4, 5, 6, 7], 1.0),
-                    ([3, 2, 1, 0], 0.85),
-                    ([0, 1, 5, 4], 0.62),
-                    ([1, 2, 6, 5], 0.78),
-                    ([2, 3, 7, 6], 0.55),
-                    ([3, 0, 4, 7], 0.70),
-                ];
-                for (q, shade) in quads {
-                    let pts = q.map(|i| p[i].0);
-                    // back faces (clockwise on screen) are dropped
-                    let area: f32 = (0..4)
-                        .map(|i| {
-                            let (a, b) = (pts[i], pts[(i + 1) % 4]);
-                            a.x * b.y - b.x * a.y
-                        })
-                        .sum();
-                    if area >= 0.0 {
-                        continue;
-                    }
-                    let depth = q.iter().map(|&i| p[i].1).sum::<f32>() / 4.0;
-                    faces.push(Face {
-                        depth,
-                        pts,
-                        color: light(l.rgb, shade),
-                    });
-                    if faces.len() >= MAX_FACES {
-                        break 'outer;
-                    }
-                }
+        if let Some((s, t)) = &self.picture {
+            if *s == shown {
+                return t.id();
             }
         }
-        faces.sort_by(|a, b| a.depth.total_cmp(&b.depth));
-        let mut mesh = egui::Mesh::default();
-        for f in faces {
-            let base = mesh.vertices.len() as u32;
-            for p in f.pts {
-                mesh.colored_vertex(p, f.color);
+        let image = self.draw(shown.size, ppp);
+        let options = egui::TextureOptions::NEAREST;
+        let t = match self.picture.take() {
+            Some((_, mut t)) => {
+                t.set(image, options);
+                t
             }
-            mesh.add_triangle(base, base + 1, base + 2);
-            mesh.add_triangle(base, base + 2, base + 3);
+            None => ctx.load_texture("view3d", image, options),
+        };
+        let id = t.id();
+        self.picture = Some((shown, t));
+        id
+    }
+
+    /// Draw the scene: for each pixel the nearest face.
+    fn draw(&self, size: [usize; 2], ppp: f32) -> egui::ColorImage {
+        // mid-dark grey: black contact styles (style 19) stay visible
+        let mut pixels = vec![egui::Color32::from_rgb(92, 96, 104); size[0] * size[1]];
+        let mut axes = self.camera_axes(size);
+        for a in [&mut axes.x, &mut axes.y, &mut axes.z] {
+            a[0] *= ppp;
+            a[1] *= ppp;
         }
-        mesh
+        for (o, s) in axes.origin.iter_mut().zip(size) {
+            *o = s as f32 / 2.0 + (*o - s as f32 / 2.0) * ppp;
+        }
+        let sides = self.sides();
+        // from the bottom up, and at the same height the upper layer wins: diffusion often
+        // ends where its well does
+        let mut layers: Vec<&Layer> = self.layers.iter().filter(|l| l.visible).collect();
+        layers.sort_by(|a, b| a.z.0.total_cmp(&b.z.0));
+        let stack = self.bounds().map_or(1.0, |b| b[5] - b[4]);
+        let tie = 1e-3 * stack * self.zscale;
+        // each thread draws a band of the picture
+        let threads = std::thread::available_parallelism().map_or(1, |n| n.get().min(16));
+        let rows = size[1].div_ceil(threads).max(1);
+        std::thread::scope(|t| {
+            for (n, band) in pixels.chunks_mut(rows * size[0]).enumerate() {
+                let (axes, sides, layers) = (&axes, &sides, &layers);
+                t.spawn(move || {
+                    let mut band = Band {
+                        width: size[0],
+                        first: n * rows,
+                        depth: vec![f32::NEG_INFINITY; band.len()],
+                        pixels: band,
+                        tie,
+                    };
+                    for l in layers {
+                        let z = (l.z.0 * self.zscale, l.z.1 * self.zscale);
+                        let colours: Vec<egui::Color32> = sides
+                            .iter()
+                            .map(|(_, f)| {
+                                let c = l.rgb.map(|c| (f32::from(c) * f) as u8);
+                                egui::Color32::from_rgb(c[0], c[1], c[2])
+                            })
+                            .collect();
+                        for r in &l.rects {
+                            let p = axes.box_corners(*r, z);
+                            if band.sees(&p) {
+                                for ((q, _), c) in sides.iter().zip(&colours) {
+                                    band.face(q.map(|i| p[i]), *c);
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+        });
+        egui::ColorImage::new(size, pixels)
+    }
+
+    /// The sides of a box that face the camera (the same for all boxes): corners and light.
+    fn sides(&self) -> Vec<([usize; 4], f32)> {
+        // top, bottom and the four sides (shade by side)
+        let quads: [([usize; 4], f32); 6] = [
+            ([4, 5, 6, 7], 1.0),
+            ([3, 2, 1, 0], 0.85),
+            ([0, 1, 5, 4], 0.62),
+            ([1, 2, 6, 5], 0.78),
+            ([2, 3, 7, 6], 0.55),
+            ([3, 0, 4, 7], 0.70),
+        ];
+        let c = self.camera_axes([1, 1]);
+        let p = c.box_corners([0.0, 0.0, 1.0, 1.0], (0.0, 1.0));
+        let size = c.x[0].hypot(c.x[1]) + c.y[0].hypot(c.y[1]) + c.z[0].hypot(c.z[1]);
+        quads
+            .into_iter()
+            .filter(|(q, _)| {
+                let area: f32 = (0..4)
+                    .map(|i| {
+                        let (a, b) = (p[q[i]], p[q[(i + 1) % 4]]);
+                        a[0] * b[1] - b[0] * a[1]
+                    })
+                    .sum();
+                area < -1e-6 * size * size
+            })
+            .collect()
+    }
+
+    /// The projection to a picture of `size` pixels, as one linear map: [x, y, nearness].
+    fn camera_axes(&self, size: [usize; 2]) -> Axes {
+        let points = egui::vec2(size[0] as f32, size[1] as f32);
+        let rect = egui::Rect::from_min_size(egui::Pos2::ZERO, points);
+        let at = |d: [f32; 3]| {
+            let c = self.centre;
+            let (p, z) = self.project([c[0] + d[0], c[1] + d[1], c[2] + d[2]], rect);
+            [p.x, p.y, z]
+        };
+        let (sy, cy) = self.yaw.sin_cos();
+        let (sp, cp) = self.pitch.sin_cos();
+        let m = self.zoom;
+        Axes {
+            origin: at([0.0; 3]),
+            centre: self.centre,
+            x: [cy * m, -sy * cp * m, -sy * sp],
+            y: [-sy * m, -cy * cp * m, -cy * sp],
+            z: [0.0, -sp * m, cp],
+        }
+    }
+
+    /// The layers of the scene, in the CIF style's order.
+    pub fn layers(&self) -> &[Layer] {
+        &self.layers
     }
 
     /// Visible layer names (replay checks).
@@ -563,17 +818,67 @@ mod tests {
             z: (0.15, 0.2),
             rgb: [100, 150, 230],
             visible: true,
-            rendered: true,
+            source: "",
             rects: vec![[0.0, 0.0, 10.0, 10.0]],
         });
         let rect = egui::Rect::from_min_size(egui::pos2(0.0, 0.0), egui::vec2(400.0, 300.0));
         v.fit_to(rect.size());
-        let m = v.mesh(rect);
         // seen from above at an angle: the top and two or three sides
-        let faces = m.indices.len() / 6;
+        let faces = v.sides().len();
         assert!((2..=4).contains(&faces), "{faces}");
         // straight from below: the bottom only
         (v.yaw, v.pitch) = (0.0, PI);
-        assert_eq!(v.mesh(rect).indices.len() / 6, 1);
+        assert_eq!(v.sides().len(), 1);
+    }
+
+    #[test]
+    fn the_nearest_layer_is_in_front() {
+        // a long wire below and a small one above it near its end: sorting whole faces by
+        // their middle gets this wrong from some sides
+        let layer = |z, rgb, r: [f32; 4]| Layer {
+            name: String::new(),
+            z,
+            rgb,
+            visible: true,
+            source: "",
+            rects: vec![r],
+        };
+        let mut v = View3d::default();
+        v.layers
+            .push(layer((2.0, 3.0), [0, 250, 0], [90.0, -1.0, 92.0, 11.0]));
+        v.layers
+            .push(layer((0.0, 1.0), [250, 0, 0], [0.0, 0.0, 100.0, 10.0]));
+        let size = egui::vec2(400.0, 300.0);
+        let rect = egui::Rect::from_min_size(egui::Pos2::ZERO, size);
+        v.fit_to(size);
+        let look = |v: &View3d, z: f32| {
+            let (p, _) = v.project([91.0, 5.0, z * v.zscale], rect);
+            v.draw([400, 300], 1.0).pixels()[p.y as usize * 400 + p.x as usize]
+        };
+        for yaw in 0..12 {
+            v.yaw = yaw as f32 * TAU / 12.0;
+            for pitch in [0.0, 0.4, 0.9, 1.2] {
+                v.pitch = pitch;
+                let c = look(&v, 3.0);
+                assert!(c.g() > 100 && c.r() == 0, "{yaw} {pitch}: {c:?}");
+            }
+            v.pitch = PI;
+            assert!(look(&v, 0.0).r() > 100, "from below: the lower wire");
+        }
+        // the well's top is where the diffusion's is: the diffusion is seen, all of it
+        let mut v = View3d::default();
+        v.layers
+            .push(layer((-0.15, 0.0), [250, 0, 0], [20.0, 20.0, 80.0, 60.0]));
+        v.layers
+            .push(layer((-0.2, 0.0), [0, 250, 0], [0.0, 0.0, 100.0, 80.0]));
+        v.fit_to(size);
+        for x in 22..78 {
+            let (p, _) = v.project([x as f32, 40.0, 0.0], rect);
+            let i = p.y as usize * 400 + p.x as usize;
+            assert!(v.draw([400, 300], 1.0).pixels()[i].r() > 200, "{x}");
+        }
+        // off the screen or far too large: no panic
+        (v.zoom, v.pan) = (1e6, [1e5, 3.0, 0.0]);
+        v.draw([400, 300], 1.0);
     }
 }
