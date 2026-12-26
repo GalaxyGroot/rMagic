@@ -295,6 +295,18 @@ const char *rmg_window_client(void *w)
     return n ? n : "";
 }
 int rmg_window_is_layout(void *w) { return (IS_WIN(w) && ((MagWindow *)w)->w_client == DBWclientID) ? 1 : 0; }
+/* The box in a layout window's pixels (y up; sides out of view lie just outside it).
+ * 0 if the window shows no box. */
+int rmg_window_box(void *w, Rect *r)
+{
+    MagWindow *mw = (MagWindow *)w;
+    CellDef *def;
+    Rect area;
+    if (!rmg_window_is_layout(w) || !r || !mw->w_surfaceID) return 0;
+    if (!ToolGetBox(&def, &area) || ((CellUse *)mw->w_surfaceID)->cu_def != def) return 0;
+    WindSurfaceToScreen(mw, &area, r);
+    return 1;
+}
 /* 1 if the window is obscured (Magic then drops its backing store) */
 int rmg_window_obscured(void *w) { return (IS_WIN(w) && (((MagWindow *)w)->w_flags & WIND_OBSCURED)) ? 1 : 0; }
 
@@ -847,4 +859,77 @@ int rmg_render_style_rgb(const char *spec, int *r, int *g, int *b)
     if (style >= DBWNumStyles + TECHBEGINSTYLES) return 0;
     GrGetColor(GrStyleTable[style].color, r, g, b);
     return 1;
+}
+
+/* ---- the DRC error list (Options > DRC Manager) -------------------------------------------
+ * As `drc listall why` (DRCWhyAll, drcListallError) over the window's whole cell, but without
+ * the box, the selection, the console or the units: the list is read again after each check,
+ * which must not disturb the user's work. */
+#include "drc/drc.h"
+
+typedef void (*rmg_drc_cb)(void *ud, const char *why, int llx, int lly, int urx, int ury);
+static rmg_drc_cb rmgDrcCb;
+static void *rmgDrcUd;
+static int rmgDrcFound;
+extern char *drcSubstitute(DRCCookie *cptr);
+
+static void rmgDrcError(CellDef *def, Rect *rect, DRCCookie *cptr, SearchContext *scx);
+
+static int
+rmgDrcCell(SearchContext *scx, ClientData cd)
+{
+    (void)cd;
+    (void) DRCInteractionCheck(scx->scx_use->cu_def, &scx->scx_area, &scx->scx_area,
+        rmgDrcError, (ClientData)scx);
+    return 0;
+}
+
+static void
+rmgDrcError(CellDef *def, Rect *rect, DRCCookie *cptr, SearchContext *scx)
+{
+    int before = rmgDrcFound;
+    Rect r;
+
+    (void)def;
+    if (!GEO_OVERLAP(&scx->scx_area, rect)) return;
+    if (cptr->drcc_tag == DRC_IN_SUBCELL_TAG)
+    {
+        /* "error in a subcell": the errors themselves */
+        SearchContext sub;
+        sub.scx_area = *rect;
+        sub.scx_use = scx->scx_use;
+        sub.scx_x = scx->scx_use->cu_xlo;
+        sub.scx_y = scx->scx_use->cu_ylo;
+        sub.scx_trans = scx->scx_trans;
+        DBTreeSrCells(&sub, 0, rmgDrcCell, (ClientData)NULL);
+    }
+    if (before != rmgDrcFound) return;
+    rmgDrcFound++;
+    GeoTransRect(&scx->scx_trans, rect, &r);
+    (*rmgDrcCb)(rmgDrcUd, drcSubstitute(cptr), r.r_xbot, r.r_ybot, r.r_xtop, r.r_ytop);
+}
+
+/* Report every error of the cell in window `wid`, in internal units; their number, or -1 if
+ * there is no such layout window or no DRC style. */
+int rmg_drc_errors(int wid, rmg_drc_cb cb, void *ud)
+{
+    MagWindow *w = WindSearchWid(wid);
+    CellUse *use;
+    SearchContext scx;
+
+    if (w == NULL || !rmg_window_is_layout(w) || DRCCurStyle == NULL) return -1;
+    use = (CellUse *)w->w_surfaceID;
+    if (use == NULL || use->cu_def == NULL) return -1;
+    rmgDrcCb = cb;
+    rmgDrcUd = ud;
+    rmgDrcFound = 0;
+    UndoDisable();
+    scx.scx_use = use;
+    scx.scx_x = use->cu_xlo;
+    scx.scx_y = use->cu_ylo;
+    scx.scx_area = use->cu_def->cd_bbox;
+    scx.scx_trans = GeoIdentityTransform;
+    (void) rmgDrcCell(&scx, (ClientData)NULL);
+    UndoEnable();
+    return rmgDrcFound;
 }

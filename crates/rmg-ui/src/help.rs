@@ -493,7 +493,7 @@ impl Finder {
 }
 
 /// The user's folder for `name` (`~/.rmagic/NAME`).
-fn user_path(name: &str) -> Option<PathBuf> {
+pub(crate) fn user_path(name: &str) -> Option<PathBuf> {
     keybind::user_file().and_then(|f| f.parent().map(|d| d.join(name)))
 }
 

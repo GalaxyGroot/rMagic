@@ -124,6 +124,11 @@ mod ffi {
             )
         }
     }
+    /// The box in a window's pixels (pointer recorded by a hook).
+    pub fn window_box(ptr: usize) -> Option<Rect> {
+        // SAFETY: as `reframe`: a live recorded MagWindow, on the Magic thread.
+        unsafe { rmg_sys::driver::window_box(ptr as Win) }
+    }
     /// Deliver an input event to a window (pointer recorded by a hook).
     pub fn input(ptr: usize, keywstate: i32, x: i32, y: i32) -> rmg_sys::driver::Input {
         // SAFETY: as `reframe`: a live recorded MagWindow, on the Magic thread.
@@ -1211,6 +1216,9 @@ pub struct Frame {
     pub dirty: Option<(usize, usize, usize, usize)>,
     /// the window's Magic client ("layout", "netlist", "color", ...)
     pub client: String,
+    /// Magic's box in this window: left, top, right, bottom in pixels (y down). Sides out of
+    /// view lie just outside the window.
+    pub tool_box: Option<[i32; 4]>,
 }
 
 /// Copy what changed in window `wid` into `f` (all of it if the size changed). Returns
@@ -1223,10 +1231,13 @@ pub fn copy_frame(wid: i32, f: &mut Frame) -> bool {
                 f.client = ffi::window_client(p);
             }
         }
+        let tool_box = s.ptrs.get(&wid).and_then(|&p| ffi::window_box(p));
         let Some(ws) = s.wins.get_mut(&wid) else {
             return false;
         };
         let surf = &mut ws.surface;
+        let h = i32::try_from(surf.h).unwrap_or(0);
+        f.tool_box = tool_box.map(|r| [r.xbot, h - r.ytop, r.xtop, h - r.ybot]);
         if f.w != surf.w || f.h != surf.h {
             f.w = surf.w;
             f.h = surf.h;

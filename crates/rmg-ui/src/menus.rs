@@ -211,7 +211,9 @@ pub fn tree(entries: &[Entry]) -> Vec<Node<'_>> {
 fn group<'a>(items: &[(&'a Entry, &'a str)]) -> Vec<Node<'a>> {
     // a PDK's own label may contain " > "
     let split = |(e, l): (&'a Entry, &'a str)| match e {
-        Entry::Command { action, .. } if !action.is_empty() => l.split_once(" > "),
+        Entry::Command { action, .. } | Entry::Check { action, .. } if !action.is_empty() => {
+            l.split_once(" > ")
+        }
         _ => None,
     };
     let mut out = Vec::new();
@@ -456,8 +458,9 @@ mod tests {
             ],
             // File: wrapper.tcl's 7 + Console, Export Window, MCP Server;
             // Window: wrapper.tcl's 25, its 6 grid sizes as one;
-            // Drc: wrapper.tcl's 5 + Auto DRC; Options: wrapper.tcl's 11 + Key Bindings
-            [10, 17, 13, 20, 4, 6, 12]
+            // Drc: wrapper.tcl's 5 + Error List, Auto DRC; Options: wrapper.tcl's 11 + Theme (3), Box Style,
+            // Key Bindings
+            [10, 17, 13, 20, 4, 7, 16]
         );
         // first and last entries of the Edit menu, as in wrapper.tcl
         let edit = &m[1].entries;

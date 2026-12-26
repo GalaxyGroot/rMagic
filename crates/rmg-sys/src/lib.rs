@@ -312,6 +312,7 @@ pub mod driver {
         fn rmg_style(s: c_int, color: *mut c_int, mask: *mut c_int);
         fn rmg_cur_clip(r: *mut Rect);
         fn rmg_window_is_layout(w: Win) -> c_int;
+        fn rmg_window_box(w: Win, r: *mut Rect) -> c_int;
         fn rmg_window_client(w: Win) -> *const c_char;
         fn rmg_window_obscured(w: Win) -> c_int;
         fn rmg_window_reframe(w: Win, x0: c_int, y0: c_int, x1: c_int, y1: c_int);
@@ -626,6 +627,16 @@ pub mod driver {
         unsafe { (rmg_window_is_layout(w) != 0, rmg_window_obscured(w) != 0) }
     }
 
+    /// Magic's box in a layout window's pixels (y up), if the window shows it.
+    ///
+    /// # Safety
+    /// As [`window_reframe`].
+    pub unsafe fn window_box(w: Win) -> Option<Rect> {
+        let mut r = Rect::default();
+        // SAFETY: the caller guarantees `w`; `r` is a valid out-pointer.
+        (unsafe { rmg_window_box(w, &mut r) } != 0).then_some(r)
+    }
+
     /// The window's Magic client name ("layout", "netlist", "color", ...).
     ///
     /// # Safety
@@ -699,6 +710,51 @@ pub mod driver {
         // out-pointer for the duration of the call.
         unsafe { rmg_window_screen_area(w, &mut r) };
         r
+    }
+}
+
+/// The design rule errors of a layout (rmg_driver.c). Magic thread only.
+pub mod drc {
+    use std::ffi::{c_char, c_int, c_void};
+    type Callback = extern "C" fn(*mut c_void, *const c_char, c_int, c_int, c_int, c_int);
+    extern "C" {
+        fn rmg_drc_errors(wid: c_int, cb: Callback, ud: *mut c_void) -> c_int;
+    }
+
+    /// An error: the rule, and the area (left, bottom, right, top) in internal units.
+    pub type Error = (String, [i32; 4]);
+
+    extern "C" fn collect(
+        ud: *mut c_void,
+        why: *const c_char,
+        a: c_int,
+        b: c_int,
+        c: c_int,
+        d: c_int,
+    ) {
+        let _ = std::panic::catch_unwind(|| {
+            if why.is_null() {
+                return;
+            }
+            // SAFETY: `ud` is the `&mut Vec<Error>` passed to rmg_drc_errors by `errors`,
+            // alive for the call; `why` is a NUL-terminated string valid in this callback.
+            let (v, why) = unsafe {
+                (
+                    &mut *(ud as *mut Vec<Error>),
+                    std::ffi::CStr::from_ptr(why).to_string_lossy(),
+                )
+            };
+            v.push((why.into_owned(), [a, b, c, d]));
+        });
+    }
+
+    /// Every design rule error of the cell in layout window `wid`, as `drc listall why`
+    /// finds them (None: no such window). Changes neither the box nor the selection.
+    pub fn errors(wid: i32) -> Option<Vec<Error>> {
+        let mut v: Vec<Error> = Vec::new();
+        // SAFETY: `collect` only pushes into `v`, which outlives the call.
+        let n = unsafe { rmg_drc_errors(wid, collect, (&mut v as *mut Vec<Error>).cast()) };
+        (n >= 0).then_some(v)
     }
 }
 

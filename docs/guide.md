@@ -106,6 +106,18 @@ Change it before you draw: the shapes of an open layout may disappear. Open tech
 loads any Magic `.tech` file, and a file in a folder of its own in `magic/technology` (Windows:
 `lib\magic\technology`) is in the list the next time you open the window.
 
+## Drawing a layer
+
+1. Left-click sets the lower left corner of the box, right-click the upper right one. The box has
+   a yellow outline with dark edges; the status bar shows where it is. Options ▸ Box Style changes
+   the outline's colour and thickness, also for the next time rMagic starts.
+2. Middle-click a layer in the Layers list to paint it into the box, or press P over it.
+   Shift + middle-click, or E, erases it.
+
+White dots mark design rule errors, such as a shape that is too narrow. Click the DRC light in the
+status bar for the list of all errors (see Design rule checking), or put the box around the dots and
+press `?` to see the rule in the console.
+
 ## Grid
 
 Window ▸ Set grid (Ctrl+G) sets the grid to any size in microns and shows it. The
@@ -135,6 +147,16 @@ console) turns this off and on. While it is off, new errors are not marked, and 
 update checks once. The light in the status bar is green (on, no errors), red (errors), yellow
 (checking) or unlit (off). Turning it on checks what was missed. It is on
 again the next time rMagic starts, unless your start-up file turns it off.
+
+Drc ▸ DRC Error List (Alt+Shift+D, or a click on the light) lists every error by rule, and follows
+your changes. Click an error, or press Next and Previous, to zoom to it with the box around it. The
+area of a width error is the space that the shape lacks, so it lies beside the shape. A shape that
+is too narrow both ways counts as two errors.
+
+## Light and dark windows
+
+Options ▸ Theme makes the windows light or dark, or follows the system's setting (System, the
+default). rMagic remembers the choice. The layout keeps the colours of its technology.
 
 ## Key bindings
 

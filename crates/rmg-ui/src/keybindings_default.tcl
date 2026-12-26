@@ -59,6 +59,7 @@
 ::rmg::kb_menu_key Meta_XK_u {Drc > DRC update}
 ::rmg::kb_menu_key Meta_XK_r {Drc > DRC Fast}
 ::rmg::kb_menu_key Meta_Shift_XK_R {Drc > DRC Complete}
+::rmg::kb_menu_key Meta_Shift_XK_D {Drc > DRC Error List...}
 ::rmg::kb_menu_key Meta_XK_d {Drc > Auto DRC}
 # Options
 ::rmg::kb_menu_key Shift_XK_F1 {Options > Toolbar}
@@ -72,6 +73,7 @@
 ::rmg::kb_menu_key Shift_XK_F9 {Options > 3D Display}
 ::rmg::kb_menu_key Shift_XK_F10 {Options > Window Command Entry}
 ::rmg::kb_menu_key Shift_XK_F11 {Options > Crosshair}
+::rmg::kb_menu_key Control_XK_F11 {Options > Box Style...}
 ::rmg::kb_menu_key Shift_XK_F12 {Options > Key Bindings...}
 # Help
 ::rmg::kb_menu_key Meta_XK_q {Help > Quick Start}

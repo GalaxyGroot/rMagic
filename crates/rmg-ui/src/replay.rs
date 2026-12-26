@@ -21,6 +21,8 @@
 //! | `expect NAME SCRIPT == VALUE` | run Tcl; PASS when the result is VALUE (`~=`: contains) |
 //! | `menu action:NAME` / `menu check:LABEL` / `menu item:TITLE/LABEL` | pick a menu entry, as a click on it |
 //! | `ui keybind-capture` / `ui keybind-set CMD` | Key Bindings: "Press key…"; type CMD as the command and press Set |
+//! | `ui box-style LINES` | Box Style: `color #00aa3c;thickness thick` |
+//! | `ui drc-next` / `ui drc-previous` | DRC Manager: Next, Previous |
 //! | `ui find WORDS` | Find Command: type WORDS |
 //! | `ui tech NAME` / `ui tech-yes NAME` | Tech Manager: choose NAME (and confirm); `ui tech-open`: Open technology file |
 //! | `expect NAME ui:Q == VALUE` | the app's own state: `console`, `console-shown`, `cellmgr`, `windows`, `dialog`, `dialog-text`, `status-caption`, `status-box`, `status-pos`, `drc`, `drc-text`, `view3d`, `gencell`, `keybind`, `keybind-key`, `find`, `layers`, `techs`, `quickstart`, `message`, `menu-key TITLE > LABEL` |

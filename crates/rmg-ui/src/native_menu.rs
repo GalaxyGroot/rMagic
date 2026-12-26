@@ -34,6 +34,8 @@ pub enum PlanItem {
     Check {
         /// label
         label: String,
+        /// the text shown: the last part of the label in a submenu
+        shown: String,
         /// the option's keys in the layout window, shown after the label (may be empty)
         keys: String,
         /// enabled
@@ -90,8 +92,9 @@ fn nodes(
                 },
                 cmd_key: (action == "window:console").then_some('k'),
             },
-            Node::Entry(Entry::Check { label, action, .. }, _) => PlanItem::Check {
+            Node::Entry(Entry::Check { label, action, .. }, text) => PlanItem::Check {
                 label: label.clone(),
+                shown: text.to_string(),
                 keys: key(label),
                 enabled: unavailable(action, label).is_none(),
             },
@@ -171,10 +174,11 @@ pub mod macos {
                     }
                     PlanItem::Check {
                         label,
+                        shown,
                         keys,
                         enabled,
                     } => {
-                        let t = text(&label, &keys);
+                        let t = text(&shown, &keys);
                         let item = CheckMenuItem::new(t, enabled, (self.checked)(&label), None);
                         sub.append(&item)?;
                         self.acts
@@ -325,8 +329,8 @@ mod tests {
             .map(|(_, items)| items.iter().filter(|i| **i != PlanItem::Separator).count())
             .sum();
         assert_eq!(
-            leaves, 82,
-            "wrapper.tcl's 82 entries, its 6 grid sizes as one, + File ▸ Console, Export Window, MCP Server + Drc ▸ Auto DRC + Options ▸ Key Bindings"
+            leaves, 85,
+            "wrapper.tcl's 82 entries, its 6 grid sizes as one, + File ▸ Console, Export Window, MCP Server + Drc ▸ Error List, Auto DRC + Options ▸ Theme, Box Style, Key Bindings"
         );
         // Console has Cmd+K; every entry is enabled (3D Display: the native 3D view)
         let file = &p[0].1;
@@ -336,7 +340,7 @@ mod tests {
             PlanItem::Sub(t, l) if t == "Tutorials" && l.len() == 11)));
         let opts = &p[6].1;
         assert!(opts.iter().any(|i| matches!(i,
-            PlanItem::Check { label, keys, enabled: true }
+            PlanItem::Check { label, keys, enabled: true, .. }
                 if text(label, keys) == "3D Display    (Shift+F9)")));
         // nothing greyed out (Window ▸ New / Clone / Close were, after P5-7 made them work)
         assert!(p.iter().flat_map(|(_, i)| i).all(|i| match i {

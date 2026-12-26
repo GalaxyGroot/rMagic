@@ -434,6 +434,32 @@ fn rmg_driver_registration() {
             .any(|r| matches!(r, rmg_driver::WindowRequest::Resize(w, _, _) if *w == wid)),
         "grow did not configure the window: {reqs:?}"
     );
+    // the box in the window's pixels (the UI outlines it): where Magic paints the same area
+    let frame = || {
+        m.run(move || {
+            let mut f = rmg_driver::Frame::default();
+            rmg_driver::copy_frame(wid, &mut f);
+            f
+        })
+        .expect("run")
+    };
+    let _ = q("load boxtest; box 0 0 40 30; findbox zoom; box 10 5 20 25; paint metal1; update");
+    let f = frame();
+    let [x0, y0, x1, y1] = f.tool_box.expect("a box");
+    let px = |x: i32, y: i32| {
+        let i = (y as usize * f.w + x as usize) * 3;
+        f.rgb[i..i + 3].to_vec()
+    };
+    assert!(x1 - x0 > 20 && y1 - y0 > 20, "{:?}", f.tool_box);
+    let (inside, cx, cy) = (px(x0 + 6, y0 + 6), (x0 + x1) / 2, (y0 + y1) / 2);
+    for (x, y) in [(x1 - 6, y1 - 6), (cx, y0 + 6), (x0 + 6, cy)] {
+        assert_eq!(px(x, y), inside, "in the box at {x} {y}");
+    }
+    for (x, y) in [(x0 - 6, cy), (x1 + 6, cy), (cx, y0 - 6), (cx, y1 + 6)] {
+        assert_ne!(px(x, y), inside, "outside the box at {x} {y}");
+    }
+    let _ = q("box remove; update");
+    assert_eq!(frame().tool_box, None);
     // GrClose (Magic's exit): the driver drops every window's state. Last: nothing draws
     // after this.
     assert!(!m.run(rmg_driver::window_ids).expect("run").is_empty());

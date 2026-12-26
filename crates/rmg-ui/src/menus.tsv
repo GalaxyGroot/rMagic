@@ -87,6 +87,7 @@ Layers	command	Layer Manager...	magic::reorderToolbar ${layoutframe}	window:reor
 Drc	command	DRC update	drc check; if {![drc status]} {drc catchup}; drc why	
 Drc	command	DRC report	drc why	
 Drc	command	DRC Find next error	drc find; findbox zoom	
+Drc	command	DRC Error List...		window:drcmgr
 Drc	separator			
 Drc	command	DRC Fast	drc style drc(fast)	
 Drc	command	DRC Complete	drc style drc(full)	
@@ -104,4 +105,8 @@ Options	check	3D Display	Opts(wind3d)
 Options	check	Window Command Entry	Winopts(${framename},cmdentry)	
 Options	check	Crosshair	Opts(crosshair)	
 Options	separator			
+Options	check	Theme > System		theme
+Options	check	Theme > Light		theme
+Options	check	Theme > Dark		theme
+Options	command	Box Style...		window:boxstyle
 Options	command	Key Bindings...		window:keybind

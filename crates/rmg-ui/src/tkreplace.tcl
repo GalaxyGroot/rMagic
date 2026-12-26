@@ -812,7 +812,7 @@ proc ::rmg::status {} {
         set box [format "box (%+g %+g) to (%+g %+g) microns" {*}$b]
     }
     return [list "Loaded: $loaded   Editing: $editing   Tool: $tool   Technology: [tech name]" \
-        $box [expr {[drc status] ? $::rmg::drc(state) : "off"}] $::rmg::drc(count)]
+        $box [expr {[drc status] ? $::rmg::drc(state) : "off"}] $::rmg::drc(count) $::rmg::drc(gen)]
 }
 # the pointer's position (wrapper.tcl cursorview): microns, and from the box's lower left
 proc ::rmg::cursortext {} {

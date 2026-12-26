@@ -9,7 +9,7 @@
 //! line). Commands are returned to the app, which runs them in the target layout window
 //! (Tk's "Target window: default" = the first layout window).
 
-use std::collections::HashMap;
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::path::{Path, PathBuf};
 
 use eframe::egui;
@@ -390,153 +390,298 @@ fn tree_row(
 
 // ---------------------------------------------------------------- DRC manager
 
-/// The DRC manager (`drcmgr.tcl`).
+/// An area in internal units: left, bottom, right, top.
+type Area = [i64; 4];
+
+/// The DRC manager (`drcmgr.tcl`): every design rule error of the cell, by rule. A click on
+/// an error shows it in the layout; the list follows the background check.
 #[derive(Default)]
 pub struct DrcMgr {
     /// window shown (Options ▸ DRC Manager)
     pub show: bool,
-    /// rules with their error boxes (internal units), as `drc listall why`
-    pub rules: Vec<(String, Vec<[i64; 4]>)>,
-    open: Vec<bool>,
-    /// selected (rule, error)
-    pub selected: Option<(usize, Option<usize>)>,
+    /// rules with the areas of their errors, as `drc listall why`, each area once
+    pub rules: Vec<(String, Vec<Area>)>,
+    /// rules whose errors are folded away
+    folded: HashSet<String>,
+    /// the error shown in the layout: rule, error
+    current: Option<(usize, usize)>,
+    /// where Next goes on when the error shown is no longer in the list (it was fixed)
+    resume: usize,
+    /// microns in an internal unit
+    scale: f64,
+    /// what the list was read for: the cell, and the number of checks finished
+    seen: (String, String),
+    /// reading the list took long: only Update reads it again
+    slow: bool,
+    /// the layout was checked again since the list was read
+    old: bool,
+    /// scroll to the error shown
+    reveal: bool,
+}
+
+/// A line of the list.
+enum DrcRow {
+    Rule(usize),
+    Error(usize, usize),
 }
 
 impl DrcMgr {
-    /// magic::drcmanager update
-    pub fn refresh(&mut self, magic: &Magic) {
-        let text = tcl(
-            magic,
-            "select top cell; set rmg_r {}; foreach {k v} [drc listall why] { \
-             append rmg_r [string map {\\n { }} $k] \\n; \
-             foreach c $v { append rmg_r \"\\t\" [join $c { }] \\n } }; set rmg_r",
-        );
-        self.rules.clear();
-        for line in text.lines() {
-            if let Some(c) = line.strip_prefix('\t') {
-                let v: Vec<i64> = c
-                    .split_whitespace()
-                    .filter_map(|x| x.parse().ok())
-                    .collect();
-                if let (Some(r), Ok(b)) = (self.rules.last_mut(), <[i64; 4]>::try_from(v)) {
-                    r.1.push(b);
-                }
-            } else if !line.is_empty() {
-                self.rules.push((line.to_string(), Vec::new()));
-            }
+    /// Read the errors of the cell in window `wid`. The box and the selection stay.
+    pub fn refresh(&mut self, magic: &Magic, wid: i32) {
+        let start = std::time::Instant::now();
+        let found = magic
+            .run(move || rmg_sys::drc::errors(wid))
+            .ok()
+            .flatten()
+            .unwrap_or_default();
+        self.slow = start.elapsed().as_millis() > 300;
+        self.old = false;
+        self.scale = tcl(magic, "cif scale out")
+            .trim()
+            .parse()
+            .ok()
+            .filter(|s| *s > 0.0)
+            .unwrap_or(1.0);
+        let mut by_rule: BTreeMap<String, BTreeSet<Area>> = BTreeMap::new();
+        for (why, area) in found {
+            by_rule
+                .entry(why.replace('\n', " "))
+                .or_default()
+                .insert(area.map(i64::from));
         }
-        self.open = vec![false; self.rules.len()];
-        self.selected = None;
+        self.set_rules(
+            by_rule
+                .into_iter()
+                .map(|(why, areas)| (why, areas.into_iter().collect()))
+                .collect(),
+        );
     }
 
-    /// magic::drccallback zoom: the commands to zoom to error `e` of rule `r`.
+    /// Show another list, and in it the same error as before if it is still there.
+    fn set_rules(&mut self, rules: Vec<(String, Vec<Area>)>) {
+        let shown = self.current.and_then(|(r, e)| {
+            let (why, areas) = self.rules.get(r)?;
+            Some((why.clone(), *areas.get(e)?))
+        });
+        if let Some(c) = self.current {
+            self.resume = self.index(c);
+        }
+        self.rules = rules;
+        self.current = shown.and_then(|(why, area)| {
+            let r = self.rules.iter().position(|(w, _)| *w == why)?;
+            let e = self.rules[r].1.iter().position(|a| *a == area)?;
+            Some((r, e))
+        });
+    }
+
+    /// Keep the list up to date with the window's cell and the number of checks finished;
+    /// `busy` is a check in progress. A list that takes long to read waits for Update.
+    pub fn follow(&mut self, magic: &Magic, wid: i32, cell: &str, checks: &str, busy: bool) {
+        if !self.show || busy || (self.seen.0 == cell && self.seen.1 == checks) {
+            return;
+        }
+        let same_cell = self.seen.0 == cell;
+        self.seen = (cell.to_string(), checks.to_string());
+        if !same_cell {
+            (self.current, self.resume) = (None, 0);
+        }
+        if self.slow && same_cell {
+            self.old = true;
+        } else {
+            self.refresh(magic, wid);
+        }
+    }
+
+    /// The number of errors.
+    pub fn total(&self) -> usize {
+        self.rules.iter().map(|r| r.1.len()).sum()
+    }
+
+    /// The place of an error in the whole list, from 0.
+    fn index(&self, (r, e): (usize, usize)) -> usize {
+        self.rules.iter().take(r).map(|r| r.1.len()).sum::<usize>() + e
+    }
+
+    /// Show the next or the previous error, of whatever rule, and after the last the first:
+    /// the commands to run.
+    pub fn step(&mut self, forward: bool) -> Option<String> {
+        let n = self.total();
+        if n == 0 {
+            return None;
+        }
+        let i = match (self.current, forward) {
+            (Some(c), true) => (self.index(c) + 1) % n,
+            (Some(c), false) => (self.index(c) + n - 1) % n,
+            (None, true) => self.resume % n,
+            (None, false) => (self.resume.min(n) + n - 1) % n,
+        };
+        self.go(i)
+    }
+
+    /// Show error `i` of the whole list.
+    fn go(&mut self, mut i: usize) -> Option<String> {
+        for (r, (why, areas)) in self.rules.iter().enumerate() {
+            if i < areas.len() {
+                self.folded.remove(why);
+                self.current = Some((r, i));
+                self.reveal = true;
+                return self.zoom(r, i);
+            }
+            i -= areas.len();
+        }
+        None
+    }
+
+    /// The commands that put the box around error `e` of rule `r` and zoom to it.
     pub fn zoom(&self, r: usize, e: usize) -> Option<String> {
         let b = self.rules.get(r)?.1.get(e)?;
         Some(format!(
-            "set rmg_u [units]; units internal; box values {} {} {} {}; findbox zoom; zoom 2; units {{*}}$rmg_u",
+            "set rmg_u [units list]; units internal noprint; box values {} {} {} {}; \
+             findbox zoom; zoom 3; units {{*}}$rmg_u",
             b[0], b[1], b[2], b[3]
         ))
     }
 
+    /// The error shown and the number of errors, for the replay scripts.
+    pub fn state(&self) -> String {
+        let at = self.current.map_or(0, |c| self.index(c) + 1);
+        format!("{at} of {}", self.total())
+    }
+
     /// Draw the window contents; returns commands to run.
-    pub fn ui(&mut self, ui: &mut egui::Ui, magic: &Magic) -> Vec<String> {
+    pub fn ui(&mut self, ui: &mut egui::Ui, magic: &Magic, wid: i32) -> Vec<String> {
         let mut cmds = Vec::new();
-        let mut step: i64 = 0;
-        let mut zoom = false;
+        let n = self.total();
         ui.horizontal(|ui| {
-            if ui.button("Update").clicked() {
-                self.refresh(magic);
+            for (label, forward, tip) in [
+                ("< Previous", false, "Show the error before this one"),
+                ("Next >", true, "Show the next error in the layout"),
+            ] {
+                let b = ui.add_enabled(n > 0, egui::Button::new(label));
+                if b.on_hover_text(tip).clicked() {
+                    cmds.extend(self.step(forward));
+                }
             }
-            if ui.button("Last").clicked() {
-                step = -1;
-            }
-            if ui.button("Next").clicked() {
-                step = 1;
-            }
-            if ui
-                .button("Save")
-                .on_hover_text("magic::drc_save_report → drc.out")
-                .clicked()
-            {
-                cmds.push("magic::drc_save_report".to_string());
-            }
-            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                zoom = ui.button("Zoom").clicked();
+            ui.label(match self.current {
+                Some(c) => format!("Error {} of {n}", self.index(c) + 1),
+                None if n == 1 => "1 error".to_string(),
+                None => format!("{n} errors"),
             });
-        });
-        // Last / Next: the previous / next error of the same rule, then zoom
-        if step != 0 {
-            if let Some((r, Some(e))) = self.selected {
-                let n = self.rules[r].1.len() as i64;
-                let ne = (e as i64 + step).clamp(0, n - 1) as usize;
-                self.selected = Some((r, Some(ne)));
-                zoom = true;
-            }
-        }
-        if zoom {
-            if let Some((r, Some(e))) = self.selected {
-                cmds.extend(self.zoom(r, e));
-            }
-        }
-        ui.separator();
-        let total: usize = self.rules.iter().map(|r| r.1.len()).sum();
-        ui.label(format!(
-            "DRC Rule — {} rules, {} errors",
-            self.rules.len(),
-            total
-        ));
-        let mut toggle = None;
-        let mut select = None;
-        let mut zoom_to = None;
-        let sel = self.selected;
-        let open = &self.open;
-        egui::ScrollArea::both()
-            .auto_shrink(ui.is_sizing_pass())
-            .show(ui, |ui| {
-                for (ri, (why, boxes)) in self.rules.iter().enumerate() {
-                    let is_open = open.get(ri).copied().unwrap_or(false);
-                    ui.horizontal(|ui| {
-                        if ui.small_button(if is_open { "−" } else { "+" }).clicked() {
-                            toggle = Some(ri);
-                        }
-                        let r = ui.selectable_label(sel == Some((ri, None)), why);
-                        ui.weak(format!("{}", boxes.len()));
-                        if r.clicked() {
-                            select = Some((ri, None));
-                        }
-                    });
-                    if is_open {
-                        for (ei, b) in boxes.iter().enumerate() {
-                            ui.horizontal(|ui| {
-                                ui.add_space(34.0);
-                                let r = ui.selectable_label(
-                                    sel == Some((ri, Some(ei))),
-                                    format!("{} {} {} {}", b[0], b[1], b[2], b[3]),
-                                );
-                                if r.clicked() {
-                                    select = Some((ri, Some(ei)));
-                                }
-                                if r.double_clicked() {
-                                    zoom_to = Some((ri, ei));
-                                }
-                            });
-                        }
-                    }
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                if ui
+                    .button("Save")
+                    .on_hover_text("Write the list to drc.out, in the folder rMagic works in")
+                    .clicked()
+                {
+                    cmds.push("magic::drc_save_report".to_string());
+                }
+                if ui
+                    .button("Update")
+                    .on_hover_text("Read the errors again")
+                    .clicked()
+                {
+                    self.refresh(magic, wid);
                 }
             });
-        if let Some(ri) = toggle {
-            if let Some(o) = self.open.get_mut(ri) {
-                *o = !*o;
+        });
+        if self.old {
+            ui.colored_label(
+                ui.visuals().warn_fg_color,
+                "The layout was checked again: press Update to read the errors.",
+            );
+        }
+        ui.separator();
+        if self.rules.is_empty() {
+            ui.label("No design rule errors.");
+            return cmds;
+        }
+        ui.weak("Click an error to show it in the layout. Positions and sizes are in microns.");
+        let mut rows = Vec::new();
+        for (r, (why, areas)) in self.rules.iter().enumerate() {
+            rows.push(DrcRow::Rule(r));
+            if !self.folded.contains(why) {
+                rows.extend((0..areas.len()).map(|e| DrcRow::Error(r, e)));
             }
         }
-        if select.is_some() {
-            self.selected = select;
+        let reveal = std::mem::take(&mut self.reveal)
+            .then(|| {
+                rows.iter().position(
+                    |r| matches!(r, DrcRow::Error(r, e) if Some((*r, *e)) == self.current),
+                )
+            })
+            .flatten();
+        let (mut fold, mut pick) = (None, None);
+        let height = ui.spacing().interact_size.y;
+        let pitch = height + ui.spacing().item_spacing.y;
+        egui::ScrollArea::both()
+            .auto_shrink(ui.is_sizing_pass())
+            .show_rows(ui, height, rows.len(), |ui, range| {
+                if let Some(i) = reveal {
+                    let y = ui.max_rect().top() + (i as f32 - range.start as f32) * pitch;
+                    let row = egui::Rect::from_min_size(
+                        egui::pos2(ui.clip_rect().left(), y),
+                        egui::vec2(1.0, height),
+                    );
+                    ui.scroll_to_rect(row, Some(egui::Align::Center));
+                }
+                for row in rows.get(range).unwrap_or_default() {
+                    ui.horizontal(|ui| {
+                        ui.set_min_height(height);
+                        match *row {
+                            DrcRow::Rule(r) => {
+                                let (why, areas) = &self.rules[r];
+                                let sign = if self.folded.contains(why) {
+                                    "+"
+                                } else {
+                                    "−"
+                                };
+                                let button = ui.small_button(sign).clicked();
+                                let name = egui::Label::new(egui::RichText::new(why).strong())
+                                    .selectable(false)
+                                    .sense(egui::Sense::click());
+                                if ui.add(name).clicked() || button {
+                                    fold = Some(why.clone());
+                                }
+                                ui.weak(areas.len().to_string());
+                            }
+                            DrcRow::Error(r, e) => {
+                                ui.add_space(28.0);
+                                let text = area_text(&self.rules[r].1[e], self.scale);
+                                let on = self.current == Some((r, e));
+                                if ui.selectable_label(on, text).clicked() {
+                                    pick = Some((r, e));
+                                }
+                            }
+                        }
+                    });
+                }
+            });
+        if let Some(why) = fold {
+            if !self.folded.remove(&why) {
+                self.folded.insert(why);
+            }
         }
-        if let Some((r, e)) = zoom_to {
+        if let Some((r, e)) = pick {
+            self.current = Some((r, e));
             cmds.extend(self.zoom(r, e));
         }
         cmds
     }
+}
+
+/// An area as the list shows it: lower left corner and size, in microns.
+fn area_text(a: &Area, scale: f64) -> String {
+    let um = |v: i64| {
+        let v = (v as f64 * scale * 1000.0).round() / 1000.0;
+        format!("{}", if v == 0.0 { 0.0 } else { v })
+    };
+    format!(
+        "at {}, {}   size {} x {}",
+        um(a[0]),
+        um(a[1]),
+        um(a[2] - a[0]),
+        um(a[3] - a[1])
+    )
 }
 
 // ---------------------------------------------------------------- library manager
@@ -871,8 +1016,8 @@ impl TechMgr {
     pub fn ui(&mut self, ui: &mut egui::Ui) -> Vec<String> {
         let mut cmds = Vec::new();
         let mut chosen = None;
-        let red = egui::Color32::from_rgb(205, 0, 0);
-        let blue = egui::Color32::from_rgb(0, 0, 205);
+        let red = crate::theme::ink(ui, 205, 0, 0);
+        let blue = crate::theme::ink(ui, 0, 0, 205);
         ui.horizontal(|ui| {
             ui.label("Technology: ");
             ui.menu_button(egui::RichText::new(&self.name).color(red), |ui| {
@@ -913,7 +1058,7 @@ impl TechMgr {
                 }
             });
         }
-        ui.colored_label(egui::Color32::from_rgb(139, 71, 38), &self.description);
+        ui.colored_label(crate::theme::ink(ui, 139, 71, 38), &self.description);
         ui.separator();
         egui::Grid::new("techmgr").num_columns(2).show(ui, |ui| {
             ui.label("Microns per lambda (CIF): ");
@@ -1890,6 +2035,40 @@ mod tests {
             metal_only(&names, &plane),
             ["metal1", "m2contact", "metal2"]
         );
+    }
+
+    #[test]
+    fn drc_steps_through_every_rule() {
+        let list = |rules: &[(&str, &[Area])]| -> Vec<(String, Vec<Area>)> {
+            rules
+                .iter()
+                .map(|(w, a)| (w.to_string(), a.to_vec()))
+                .collect()
+        };
+        let (a, b, c) = ([0, 0, 1, 1], [5, 0, 6, 1], [9, 9, 12, 10]);
+        let mut d = DrcMgr::default();
+        assert_eq!(d.step(true), None, "no errors");
+        d.set_rules(list(&[("space", &[a, b]), ("width", &[c])]));
+        let mut seen = Vec::new();
+        for _ in 0..4 {
+            assert!(d.step(true).is_some());
+            seen.push(d.state());
+        }
+        assert_eq!(seen, ["1 of 3", "2 of 3", "3 of 3", "1 of 3"]);
+        let cmd = d.step(false).expect("the last one");
+        assert!(cmd.contains("box values 9 9 12 10"), "{cmd}");
+        // the error shown stays the same one when others are fixed
+        d.set_rules(list(&[("width", &[c])]));
+        assert_eq!(d.state(), "1 of 1");
+        // the error shown is fixed: Next shows the one that took its place
+        d.set_rules(list(&[("space", &[a, b]), ("width", &[c])]));
+        assert!(d.step(false).is_some());
+        assert_eq!(d.state(), "2 of 3");
+        d.set_rules(list(&[("space", &[a]), ("width", &[c])]));
+        assert_eq!(d.state(), "0 of 2");
+        d.step(true);
+        assert_eq!(d.state(), "2 of 2");
+        assert_eq!(area_text(&c, 0.05), "at 0.45, 0.45   size 0.15 x 0.05");
     }
 
     #[test]

@@ -185,9 +185,9 @@ impl Console {
             .show_rows(ui, row, self.log.len(), |ui, range| {
                 for (k, t) in &self.log[range] {
                     let color = match k {
-                        Kind::Err | Kind::Error => egui::Color32::from_rgb(200, 30, 30),
+                        Kind::Err | Kind::Error => crate::theme::ink(ui, 200, 30, 30),
                         Kind::Cmd => ui.visuals().strong_text_color(),
-                        Kind::Result => egui::Color32::from_rgb(20, 90, 180),
+                        Kind::Result => crate::theme::ink(ui, 20, 90, 180),
                         Kind::Out => ui.visuals().text_color(),
                     };
                     ui.add(

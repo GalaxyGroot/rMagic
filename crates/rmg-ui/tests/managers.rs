@@ -62,8 +62,12 @@ fn managers_against_magic() {
     ok("select clear");
 
     // ---- DRC manager: rules and boxes from `drc listall why`, zoom to an error
-    ok("select top cell; drc check; select clear");
-    mg.drc.refresh(&m);
+    ok("select top cell; drc check; select clear; box 1 2 3 4; units microns");
+    let wid: i32 = ok("lindex [windownames layout] 0").parse().expect("window");
+    let boxed = ok("box values");
+    mg.drc.refresh(&m, wid);
+    assert_eq!(ok("box values"), boxed, "reading the errors moved the box");
+    ok("units internal");
     assert!(!mg.drc.rules.is_empty(), "no DRC rules listed");
     let (why, boxes) = &mg.drc.rules[0];
     assert!(why.contains("width") || !why.is_empty());
@@ -84,7 +88,25 @@ fn managers_against_magic() {
     ok("feedback clear; magic::drc_load_report");
     let n: usize = ok("feedback count").trim().parse().expect("count");
     let total: usize = mg.drc.rules.iter().map(|r| r.1.len()).sum();
-    assert_eq!(n, total, "feedback areas from drc.out");
+    // (an area is there once for each edge that breaks the rule)
+    assert!(total > 0 && total <= n, "{total} errors, {n} in drc.out");
+    ok("select top cell");
+    let listed: std::collections::BTreeSet<Vec<i64>> =
+        ok("join [concat {*}[dict values [drc listall why]]] \\n")
+            .lines()
+            .map(|l| {
+                l.split_whitespace()
+                    .filter_map(|v| v.parse().ok())
+                    .collect()
+            })
+            .collect();
+    let ours = mg.drc.rules.iter().flat_map(|r| r.1.iter());
+    assert_eq!(
+        ours.map(|a| a.to_vec())
+            .collect::<std::collections::BTreeSet<_>>(),
+        listed
+    );
+    ok("select clear");
 
     // ---- library manager: path dirs and their scmos cells
     mg.lib.refresh(&m);

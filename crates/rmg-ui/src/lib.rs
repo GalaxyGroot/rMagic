@@ -8,6 +8,7 @@
 //! physical pixels (sharp on HiDPI screens).
 #![forbid(unsafe_code)]
 
+mod boxstyle;
 mod console;
 mod dialogs;
 mod filedialog;
@@ -24,6 +25,7 @@ mod native_menu;
 mod palette;
 mod replay;
 mod stack;
+mod theme;
 pub mod tkshim;
 pub mod toolwins;
 pub mod view3d;
@@ -125,6 +127,8 @@ pub fn run(args: &[String]) -> Result<(), String> {
         maze: toolwins::Maze::default(),
         techbuilder: toolwins::TechBuilder::default(),
         keybind: keybind::KeyBindings::default(),
+        box_style: boxstyle::BoxStyle::load(),
+        box_window: boxstyle::BoxStyleWindow::default(),
         mcp: None,
         view3d: view3d::View3d::default(),
         palette_tech: String::new(),
@@ -207,6 +211,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
                 cc.egui_ctx.set_embed_viewports(true);
             }
             let mut app = app;
+            app.set_theme(&cc.egui_ctx, theme::load());
             app.init_native_menu(&cc.egui_ctx);
             Ok(Box::new(app))
         }),
@@ -228,6 +233,8 @@ struct View {
     /// status bar (wrapper.tcl's title bar): caption, and the box position
     caption: String,
     boxtext: String,
+    /// Magic's box, as [`Frame::tool_box`]
+    tool_box: Option<[i32; 4]>,
 }
 
 impl Default for View {
@@ -241,6 +248,7 @@ impl Default for View {
             title: String::new(),
             caption: String::new(),
             boxtext: String::new(),
+            tool_box: None,
         }
     }
 }
@@ -280,6 +288,9 @@ struct App {
     techbuilder: toolwins::TechBuilder,
     /// Options ▸ Key Bindings
     keybind: keybind::KeyBindings,
+    /// the outline of Magic's box, and Options ▸ Box Style
+    box_style: boxstyle::BoxStyle,
+    box_window: boxstyle::BoxStyleWindow,
     /// the 3D view (Options ▸ 3D Display): native replacement of Magic's OpenGL wind3d
     view3d: view3d::View3d,
     /// file of the technology whose layers the palette shows
@@ -355,6 +366,7 @@ impl App {
         let Some(f) = frames.get_mut(&v.wid) else {
             return;
         };
+        v.tool_box = f.tool_box;
         let Some((x0, y0, x1, y1)) = f.dirty.take() else {
             return;
         };
@@ -687,6 +699,14 @@ impl App {
         let _ = ctx;
     }
 
+    /// Light or dark windows, and the check marks of Options ▸ Theme.
+    fn set_theme(&mut self, ctx: &egui::Context, theme: egui::ThemePreference) {
+        ctx.set_theme(theme);
+        for (label, _, t) in theme::THEMES {
+            self.checks.insert(label.into(), t == theme);
+        }
+    }
+
     /// A menu entry was chosen.
     fn menu_pick(&mut self, ctx: &egui::Context, p: menus::Pick) {
         use dialogs::{Dialog, FileKind};
@@ -694,6 +714,15 @@ impl App {
             menus::Pick::Tcl(tcl) => self.run_tcl(&tcl),
             menus::Pick::Check(label, on) => match label.as_str() {
                 "Toolbar" => self.palette.show = on,
+                // one of them is always on
+                l if theme::THEMES.iter().any(|t| t.0 == l) => {
+                    if let Some((_, _, t)) = theme::THEMES.into_iter().find(|t| t.0 == l) {
+                        self.set_theme(ctx, t);
+                        if let Err(e) = theme::save(t) {
+                            self.message = format!("the theme could not be saved: {e}");
+                        }
+                    }
+                }
                 "Toolbar Hide Locked" => self.palette.hide_locked = on,
                 "Cell Manager" => {
                     self.managers.cell.show = on;
@@ -716,7 +745,7 @@ impl App {
                 "DRC Manager" => {
                     self.managers.drc.show = on;
                     if on {
-                        self.managers.drc.refresh(&self.magic);
+                        self.managers.drc.refresh(&self.magic, self.active);
                     }
                 }
                 "3D Display" => {
@@ -805,6 +834,16 @@ impl App {
                 "window:techbuilder" => self.run_tcl("::rmg::techbuilder"),
                 "window:mcp" => self.mcp_window = true,
                 "window:keybind" => self.keybind.open(&self.magic, &self.menus),
+                "window:boxstyle" => {
+                    self.box_window.open = true;
+                    focus_window(ctx, "boxstyle");
+                }
+                "window:drcmgr" => {
+                    let label = "DRC Manager".to_string();
+                    self.checks.insert(label.clone(), true);
+                    self.menu_pick(ctx, menus::Pick::Check(label, true));
+                    focus_window(ctx, "drcmgr");
+                }
                 "export:window" => self.dialog = Some(Dialog::file(FileKind::Export)),
                 "window:console" => {
                     self.console.focus();
@@ -884,6 +923,27 @@ impl App {
             if cmd.contains("tech") {
                 self.palette.build(&self.magic, ctx);
             }
+        }
+    }
+
+    /// Options ▸ Box Style (boxstyle.rs), in its own window.
+    fn boxstyle_window(&mut self, ctx: &egui::Context) {
+        let (w, style) = (&mut self.box_window, &mut self.box_style);
+        if w.open {
+            let mut close = false;
+            let closed = show_window(
+                ctx,
+                "boxstyle",
+                "Box Style",
+                Fit::Content,
+                &mut self.fitted,
+                |ui| close = w.ui(ui, style),
+            );
+            w.open = !(closed || close);
+        }
+        let dragging = w.open && ctx.input(|i| i.pointer.any_down());
+        if let Some(e) = w.save(style, dragging) {
+            self.message = e;
         }
     }
 
@@ -1324,6 +1384,7 @@ impl App {
     fn manager_windows(&mut self, ctx: &egui::Context) {
         let mut cmds: Vec<String> = Vec::new();
         let m = &self.magic;
+        let active = self.active;
         let mg = &mut self.managers;
         let fitted = &mut self.fitted;
         let mut closed = Vec::new();
@@ -1350,7 +1411,7 @@ impl App {
                 Fit::Fill([560.0, 420.0]),
                 fitted,
                 |ui| {
-                    cmds.extend(mg.drc.ui(ui, m));
+                    cmds.extend(mg.drc.ui(ui, m, active));
                 },
             )
         {
@@ -1529,6 +1590,15 @@ impl App {
                 _ => self.main.boxtext.clone(),
             },
             "drc" => format!("{} {}", self.drc.0, self.drc.1),
+            // the DRC manager: shown, and which error of how many
+            "drc-list" => format!("{} {}", self.managers.drc.show, self.managers.drc.state()),
+            // the theme chosen in the menu
+            "theme" => theme::THEMES
+                .iter()
+                .filter(|t| self.checks.get(t.0).copied().unwrap_or(false))
+                .map(|t| t.1)
+                .collect(),
+            "box-style" => format!("{} {:?}", self.box_window.open, self.box_style),
             "drc-text" => drc_status(&self.drc.0, self.drc.1).1,
             "view3d" => format!(
                 "{} {}",
@@ -1787,6 +1857,12 @@ impl App {
                     let (act, arg) = what.split_once(' ').unwrap_or((what.as_str(), ""));
                     match act {
                         "keybind-capture" => self.keybind.start_capture(),
+                        "box-style" => self.box_window.choose(&mut self.box_style, arg),
+                        "drc-next" | "drc-previous" => {
+                            if let Some(c) = self.managers.drc.step(act == "drc-next") {
+                                self.run_tcl(&c);
+                            }
+                        }
                         "find" => self.finder.set_query(arg.trim()),
                         "tech-open" => {
                             self.dialog = Some(dialogs::Dialog::file(dialogs::FileKind::OpenTech));
@@ -1940,9 +2016,17 @@ fn drc_status(state: &str, count: u32) -> (Option<egui::Color32>, String, &'stat
         _ => (
             Some(red),
             format!("DRC {errors}"),
-            "Design rule errors in the layout (Drc menu: find, report)",
+            "Design rule errors in the layout: click to list them",
         ),
     }
+}
+
+/// Bring the window that [`show_window`] shows as `id` to the front.
+fn focus_window(ctx: &egui::Context, id: &str) {
+    ctx.send_viewport_cmd_to(
+        egui::ViewportId::from_hash_of(id),
+        egui::ViewportCommand::Focus,
+    );
 }
 
 /// Show a native window (an egui viewport) with `add` as its contents; true when the
@@ -2228,6 +2312,7 @@ impl App {
                     }
                 }
             }
+            let mut list_errors = false;
             egui::Panel::bottom(format!("status{wid}")).show(ui, |ui| {
                 ui.horizontal(|ui| {
                     // wrapper.tcl's title bar: caption, position (cursor over the layout,
@@ -2255,10 +2340,14 @@ impl App {
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                         let (light, text, tip) = drc_status(&self.drc.0, self.drc.1);
                         // right to left: the text, then the light before it
-                        ui.colored_label(light.unwrap_or(ui.visuals().weak_text_color()), text)
-                            .on_hover_text(tip);
-                        let (r, _) =
-                            ui.allocate_exact_size(egui::vec2(12.0, 12.0), egui::Sense::hover());
+                        let color = light.unwrap_or(ui.visuals().weak_text_color());
+                        let text = egui::Label::new(egui::RichText::new(text).color(color))
+                            .selectable(false)
+                            .sense(egui::Sense::click());
+                        let label = ui.add(text).on_hover_text(tip);
+                        let (r, lamp) =
+                            ui.allocate_exact_size(egui::vec2(12.0, 12.0), egui::Sense::click());
+                        list_errors = label.clicked() || lamp.clicked();
                         match light {
                             Some(c) => ui.painter().circle_filled(r.center(), 5.0, c),
                             // off: an unlit lamp
@@ -2271,6 +2360,10 @@ impl App {
                     });
                 });
             });
+            if list_errors {
+                self.active = wid;
+                self.menu_pick(&ctx, menus::Pick::Action("window:drcmgr".into()));
+            }
         }
         egui::CentralPanel::default()
             .frame(egui::Frame::NONE)
@@ -2325,6 +2418,10 @@ impl App {
                         egui::Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(1.0, 1.0)),
                         egui::Color32::WHITE,
                     );
+                }
+                if let Some(b) = v.tool_box {
+                    let p = ui.painter().with_clip_rect(rect);
+                    self.box_style.draw(&p, rect.min, ppp, b);
                 }
             });
     }
@@ -2401,7 +2498,7 @@ impl App {
                 .map(|r| r.result.trim().to_string())
                 .unwrap_or_default();
             let t = format!("rMagic — {cell}");
-            // caption, box, DRC state and count (tkreplace.tcl ::rmg::status)
+            // caption, box, DRC state, count and number of checks (tkreplace.tcl ::rmg::status)
             let st: Vec<String> = self
                 .magic
                 .eval("join [::rmg::status] \x1f")
@@ -2409,7 +2506,11 @@ impl App {
                 .filter(|r| r.ok())
                 .map(|r| r.result.split('\x1f').map(String::from).collect())
                 .unwrap_or_default();
-            if let [cap, bx, state, count] = st.as_slice() {
+            if let [cap, bx, state, count, gen] = st.as_slice() {
+                if wid == active {
+                    let drc = &mut self.managers.drc;
+                    drc.follow(&self.magic, wid, &cell, gen, state == "busy");
+                }
                 self.drc = (state.clone(), count.parse().unwrap_or(0));
                 // also when a script or the console switched it
                 self.checks.insert("Auto DRC".into(), state != "off");
@@ -2488,6 +2589,7 @@ impl eframe::App for App {
         self.gencell_window(&ctx);
         self.tool_windows(&ctx);
         self.keybind_window(&ctx);
+        self.boxstyle_window(&ctx);
         self.mcp_window(&ctx);
         self.view3d_window(&ctx);
         self.about_window(&ctx);
