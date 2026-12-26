@@ -1,0 +1,51 @@
+<HTML>
+<HEAD>
+  <STYLE type="text/css">
+    H1 {color: black }
+    H2 {color: maroon }
+    H3 {color: #007090 }
+    A.head:link {color: #0060a0 }
+    A.head:visited {color: #3040c0 }
+    A.head:active {color: white }
+    A.head:hover {color: yellow }
+    A.red:link {color: red }
+    A.red:visited {color: maroon }
+    A.red:active {color: yellow }
+  </STYLE>
+</HEAD>
+<TITLE>Magic-8.3 Command Reference</TITLE>
+<BODY BACKGROUND=graphics/blpaper.gif>
+<H1> <IMG SRC=graphics/magic_title8_3.png ALT="Magic VLSI Layout Tool Version 8.3">
+     <IMG SRC=graphics/magic_OGL_sm.gif ALIGN="top" ALT="*"> </H1>
+
+<H2>waves</H2>
+<HR>
+Open the latest simulation in rSVsim's waveform window
+<HR>
+
+<H3>Usage:</H3>
+   <BLOCKQUOTE>
+      <B>waves</B> [<I>signal</I> ...] <BR><BR>
+      <BLOCKQUOTE>
+         signals to show at once, for example <B>v(out)</B>.
+      </BLOCKQUOTE>
+   </BLOCKQUOTE>
+
+<H3>Summary:</H3>
+   <BLOCKQUOTE>
+      Opens the result of the last <B>simulate</B> in rSVsim's waveform window, where the
+      other signals can be added, measured and compared.
+   </BLOCKQUOTE>
+
+<H3>Implementation Notes:</H3>
+   <BLOCKQUOTE>
+      <B>waves</B> is part of rMagic, not of Magic (<I>magic/tcl/rsvsim.tcl</I>).
+   </BLOCKQUOTE>
+
+<H3>See Also:</H3>
+   <BLOCKQUOTE>
+      <A HREF=simulate.html><B>simulate</B></A>, <A HREF=simplot.html><B>simplot</B></A>, <A HREF=rsvsim.html><B>rsvsim</B></A>
+   </BLOCKQUOTE>
+
+</BODY>
+</HTML>

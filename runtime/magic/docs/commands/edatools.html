@@ -1,0 +1,65 @@
+<HTML>
+<HEAD>
+  <STYLE type="text/css">
+    H1 {color: black }
+    H2 {color: maroon }
+    H3 {color: #007090 }
+    A.head:link {color: #0060a0 }
+    A.head:visited {color: #3040c0 }
+    A.head:active {color: white }
+    A.head:hover {color: yellow }
+    A.red:link {color: red }
+    A.red:visited {color: maroon }
+    A.red:active {color: yellow }
+  </STYLE>
+</HEAD>
+<TITLE>Magic-8.3 Command Reference</TITLE>
+<BODY BACKGROUND=graphics/blpaper.gif>
+<H1> <IMG SRC=graphics/magic_title8_3.png ALT="Magic VLSI Layout Tool Version 8.3">
+     <IMG SRC=graphics/magic_OGL_sm.gif ALIGN="top" ALT="*"> </H1>
+
+<H2>edatools</H2>
+<HR>
+Where IRSIM and Netgen are: programs or a Docker image
+<HR>
+
+<H3>Usage:</H3>
+   <BLOCKQUOTE>
+      <B>edatools</B>
+      <BLOCKQUOTE>
+         show the settings.
+      </BLOCKQUOTE>
+      <BR><BR>
+      <B>edatools docker</B> <I>image</I>
+      <BLOCKQUOTE>
+         use a Docker image that has both programs.
+      </BLOCKQUOTE>
+      <BR><BR>
+      <B>edatools irsim</B>|<B>netgen</B> <I>program</I>
+      <BLOCKQUOTE>
+         use this program, or <B>docker:</B><I>image</I>. <B>default</B> forgets the setting.
+      </BLOCKQUOTE>
+   </BLOCKQUOTE>
+
+<H3>Summary:</H3>
+   <BLOCKQUOTE>
+      The settings are kept in <I>~/.rmagic/edatools.tcl</I>. A <I>.magicrc</I> can set them too: <P>
+      <PRE>set DOCKER_IMAGE ghcr.io/galaxygroot/asic-tools
+set IRSIM  D:/tools/irsim/irsim.exe
+set DOCKER podman</PRE> <P>
+      Without a setting, <B>irsim</B> and <B>netgen</B> are looked for on the search path. With
+      Docker, the container sees only the folder with the netlists and has no network.
+   </BLOCKQUOTE>
+
+<H3>Implementation Notes:</H3>
+   <BLOCKQUOTE>
+      <B>edatools</B> is part of rMagic, not of Magic (<I>magic/tcl/edatools.tcl</I>).
+   </BLOCKQUOTE>
+
+<H3>See Also:</H3>
+   <BLOCKQUOTE>
+      <A HREF=irsim.html><B>irsim</B></A>, <A HREF=lvs.html><B>lvs</B></A>, <A HREF=rsvsim.html><B>rsvsim</B></A>
+   </BLOCKQUOTE>
+
+</BODY>
+</HTML>

@@ -331,6 +331,12 @@ if {[lsearch [info commands] tcl_grid] < 0} {catch {rename grid tcl_grid}}
 namespace eval magic namespace export *
 pushnamespace magic
 
+# rMagic: the commands for rSVsim, IRSIM and Netgen. Read before the startup files, which
+# can set where the programs are.
+
+source ${CAD_ROOT}/magic/tcl/rsvsim.tcl
+source ${CAD_ROOT}/magic/tcl/edatools.tcl
+
 #----------------------------------------------------------------------
 # Read system startup files (mostly macro definitions)
 # Read user startup file, if any

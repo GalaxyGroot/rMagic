@@ -1,0 +1,53 @@
+<HTML>
+<HEAD>
+  <STYLE type="text/css">
+    H1 {color: black }
+    H2 {color: maroon }
+    H3 {color: #007090 }
+    A.head:link {color: #0060a0 }
+    A.head:visited {color: #3040c0 }
+    A.head:active {color: white }
+    A.head:hover {color: yellow }
+    A.red:link {color: red }
+    A.red:visited {color: maroon }
+    A.red:active {color: yellow }
+  </STYLE>
+</HEAD>
+<TITLE>Magic-8.3 Command Reference</TITLE>
+<BODY BACKGROUND=graphics/blpaper.gif>
+<H1> <IMG SRC=graphics/magic_title8_3.png ALT="Magic VLSI Layout Tool Version 8.3">
+     <IMG SRC=graphics/magic_OGL_sm.gif ALIGN="top" ALT="*"> </H1>
+
+<H2>simplot</H2>
+<HR>
+Plot signals of the latest simulation to a file
+<HR>
+
+<H3>Usage:</H3>
+   <BLOCKQUOTE>
+      <B>simplot</B> <I>signal</I> ... [<B>-o</B> <I>file</I>] [<B>--open</B>] <BR><BR>
+      <BLOCKQUOTE>
+         signals such as <B>v(out)</B>. The ending of <I>file</I> picks the format: .svg, .pdf, .png or .html (default: plot.svg). <B>--open</B> shows the file.
+      </BLOCKQUOTE>
+   </BLOCKQUOTE>
+
+<H3>Summary:</H3>
+   <BLOCKQUOTE>
+      Plots the result of the last <B>simulate</B>, for example <P>
+      <PRE>simplot v(in) v(out) -o inverter.png</PRE> <P>
+      Every option of <B>rsvsim plot</B> can be used. Magic's own command <B>plot</B> is
+      something else: it prints the layout.
+   </BLOCKQUOTE>
+
+<H3>Implementation Notes:</H3>
+   <BLOCKQUOTE>
+      <B>simplot</B> is part of rMagic, not of Magic (<I>magic/tcl/rsvsim.tcl</I>).
+   </BLOCKQUOTE>
+
+<H3>See Also:</H3>
+   <BLOCKQUOTE>
+      <A HREF=simulate.html><B>simulate</B></A>, <A HREF=waves.html><B>waves</B></A>, <A HREF=rsvsim.html><B>rsvsim</B></A>
+   </BLOCKQUOTE>
+
+</BODY>
+</HTML>

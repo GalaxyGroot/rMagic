@@ -93,7 +93,7 @@ cells in C Magic, and rMagic's GUI makes them work.
 - **Find Command:** search Magic's commands by name or by what they do. Put one in the console
   or open its full page.
 - **Tutorials:** Magic's own, as PDFs. They were written for Magic 7. The simulation tutorials
-  need the separate program IRSIM, and the Scheme commands do not work in rMagic.
+  need the separate program IRSIM (see below), and the Scheme commands do not work in rMagic.
 - **Open Practice Cell:** the cells the tutorials use. rMagic opens your copy in
   `~/.rmagic/practice`; delete a file there to get the original back.
 
@@ -152,6 +152,53 @@ Drc ▸ DRC Error List (Alt+Shift+D, or a click on the light) lists every error 
 your changes. Click an error, or press Next and Previous, to zoom to it with the box around it. The
 area of a width error is the space that the shape lacks, so it lies beside the shape. A shape that
 is too narrow both ways counts as two errors.
+
+## Simulation with rSVsim
+
+[rSVsim](https://github.com/GalaxyGroot/rSVsim) is a separate program that runs ngspice and shows
+waveforms. With rSVsim and ngspice installed, the console (and any script) has four commands:
+
+| Command | What it does |
+|---|---|
+| `simulate tb.cir` | extracts the layout to `<cell>.spice` beside `tb.cir`, then runs `tb.cir` with ngspice |
+| `simplot v(in) v(out) -o out.png` | plots the result to a file (SVG, PDF, PNG, HTML) |
+| `waves v(in) v(out)` | opens the result in rSVsim's waveform window |
+| `rsvsim <arguments>` | any other rSVsim command |
+
+`tb.cir` holds what the layout does not: `.include <cell>.spice`, the transistor models, the
+supplies, the inputs and the analysis. Labels in the layout are the names in the circuit. Help ▸
+Find Command has an example under `simulate`. (`plot` is Magic's own command: it prints the
+layout.)
+
+rSVsim is found on PATH. For another place, put this in your `.magicrc`:
+
+```tcl
+set RSVSIM D:/tools/rsvsim/rsvsim.exe
+```
+
+## IRSIM and LVS
+
+Two more programs work with the layout: IRSIM, a quick switch-level simulator, and Netgen, which
+compares the layout with a schematic (LVS). They can be programs on your computer or in a Docker
+image, and rMagic contains neither:
+
+```sh
+docker pull ghcr.io/galaxygroot/asic-tools
+```
+
+```tcl
+edatools docker ghcr.io/galaxygroot/asic-tools   ;# has both; remembered
+edatools irsim D:/tools/irsim.exe   ;# or a program
+```
+
+| Command | What it does |
+|---|---|
+| `irsim start` | extracts the layout and starts IRSIM; then `irsim h in`, `irsim s`, `irsim d out`, ... |
+| `watchnode out` | shows the value on the layout, at the box (`watchtime`: the time) |
+| `irsim quit` | ends the simulation |
+| `lvs inv.spice` | compares the layout with `.subckt inv` of `inv.spice`: circuits, pins and device sizes |
+
+For a PDK, give its own files: `irsim start <pdk>/....prm`, `lvs inv.spice <pdk>/..._setup.tcl`.
 
 ## Light and dark windows
 

@@ -1,0 +1,55 @@
+<HTML>
+<HEAD>
+  <STYLE type="text/css">
+    H1 {color: black }
+    H2 {color: maroon }
+    H3 {color: #007090 }
+    A.head:link {color: #0060a0 }
+    A.head:visited {color: #3040c0 }
+    A.head:active {color: white }
+    A.head:hover {color: yellow }
+    A.red:link {color: red }
+    A.red:visited {color: maroon }
+    A.red:active {color: yellow }
+  </STYLE>
+</HEAD>
+<TITLE>Magic-8.3 Command Reference</TITLE>
+<BODY BACKGROUND=graphics/blpaper.gif>
+<H1> <IMG SRC=graphics/magic_title8_3.png ALT="Magic VLSI Layout Tool Version 8.3">
+     <IMG SRC=graphics/magic_OGL_sm.gif ALIGN="top" ALT="*"> </H1>
+
+<H2>lvs</H2>
+<HR>
+Compare the layout with a schematic, with Netgen
+<HR>
+
+<H3>Usage:</H3>
+   <BLOCKQUOTE>
+      <B>lvs</B> <I>schematic</I>.spice [<I>setup</I>]
+      <BLOCKQUOTE>
+         <I>schematic</I>.spice must have a <I>.subckt</I> with the name of the cell in the window. <I>setup</I> is a Netgen setup file, such as a PDK's.
+      </BLOCKQUOTE>
+   </BLOCKQUOTE>
+
+<H3>Summary:</H3>
+   <BLOCKQUOTE>
+      The layout's netlist is written to <I>cell</I>_layout.spice beside the schematic, and Netgen's
+      report to <I>cell</I>_lvs.txt. The console says whether the circuits, the pins and the device
+      sizes match. The command returns <B>match</B> or <B>mismatch</B>. <P>
+      Labels with the names of the schematic's pins count as pins, also if they are not ports.
+      Without a setup file, <B>NETGEN_SETUP</B> is used if set, else a simple one for the
+      devices nfet, pfet, nmos and pmos. Netgen is a separate program: see <B>edatools</B>.
+   </BLOCKQUOTE>
+
+<H3>Implementation Notes:</H3>
+   <BLOCKQUOTE>
+      <B>lvs</B> is part of rMagic, not of Magic (<I>magic/tcl/edatools.tcl</I>).
+   </BLOCKQUOTE>
+
+<H3>See Also:</H3>
+   <BLOCKQUOTE>
+      <A HREF=edatools.html><B>edatools</B></A>, <A HREF=port.html><B>port</B></A>, <A HREF=ext2spice.html><B>ext2spice</B></A>
+   </BLOCKQUOTE>
+
+</BODY>
+</HTML>

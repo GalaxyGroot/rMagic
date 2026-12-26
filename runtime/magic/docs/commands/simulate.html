@@ -1,0 +1,66 @@
+<HTML>
+<HEAD>
+  <STYLE type="text/css">
+    H1 {color: black }
+    H2 {color: maroon }
+    H3 {color: #007090 }
+    A.head:link {color: #0060a0 }
+    A.head:visited {color: #3040c0 }
+    A.head:active {color: white }
+    A.head:hover {color: yellow }
+    A.red:link {color: red }
+    A.red:visited {color: maroon }
+    A.red:active {color: yellow }
+  </STYLE>
+</HEAD>
+<TITLE>Magic-8.3 Command Reference</TITLE>
+<BODY BACKGROUND=graphics/blpaper.gif>
+<H1> <IMG SRC=graphics/magic_title8_3.png ALT="Magic VLSI Layout Tool Version 8.3">
+     <IMG SRC=graphics/magic_OGL_sm.gif ALIGN="top" ALT="*"> </H1>
+
+<H2>simulate</H2>
+<HR>
+Simulate the layout with ngspice, through rSVsim
+<HR>
+
+<H3>Usage:</H3>
+   <BLOCKQUOTE>
+      <B>simulate</B> <I>circuit</I> <BR><BR>
+      <BLOCKQUOTE>
+         the test circuit, a SPICE file (<I>.cir</I>, <I>.sp</I>, <I>.spice</I>).
+      </BLOCKQUOTE>
+   </BLOCKQUOTE>
+
+<H3>Summary:</H3>
+   <BLOCKQUOTE>
+      The cell in the window is extracted and its netlist written to
+      <I>cell</I>.spice beside the test circuit. Then rSVsim runs the test circuit with
+      ngspice. The test circuit holds the transistor models, the supplies, the inputs
+      and the analysis, and includes the netlist: <P>
+      <PRE>* inverter test
+.include inv.spice
+.model nfet nmos (level=1 vto=0.8 kp=50u tox=20n)
+.model pfet pmos (level=1 vto=-0.9 kp=18u tox=20n)
+Vdd Vdd 0 5
+Vin in 0 PULSE(0 5 2n 0.2n 0.2n 8n 20n)
+.tran 0.05n 40n
+.end</PRE> <P>
+      The labels in the layout are the names in the circuit. A cell with ports becomes a
+      <I>.subckt</I>, to be used with an <I>X</I> line. The netlist follows the
+      <B>ext2spice</B> settings. A file <I>cell</I>.spice that Magic did not write is
+      never replaced. The result, <I>circuit</I>.raw, is used by <B>simplot</B> and
+      <B>waves</B>. rSVsim and ngspice must be installed (see <B>rsvsim</B>).
+   </BLOCKQUOTE>
+
+<H3>Implementation Notes:</H3>
+   <BLOCKQUOTE>
+      <B>simulate</B> is part of rMagic, not of Magic (<I>magic/tcl/rsvsim.tcl</I>).
+   </BLOCKQUOTE>
+
+<H3>See Also:</H3>
+   <BLOCKQUOTE>
+      <A HREF=simplot.html><B>simplot</B></A>, <A HREF=waves.html><B>waves</B></A>, <A HREF=rsvsim.html><B>rsvsim</B></A>, <A HREF=extract.html><B>extract</B></A>, <A HREF=ext2spice.html><B>ext2spice</B></A>
+   </BLOCKQUOTE>
+
+</BODY>
+</HTML>

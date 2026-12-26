@@ -20,59 +20,52 @@
 
 <H2>irsim</H2>
 <HR>
-Invoke the <B>irsim</B> switch-level digital simulator.
+Simulate the layout with IRSIM, a quick switch-level simulator
 <HR>
 
 <H3>Usage:</H3>
    <BLOCKQUOTE>
-      <B>irsim</B> [<I>args</I>] <BR><BR>
+      <B>irsim start</B> [<I>parameters</I>] [<I>circuit</I>]
       <BLOCKQUOTE>
-         where <I>args</I> are any arguments to be passed to the <B>irsim</B>
-	 program as they would from the command line.  See the <B>irsim</B>
-	 documentation for an explanation of its valid command-line
-	 arguments.
+         extract the cell in the window and start IRSIM with it. <I>parameters</I> is a technology file such as <B>scmos100.prm</B> (the default) or a PDK's; <I>circuit</I> is a <I>.sim</I> file to use instead of the layout.
+      </BLOCKQUOTE>
+      <BR><BR>
+      <B>irsim</B> <I>command</I>
+      <BLOCKQUOTE>
+         any IRSIM command.
+      </BLOCKQUOTE>
+      <BR><BR>
+      <B>irsim quit</B>
+      <BLOCKQUOTE>
+         end the simulation.
       </BLOCKQUOTE>
    </BLOCKQUOTE>
 
 <H3>Summary:</H3>
    <BLOCKQUOTE>
-      The <B>irsim</B> command starts the <B>irsim</B> simulator.  While
-      previous versions of magic did this by forking the <B>irsim</B>
-      process, Tcl-based <B>magic</B> can load the Tcl-based <B>irsim</B>
-      as a package directly into the interpreter.  Commands for <B>irsim</B>
-      are added to the Tcl namespace and are available directly from the the
-      <B>magic</B> command line. <P>
-
-      As a Tcl script, the <B>irsim</B> command attempts to set up the
-      simulation arguments to ensure proper startup.  It also checks for
-      a valid <TT>.sim</TT> file matching the layout, and generates one
-      if it does not already exist. <P>
-
-      A number of commands are available for viewing signal values directly
-      on the layout.  For a complete description of these commands and
-      the Tcl-based <B>irsim</B> simulation environment, see the documentation
-      on <B>irsim</B>. <P>
+      IRSIM treats transistors as switches with a resistance: much faster than SPICE, for digital
+      circuits. rMagic switches on the usual supply names (Vdd, GND, VPWR, ...). Common commands: <P>
+      <PRE>irsim h reset          a node to 1  (l: to 0, x: no longer driven)
+irsim s                simulate one step
+irsim d out            show a node
+irsim vector q q3 q2 q1 q0
+irsim clock clk 0 1    define a clock
+irsim c                one clock cycle
+irsim ?                all commands</PRE> <P>
+      IRSIM is a separate program, on this computer or in a Docker image: see <B>edatools</B>. The
+      netlist is <I>cell</I>.sim in the current folder. A command without an answer for 120
+      seconds is stopped; <B>set IRSIM_TIMEOUT</B> <I>seconds</I> changes that.
    </BLOCKQUOTE>
 
 <H3>Implementation Notes:</H3>
    <BLOCKQUOTE>
-      <B>irsim</B> is implemented as a Tcl procedure that loads the Tcl-package
-      based version of <B>irsim</B>, then executes its startup procedure.  The
-      <B>irsim</B> Tcl package itself is compiled and installed separately
-      from <B>magic</B>.
+      <B>irsim</B> is part of rMagic, not of Magic (<I>magic/tcl/edatools.tcl</I>).
    </BLOCKQUOTE>
 
 <H3>See Also:</H3>
    <BLOCKQUOTE>
-      <A HREF=ext2sim.html><B>ext2sim</B></A> <BR>
+      <A HREF=watchnode.html><B>watchnode</B></A>, <A HREF=edatools.html><B>edatools</B></A>, <A HREF=simulate.html><B>simulate</B></A>
    </BLOCKQUOTE>
 
-<P><IMG SRC=graphics/line1.gif><P>
-<TABLE BORDER=0>
-  <TR>
-    <TD> <A HREF=commands.html>Return to command index</A>
-  </TR>
-</TABLE>
-<P><I>Last updated:</I> March 7, 2020 at 1:06pm <P>
 </BODY>
 </HTML>

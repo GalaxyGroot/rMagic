@@ -1,0 +1,56 @@
+<HTML>
+<HEAD>
+  <STYLE type="text/css">
+    H1 {color: black }
+    H2 {color: maroon }
+    H3 {color: #007090 }
+    A.head:link {color: #0060a0 }
+    A.head:visited {color: #3040c0 }
+    A.head:active {color: white }
+    A.head:hover {color: yellow }
+    A.red:link {color: red }
+    A.red:visited {color: maroon }
+    A.red:active {color: yellow }
+  </STYLE>
+</HEAD>
+<TITLE>Magic-8.3 Command Reference</TITLE>
+<BODY BACKGROUND=graphics/blpaper.gif>
+<H1> <IMG SRC=graphics/magic_title8_3.png ALT="Magic VLSI Layout Tool Version 8.3">
+     <IMG SRC=graphics/magic_OGL_sm.gif ALIGN="top" ALT="*"> </H1>
+
+<H2>rsvsim</H2>
+<HR>
+Run the simulator rSVsim
+<HR>
+
+<H3>Usage:</H3>
+   <BLOCKQUOTE>
+      <B>rsvsim</B> <I>arguments</I> <BR><BR>
+      <BLOCKQUOTE>
+         any command of the separate program rSVsim, for example <B>rsvsim --help</B>, <B>rsvsim spice rc.cir</B> or <B>rsvsim doctor</B>.
+      </BLOCKQUOTE>
+   </BLOCKQUOTE>
+
+<H3>Summary:</H3>
+   <BLOCKQUOTE>
+      rSVsim is a separate program for simulation and waveforms: ngspice circuits,
+      Verilog and SystemVerilog. rMagic uses the program named by the Tcl variable
+      <B>RSVSIM</B>, else the environment variable <B>RSVSIM</B>, else the one on the
+      search path. To set it, put this in your <B>.magicrc</B>: <P>
+      <PRE>set RSVSIM D:/tools/rsvsim/rsvsim.exe</PRE> <P>
+      In the window the command runs in the background and its output appears in the
+      console. In a script it is waited for, and a failure is a Tcl error.
+   </BLOCKQUOTE>
+
+<H3>Implementation Notes:</H3>
+   <BLOCKQUOTE>
+      <B>rsvsim</B> is part of rMagic, not of Magic (<I>magic/tcl/rsvsim.tcl</I>).
+   </BLOCKQUOTE>
+
+<H3>See Also:</H3>
+   <BLOCKQUOTE>
+      <A HREF=simulate.html><B>simulate</B></A>, <A HREF=simplot.html><B>simplot</B></A>, <A HREF=waves.html><B>waves</B></A>
+   </BLOCKQUOTE>
+
+</BODY>
+</HTML>
