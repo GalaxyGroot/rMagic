@@ -106,9 +106,23 @@ impl FileDialog {
         }
     }
 
+    /// The path field holds something not used yet (typed or pasted without Enter).
+    fn path_edited(&self) -> bool {
+        !self.path.trim().is_empty() && self.path != self.dir.to_string_lossy()
+    }
+
+    /// Whether Open / Save has something to work with.
+    fn ready(&self) -> bool {
+        !self.name.trim().is_empty() || self.path_edited()
+    }
+
     /// Open / Save, or Enter in the name field: a folder's name opens that folder.
     fn confirm(&mut self) -> Outcome {
-        let name = self.name.trim().to_string();
+        if self.path_edited() {
+            self.name.clear();
+            self.typed_path(); // fills the name if it is a file
+        }
+        let name = unquoted(&self.name).to_string();
         if name.is_empty() {
             return Outcome::Open;
         }
@@ -196,6 +210,7 @@ impl FileDialog {
                 self.go(self.dir.join(&e.name));
             } else {
                 self.name = e.name;
+                self.path = self.dir.to_string_lossy().into_owned(); // not a half-typed one
                 if double {
                     out = self.confirm();
                 }
@@ -223,8 +238,11 @@ impl FileDialog {
         });
         ui.horizontal(|ui| {
             let verb = if self.kind.saving() { "Save" } else { "Open" };
-            let named = !self.name.trim().is_empty();
-            if ui.add_enabled(named, egui::Button::new(verb)).clicked() || enter {
+            if ui
+                .add_enabled(self.ready(), egui::Button::new(verb))
+                .clicked()
+                || enter
+            {
                 out = self.confirm();
             }
             if ui.button("Cancel").clicked() {
@@ -342,10 +360,15 @@ fn summary(entries: &[Entry], ext: &[&str]) -> String {
     t
 }
 
+/// Without the quotes of a path copied in the Windows Explorer ("Copy as path").
+fn unquoted(text: &str) -> &str {
+    text.trim().trim_matches('"').trim()
+}
+
 /// What the text of the path field means, from the shown folder `dir`: `~`, quotes (as
 /// pasted from the Windows Explorer) and `D:` are understood.
 fn typed(dir: &Path, text: &str) -> Typed {
-    let text = text.trim().trim_matches('"');
+    let text = unquoted(text);
     if text.is_empty() {
         return Typed::Missing;
     }
@@ -432,6 +455,38 @@ mod tests {
         assert_eq!(f.dir, d.join("cells"));
         f.name = "new".into();
         assert!(matches!(f.confirm(), Outcome::Run(t) if t.starts_with("load {")));
+        std::fs::remove_dir_all(d).unwrap();
+    }
+
+    #[test]
+    fn a_pasted_path_works_in_both_fields() {
+        let d = folder("pasted");
+        let file = d.join("b.mag");
+        let quoted = format!("\"{}\"", file.display()); // Explorer's "Copy as path"
+        let want = FileKind::OpenMag.tcl(&file);
+        let run = |o: Outcome| match o {
+            Outcome::Run(t) => t,
+            _ => String::new(),
+        };
+        // in the name field
+        let mut f = FileDialog::new(FileKind::OpenMag, d.join("Lib"));
+        f.name = quoted.clone();
+        assert_eq!(run(f.confirm()), want);
+        // in the path field, then Open without Enter
+        let mut f = FileDialog::new(FileKind::OpenMag, d.join("Lib"));
+        assert!(!f.ready());
+        f.path = quoted;
+        assert!(f.ready());
+        assert_eq!(run(f.confirm()), want);
+        // a folder is shown first, even if a name was there
+        let mut f = FileDialog::new(FileKind::OpenMag, d.join("Lib"));
+        f.name = "b.mag".into();
+        f.path = d.to_string_lossy().into_owned();
+        assert!(matches!(f.confirm(), Outcome::Open));
+        assert_eq!(f.dir, d);
+        // a wrong path loads nothing
+        f.path = "no such folder".into();
+        assert!(matches!(f.confirm(), Outcome::Open) && !f.error.is_empty());
         std::fs::remove_dir_all(d).unwrap();
     }
 
