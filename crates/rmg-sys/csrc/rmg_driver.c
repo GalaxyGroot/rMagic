@@ -10,6 +10,10 @@
  * Rust sees plain types (Rect = 4 ints, Point = 2 ints, windows as opaque pointers plus
  * an id). With no table registered every hook does nothing, like the NULL driver.
  */
+/* clang (macOS) refuses calls of undeclared functions, and gcc cuts the pointers they return:
+ * make gcc refuse them too, although Magic's own code needs it to be lenient (build.rs) */
+#pragma GCC diagnostic error "-Wimplicit-function-declaration"
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <math.h>
@@ -25,6 +29,9 @@
 #include "graphics/glyphs.h"
 #include "textio/textio.h"
 #include "dbwind/dbwind.h"
+
+/* no header of Magic declares it (dbwind/DBWdisplay.c) */
+extern void DBWredisplay(MagWindow *w, Rect *rootArea, Rect *clipArea);
 
 /* GR_LOCK_SCREEN ((MagWindow *) -1) locks the whole screen, not a window */
 #define IS_WIN(w) ((w) != NULL && (w) != (void *)GR_LOCK_SCREEN)
