@@ -156,6 +156,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
         replay: replay_from_env(),
         drc: (String::from("idle"), 0),
         cursor_text: None,
+        last_input: None,
         status_dirty: true,
         canvas: None,
         menus: menus::load(),
@@ -336,6 +337,8 @@ struct App {
     drc: (String, u32),
     /// pointer position text over a layout window (wrapper.tcl cursorview): window, pixel, text
     cursor_text: Option<(i32, (i32, i32), String)>,
+    /// where the last click, key or wheel tick in a layout window was: window, pixel
+    last_input: Option<(i32, (i32, i32))>,
     /// read the status bar again next frame (after input)
     status_dirty: bool,
     /// RMG_UI_EVENTS: an input replay script running (GUI checks)
@@ -545,8 +548,13 @@ impl App {
                 }
             }
         }
-        if !presses.is_empty() || !ticks.is_empty() {
+        if let Some(at) = presses
+            .last()
+            .map(|p| p.1)
+            .or_else(|| ticks.last().map(|t| t.2))
+        {
             self.status_dirty = true;
+            self.last_input = Some((wid, at));
         }
         // tell Magic input is waiting, so it can cut a long redisplay short (EventPending)
         if !ticks.is_empty() || !presses.is_empty() {
@@ -2483,6 +2491,22 @@ impl App {
         self.palette.build(&self.magic, ctx);
     }
 
+    /// The pointer in layout window `wid` (pixels, y up): where it is now, else where the
+    /// window last got a click or key, else the middle.
+    fn pointer_in(&self, wid: i32) -> (i32, i32) {
+        self.cursor_text
+            .as_ref()
+            .map(|c| (c.0, c.1))
+            .into_iter()
+            .chain(self.last_input)
+            .find(|(w, _)| *w == wid)
+            .map(|(_, at)| at)
+            .unwrap_or_else(|| {
+                let (w, h) = self.sizes.get(&wid).copied().unwrap_or((2, 2));
+                (w / 2, h / 2)
+            })
+    }
+
     fn update_titles(&mut self) {
         let wids: Vec<i32> = std::iter::once(&self.main)
             .chain(self.extra.iter())
@@ -2530,10 +2554,10 @@ impl App {
                 v.title = t;
             }
         }
-        let (w, h) = self.sizes.get(&active).copied().unwrap_or((2, 2));
-        let _ = self
-            .magic
-            .run(move || rmg_driver::set_point(active, w / 2, h / 2));
+        // leave Magic's pointer where the user's is, for commands typed in the console that
+        // look under it (`erase $`, `select`)
+        let (x, y) = self.pointer_in(active);
+        let _ = self.magic.run(move || rmg_driver::set_point(active, x, y));
     }
 }
 
