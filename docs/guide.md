@@ -219,6 +219,10 @@ default). rMagic remembers the choice. The layout keeps the colours of its techn
 The menus show the key of each option. Magic's own keys are kept (`u` is Edit ▸ Undo);
 rMagic adds keys for the options that had none, such as Ctrl+O for File ▸ Open.
 
+Esc in the layout ends what the tool is doing and goes back to the box tool: it stops a wire
+at the last corner, and puts back what the pick tool was moving. After `:` it erases the
+command. It does not stop a command that is running.
+
 Options ▸ Key Bindings has two lists:
 
 - **Menu options:** every option with its keys. Add a key by pressing it, click a key to

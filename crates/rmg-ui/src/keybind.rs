@@ -95,6 +95,9 @@ fn key_order(k: &str) -> (u8, String, String) {
 pub fn pretty(key: &str) -> String {
     let mut out = String::new();
     let mut k = key;
+    if k == "^[" {
+        return "Esc".into();
+    }
     if let Some(c) = k.strip_prefix('^').filter(|c| !c.is_empty()) {
         return format!("Ctrl+{c}");
     }
@@ -1225,6 +1228,7 @@ mod tests {
             ("XK_u", "u"),
             ("XK_question", "?"),
             ("^", "^"),
+            ("^[", "Esc"),
             ("Shift_XK_Pointer_Button1", "Shift+Button1"),
         ] {
             assert_eq!(pretty(k), want);

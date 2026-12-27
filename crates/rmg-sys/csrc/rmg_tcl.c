@@ -8,6 +8,7 @@
  * magic.tcl as the startup ("rc") file and batch_mode set.
  */
 #include <stdatomic.h>
+#include <stdint.h>
 #include <tcl.h>
 #include "tcltk/tcldir.h"
 
@@ -119,6 +120,40 @@ rmg_drc_requeue(void)
     }
 }
 
+/* ::rmg::undo_mark: the current place in Magic's undo list. ::rmg::undo_after MARK: 1 if
+ * commands were recorded after that place and are not undone, so that `undo` leads back to
+ * it (Escape puts back what the pick tool took out of the layout). From utils/undo.c: */
+extern void *undoLogCur;
+extern void *undoGetBack(void *event);
+
+static int
+rmg_undo_mark(void *data, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+{
+    (void) data;
+    if (objc != 1) { Tcl_WrongNumArgs(interp, 1, objv, ""); return TCL_ERROR; }
+    Tcl_SetObjResult(interp, Tcl_NewWideIntObj((Tcl_WideInt) (intptr_t) undoLogCur));
+    return TCL_OK;
+}
+
+static int
+rmg_undo_after(void *data, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+{
+    Tcl_WideInt mark;
+    void *e = undoLogCur;
+
+    (void) data;
+    if (objc != 2) { Tcl_WrongNumArgs(interp, 1, objv, "mark"); return TCL_ERROR; }
+    if (Tcl_GetWideIntFromObj(interp, objv[1], &mark) != TCL_OK) return TCL_ERROR;
+    /* the mark is only compared: its event may be gone */
+    if ((Tcl_WideInt) (intptr_t) e == mark) {
+        Tcl_SetObjResult(interp, Tcl_NewWideIntObj(0));
+        return TCL_OK;
+    }
+    while (e != NULL && (Tcl_WideInt) (intptr_t) e != mark) e = undoGetBack(e);
+    Tcl_SetObjResult(interp, Tcl_NewWideIntObj((Tcl_WideInt) (intptr_t) e == mark));
+    return TCL_OK;
+}
+
 /* Create the interpreter, set argv/argc/argv0 like Tcl_Main does, run rmg_AppInit and
  * then `prelude` (if not NULL), then magic.tcl (Magic's start-up). Returns the interpreter, or NULL with *err set to a
  * message (static or Tcl-owned; valid until the next call). */
@@ -135,6 +170,8 @@ rmg_tcl_create(int argc, char **argv, const char *prelude, const char **err)
     interp = Tcl_CreateInterp();
     if (interp == NULL) { *err = "Tcl_CreateInterp failed"; return NULL; }
     Tcl_CreateEventSource(rmg_break_setup, rmg_break_check, NULL);
+    Tcl_CreateObjCommand(interp, "::rmg::undo_mark", rmg_undo_mark, NULL, NULL);
+    Tcl_CreateObjCommand(interp, "::rmg::undo_after", rmg_undo_after, NULL, NULL);
     list = Tcl_NewListObj(0, NULL);
     for (i = 1; i < argc; i++)
         Tcl_ListObjAppendElement(NULL, list, Tcl_NewStringObj(argv[i], -1));

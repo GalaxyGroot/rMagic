@@ -801,7 +801,8 @@ impl LibMgr {
                 }
             }
             // libcallback pick: pick tool, place at 0 0, drag it with the pointer
-            // (magic::startselect binds <Motion>; the middle button drops it)
+            // (magic::startselect binds <Motion>; the middle button drops it). Escape takes
+            // the new cell away: no pick_mark, it was not in the layout before
             if ui
                 .button("Pick")
                 .on_hover_text("place, then move with the pointer; middle button drops it")
@@ -809,7 +810,8 @@ impl LibMgr {
             {
                 if let Some(c) = &cell {
                     cmds.push(format!(
-                        "magic::tool pick; getcell {} child 0 0; magic::startselect %W pick",
+                        "magic::tool pick; getcell {} child 0 0; magic::startselect %W pick; \
+                         set ::rmg::pick_mark {{}}",
                         q(c)
                     ));
                 }

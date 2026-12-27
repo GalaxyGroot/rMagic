@@ -400,6 +400,45 @@ proc ::rmg::file_answer {path} {
     }
 }
 
+# ---- Escape in the layout ---------------------------------------------------------------------
+# Ends what the current tool is doing (a wire, a move or copy with the pick tool) and goes
+# back to the box tool. tools.tcl's own cancel only clears the selection: shapes that the
+# pick tool took out of the layout would be lost, so they are put back with undo.
+
+namespace eval ::rmg {
+    variable pick_mark {}  ;# undo list before the pick tool picked something up
+}
+
+# before magic::startselect: the start of a pick, not the drop that ends it or a copy
+proc ::rmg::pick_started {call op} {
+    if {$::Opts(motion) ne {}} return
+    set ::rmg::pick_mark {}
+    if {[lindex $call 2] eq "pick"} { set ::rmg::pick_mark [::rmg::undo_mark] }
+}
+if {[info commands ::magic::startselect] ne {}} {
+    trace add execution ::magic::startselect enter ::rmg::pick_started
+}
+
+proc ::rmg::escape {win} {
+    if {[info exists ::Opts(motion)] && $::Opts(motion) ne {}} {
+        # the window it started in, which may be another than the one with the pointer
+        set w [lindex [::rmg::motion_windows] 0]
+        if {$w ne {}} { set win $w }
+        if {$::Opts(tool) eq "wiring"} {
+            magic::trackwire $win cancel
+        } else {
+            set mark $::rmg::pick_mark
+            set ::rmg::pick_mark {}
+            if {$mark ne {}} {
+                while {[::rmg::undo_after $mark]} { undo }
+            }
+            magic::cancelselect $win
+        }
+    }
+    if {[info exists ::Opts(tool)] && $::Opts(tool) ne "box"} { magic::tool box }
+    return {}
+}
+
 # ---- key bindings (Options ▸ Key Bindings, keybind.rs) --------------------------------------
 # Magic's key bindings are its macros, one set per tool (tools.tcl: box, wiring, nettool,
 # pick). `macro KEY CMD` defines in the current tool's set, so a binding of another tool is
@@ -461,13 +500,18 @@ proc ::rmg::kb_menu_key {key path} { lappend ::rmg::kb_menu_keys $key $path }
 
 # rMagic's keys for menu options, where the key is free
 proc ::rmg::kb_defaults {} {
-    if {[::rmg::kb_tools] eq {}} return
+    # Escape, in every tool
+    if {[::rmg::kb_tools] eq {}} {
+        if {![dict exists [macro list] ^\[]} { macro ^\[ {::rmg::escape %W} }
+        return
+    }
     ::rmg::kb_each [::rmg::kb_tools] {
         # tools.tcl removes these with an empty macro, which ends `macro list` early
         if {$t eq "nettool"} {
             foreach b {Shift_Button1 Shift_Button2 Shift_Button3} { macro $b "#" }
         }
         set have [macro $t list]
+        if {![dict exists $have ^\[]} { macro ^\[ {::rmg::escape %W} }
         foreach {k path} $::rmg::kb_menu_keys {
             if {![dict exists $have $k]} { macro $k [list ::rmg::menu $path] }
         }

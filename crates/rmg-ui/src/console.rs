@@ -11,7 +11,7 @@
 //!   it (Options ▸ Window Command Entry or `:` in the layout shows it again).
 //! - Interactive macros (`:` in the default .magicrc) put their text on the command line
 //!   and focus it, as Magic's Tk driver does; the command then runs with Magic's pointer in
-//!   the window the key was pressed in. Escape returns to the layout.
+//!   the window the key was pressed in. Escape cancels the command and returns to the layout.
 
 use eframe::egui;
 use rmg_core::{Magic, Stream};
@@ -143,6 +143,14 @@ impl Console {
         self.raise = true;
     }
 
+    /// Escape: erase the command being typed, with the lines of one not complete yet.
+    fn cancel(&mut self) {
+        self.line.clear();
+        self.pending.clear();
+        self.hist_pos = None;
+        self.point = None;
+    }
+
     /// Run one complete command: echo it, run it (with the macro's point, if any), log
     /// output and result.
     pub fn run(&mut self, magic: &Magic, cmd: &str) {
@@ -245,7 +253,7 @@ impl Console {
                 self.focus = false;
             }
             if esc {
-                self.point = None;
+                self.cancel();
                 r.surrender_focus();
                 out.leave = true;
             }
@@ -465,6 +473,17 @@ mod tests {
             }
             assert_eq!(clicked, enabled);
         }
+    }
+
+    #[test]
+    fn escape_erases_the_command_being_typed() {
+        let mut c = Console::new(true);
+        c.interactive("paint ", Point { wid: 1, x: 2, y: 3 });
+        c.pending = "foreach i {1 2} {".into();
+        c.hist_pos = Some(0);
+        c.cancel();
+        assert_eq!((c.line.as_str(), c.pending.as_str()), ("", ""));
+        assert_eq!((c.hist_pos, c.point), (None, None));
     }
 
     #[test]
