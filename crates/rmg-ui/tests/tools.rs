@@ -191,4 +191,27 @@ fn wiring_and_pick_tools() {
     );
     lm.apply_sort(&m, wid, rmg_ui::managers::ListSort::Tech);
     assert_eq!(lm.order[..3], ["errors", "labels", "subcell"]);
+
+    // Sort: used = the layers of the open layout and its subcells, following edits
+    q("load rmgchild; box 0 0 20 20; paint polysilicon; label a");
+    q("load rmgused");
+    lm.apply_sort(&m, wid, rmg_ui::managers::ListSort::Used);
+    assert!(lm.order.is_empty(), "{:?}", lm.order);
+    q("box 0 0 20 20; paint metal2; box 40 0 60 20; paint m2contact");
+    lm.refresh(&m, wid);
+    assert_eq!(lm.order, ["metal2", "m2contact"]);
+    q("box 100 0 100 0; getcell rmgchild; select clear");
+    lm.refresh(&m, wid);
+    let mut found = lm.order.clone();
+    found.sort();
+    assert_eq!(
+        found,
+        ["labels", "m2contact", "metal2", "polysilicon", "subcell"]
+    );
+    assert_eq!(lm.state("polysilicon").map(|s| s.1), Some(Some(true)));
+    q("box 0 0 20 20; erase metal2");
+    lm.refresh(&m, wid);
+    assert!(!lm.order.iter().any(|n| n == "metal2"), "{:?}", lm.order);
+    lm.apply_sort(&m, wid, rmg_ui::managers::ListSort::Tech);
+    assert!(lm.order.iter().any(|n| n == "metal2"));
 }

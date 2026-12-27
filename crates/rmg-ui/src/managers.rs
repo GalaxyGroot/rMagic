@@ -11,6 +11,7 @@
 
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::path::{Path, PathBuf};
+use std::time::Instant;
 
 use eframe::egui;
 use rmg_core::Magic;
@@ -1498,6 +1499,9 @@ pub struct LayerMgr {
     scroll_to: Option<usize>,
     /// the order chosen in Sort:
     sort: ListSort,
+    /// the layers in use when last looked up (Sort: used), and when to look again
+    used: Option<Vec<String>>,
+    used_next: Option<Instant>,
     /// frames until the visibility / lock state is read again (it also changes from the
     /// console, keys and the palette)
     refresh_in: u32,
@@ -1515,6 +1519,8 @@ pub enum ListSort {
     ZA,
     /// only the layers on metal planes (with their vias), in Magic's order
     Metal,
+    /// only the layers the open layout uses, with its subcells, in Magic's order
+    Used,
 }
 
 impl ListSort {
@@ -1524,6 +1530,7 @@ impl ListSort {
             ListSort::AZ => "A–Z",
             ListSort::ZA => "Z–A",
             ListSort::Metal => "Metal only",
+            ListSort::Used => "Used in this layout",
         }
     }
 }
@@ -1561,6 +1568,9 @@ pub fn edit_command(name: &str, editable: bool) -> String {
     )
 }
 
+/// Every row of the table, in Magic's order.
+const ALL_LAYERS: &str = "concat {errors labels subcell} [tech layer *]";
+
 /// All / none visible (AV / NV) and editable (AE / NE).
 pub const ALL_VISIBLE: &str = "see *; see labels; see subcell; see errors";
 /// See [`ALL_VISIBLE`].
@@ -1576,6 +1586,7 @@ impl LayerMgr {
         self.order = order;
         self.show = true;
         self.selected = None;
+        self.used = None;
         // reorderToolbar_getToolbarPresets: the variables the presets file defines
         self.presets = tcl_list(
             magic,
@@ -1591,7 +1602,45 @@ impl LayerMgr {
     }
 
     /// Read each layer's plane, visibility in window `wid` and lock state from Magic.
+    /// With Sort: used, look up the layers in use too.
     pub fn refresh(&mut self, magic: &Magic, wid: i32) {
+        self.used_next = None;
+        self.reread(magic, wid);
+    }
+
+    /// Sort: used: look up the layers in use, and change the list if they changed (the
+    /// rows the user moved or removed stay so until then).
+    fn find_used(&mut self, magic: &Magic, wid: i32) {
+        let start = Instant::now();
+        if self.used_next.is_some_and(|t| start < t) {
+            return;
+        }
+        let all = tcl_list(magic, ALL_LAYERS);
+        let names = all.clone();
+        let found = magic
+            .run(move || rmg_driver::layers_used(wid, &names))
+            .ok()
+            .flatten();
+        // a big layout takes longer: spend at most 2 % of the time on it
+        self.used_next = Some(Instant::now() + start.elapsed() * 50);
+        let Some(found) = found else { return };
+        let used: Vec<String> = all
+            .into_iter()
+            .zip(found)
+            .filter_map(|(n, u)| u.then_some(n))
+            .collect();
+        if self.used.as_ref() != Some(&used) {
+            let row = self.selected.and_then(|i| self.order.get(i)).cloned();
+            self.selected = row.and_then(|r| used.iter().position(|n| *n == r));
+            self.order.clone_from(&used);
+            self.used = Some(used);
+        }
+    }
+
+    fn reread(&mut self, magic: &Magic, wid: i32) {
+        if self.sort == ListSort::Used {
+            self.find_used(magic, wid);
+        }
         let names = self.order.clone();
         let planes_vis = magic
             .run(move || {
@@ -1627,11 +1676,14 @@ impl LayerMgr {
         }
     }
 
-    /// Set the list to `sort`: all layers in Magic's order, A–Z, Z–A, or metal only.
+    /// Set the list to `sort`: all layers in Magic's order, A–Z, Z–A, metal only,
+    /// or the ones in use.
     pub fn apply_sort(&mut self, magic: &Magic, wid: i32, sort: ListSort) {
         self.sort = sort;
-        let all = tcl_list(magic, "concat {errors labels subcell} [tech layer *]");
+        self.used = None;
+        let all = tcl_list(magic, ALL_LAYERS);
         self.order = match sort {
+            ListSort::Used => Vec::new(), // refresh fills it
             ListSort::Tech => all,
             ListSort::AZ | ListSort::ZA => {
                 let names: Vec<&str> = all.iter().map(String::as_str).collect();
@@ -1684,7 +1736,7 @@ impl LayerMgr {
         let mut cmds = Vec::new();
         let mut apply = None;
         if self.refresh_in == 0 {
-            self.refresh(magic, wid);
+            self.reread(magic, wid);
         } else {
             self.refresh_in -= 1;
             ui.ctx().request_repaint();
@@ -1748,7 +1800,13 @@ impl LayerMgr {
                 .selected_text(self.sort.label())
                 .width(170.0)
                 .show_ui(ui, |ui| {
-                    for s in [ListSort::Tech, ListSort::AZ, ListSort::ZA, ListSort::Metal] {
+                    for s in [
+                        ListSort::Tech,
+                        ListSort::AZ,
+                        ListSort::ZA,
+                        ListSort::Metal,
+                        ListSort::Used,
+                    ] {
                         if ui.selectable_label(self.sort == s, s.label()).clicked() {
                             pick = Some(Ok(s));
                         }
@@ -1795,6 +1853,7 @@ impl LayerMgr {
                     ),
                 );
                 if !list.is_empty() {
+                    self.sort = ListSort::Tech;
                     self.order = list.join(" ").split_whitespace().map(String::from).collect();
                     self.refresh(magic, wid);
                 }
@@ -1808,6 +1867,9 @@ impl LayerMgr {
             }
         });
         ui.separator();
+        if self.sort == ListSort::Used && self.order.is_empty() {
+            ui.weak("This layout uses no layers yet.");
+        }
         let filter = self.filter.to_lowercase();
         let scroll_to = self.scroll_to.take();
         egui::ScrollArea::vertical()

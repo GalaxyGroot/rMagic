@@ -169,6 +169,11 @@ mod ffi {
         // SAFETY: as read_pixel_hook.
         unsafe { rmg_sys::driver::hook_calls::cursor_root_pos(ptr as Win) }
     }
+    /// Which layers the layout in a window uses.
+    pub fn layers_used(ptr: usize, names: &[String]) -> Option<Vec<bool>> {
+        // SAFETY: as `reframe`.
+        unsafe { rmg_sys::driver::layers_used(ptr as Win, names) }
+    }
     /// Whether a layer is visible in a window.
     pub fn layer_visible(ptr: usize, name: &str) -> Option<bool> {
         // SAFETY: as `reframe`.
@@ -1321,6 +1326,13 @@ pub fn layers_visible(wid: i32, names: &[String]) -> Vec<Option<bool>> {
         .iter()
         .map(|n| ptr.and_then(|p| ffi::layer_visible(p, n)))
         .collect()
+}
+
+/// Which of the layers `names` the layout in window `wid` uses, with its subcells; None
+/// without such a window. Magic thread only.
+pub fn layers_used(wid: i32, names: &[String]) -> Option<Vec<bool>> {
+    let ptr = ST.with(|s| s.borrow().ptrs.get(&wid).copied())?;
+    ffi::layers_used(ptr, names)
 }
 
 /// A layer's home plane (number, name, is a contact / via), from Magic's tables; None

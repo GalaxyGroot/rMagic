@@ -17,6 +17,8 @@
 
 #include "utils/magic.h"
 #include "utils/geometry.h"
+#include "utils/hash.h"
+#include "utils/signals.h"
 #include "windows/windows.h"
 #include "graphics/graphics.h"
 #include "graphics/graphicsInt.h"
@@ -627,6 +629,97 @@ rmg_layer_visible(void *w, const char *name)
     t = (!strcmp(name, "errors")) ? TT_ERROR_P : DBTechNameType((char *)name);
     if (t < 0 || t >= DBNumTypes) return -1;
     return TTMaskHasType(&crec->dbw_visibleLayers, t) ? 1 : 0;
+}
+
+/* ---- the layers a layout uses (Layer Manager) ---- */
+typedef struct {
+    TileTypeBitMask todo;	/* tile types not found yet */
+    TileTypeBitMask found;
+    int labels, cells;
+    HashTable seen;		/* cells already searched */
+} rmgUsed;
+
+static int
+rmgUsedTile(Tile *tile, TileType dinfo, ClientData cd)
+{
+    rmgUsed *u = (rmgUsed *)cd;
+    TileType t = TiGetTypeExact(tile);
+    if (IsSplit(tile))
+	t = (dinfo & TT_SIDE) ? SplitRightType(tile) : SplitLeftType(tile);
+    TTMaskSetType(&u->found, t);
+    TTMaskClearType(&u->todo, t);	/* the search skips its other tiles */
+    return 0;
+}
+
+static void rmgUsedCell(CellDef *def, rmgUsed *u);
+
+static int
+rmgUsedChild(CellUse *use, ClientData cd)
+{
+    ((rmgUsed *)cd)->cells = 1;
+    rmgUsedCell(use->cu_def, (rmgUsed *)cd);
+    return 0;
+}
+
+static void
+rmgUsedCell(CellDef *def, rmgUsed *u)
+{
+    HashEntry *he = HashFind(&u->seen, (char *)def);
+    int p;
+    if (HashGetValue(he) != NULL) return;
+    HashSetValue(he, (ClientData)def);
+    if ((def->cd_flags & CDAVAILABLE) == 0)
+    {
+	/* not read from disk yet; don't ask again for a missing file */
+	if (def->cd_flags & CDNOTFOUND) return;
+	if (!DBCellRead(def, TRUE, TRUE, NULL)) return;
+    }
+    if (def->cd_labels != NULL) u->labels = 1;
+    for (p = PL_TECHDEPBASE; p < DBNumPlanes; p++)
+	(void) DBSrPaintArea((Tile *)NULL, def->cd_planes[p], &TiPlaneRect, &u->todo,
+		rmgUsedTile, (ClientData)u);
+    (void) DBCellEnum(def, rmgUsedChild, (ClientData)u);
+}
+
+/* For each of the `n` layer `names`, set used[i] to 1 if the cell in layout window `w` or a
+ * cell below it has such paint ("labels", "subcell": has any), else 0. Returns 0, or -1 if
+ * `w` shows no layout or the search was interrupted. */
+int
+rmg_layers_used(void *w, const char *const *names, int n, unsigned char *used)
+{
+    MagWindow *mw = (MagWindow *)w;
+    CellUse *use;
+    TileTypeBitMask stacked;
+    rmgUsed u;
+    TileType t;
+    int i;
+
+    if (!rmg_window_is_layout(w)) return -1;
+    use = (CellUse *)mw->w_surfaceID;
+    if (use == NULL || use->cu_def == NULL) return -1;
+    u.todo = DBAllButSpaceAndDRCBits;
+    TTMaskZero(&u.found);
+    u.labels = u.cells = 0;
+    HashInit(&u.seen, 64, HT_WORDKEYS);
+    rmgUsedCell(use->cu_def, &u);
+    HashKill(&u.seen);
+    if (SigInterruptPending) return -1;
+    /* stacked contacts have types of their own: count the contacts they stand for */
+    stacked = u.found;
+    for (t = DBNumUserLayers; t < DBNumTypes; t++)
+	if (TTMaskHasType(&stacked, t)) TTMaskSetMask(&u.found, DBResidueMask(t));
+    for (i = 0; i < n; i++)
+    {
+	if (!strcmp(names[i], "labels")) used[i] = u.labels;
+	else if (!strcmp(names[i], "subcell")) used[i] = u.cells;
+	else if (!strcmp(names[i], "errors")) used[i] = 0;
+	else
+	{
+	    t = DBTechNameType((char *)names[i]);
+	    used[i] = t >= TT_TECHDEPBASE && t < DBNumTypes && TTMaskHasType(&u.found, t);
+	}
+    }
+    return 0;
 }
 
 /* ---- calls through Magic's hook pointers, for the driver tests (as Magic calls them) ---- */

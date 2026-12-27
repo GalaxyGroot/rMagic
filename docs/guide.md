@@ -114,6 +114,10 @@ loads any Magic `.tech` file, and a file in a folder of its own in `magic/techno
 2. Middle-click a layer in the Layers list to paint it into the box, or press P over it.
    Shift + middle-click, or E, erases it.
 
+Layers ▸ Layer Manager lists the layers in a table. Sort ▸ Used in this layout keeps only the
+layers of the open layout and its subcells, and follows your changes. Apply order shows the same
+list in the Layers panel, which stays as it is until you apply another.
+
 White dots mark design rule errors, such as a shape that is too narrow. Click the DRC light in the
 status bar for the list of all errors (see Design rule checking), or put the box around the dots and
 press `?` to see the rule in the console.

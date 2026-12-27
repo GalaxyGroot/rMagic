@@ -352,6 +352,12 @@ pub mod driver {
             out_len: c_int,
             contact: *mut c_int,
         ) -> c_int;
+        fn rmg_layers_used(
+            w: Win,
+            names: *const *const c_char,
+            n: c_int,
+            used: *mut std::ffi::c_uchar,
+        ) -> c_int;
         fn rmg_layer_icon(name: *const c_char, size: c_int, disabled: c_int, wid: c_int) -> c_int;
     }
 
@@ -426,6 +432,27 @@ pub mod driver {
             .to_string_lossy()
             .into_owned();
         Some((p, plane, contact != 0))
+    }
+
+    /// Which of the layers `names` the cell in layout window `w` uses, with its subcells
+    /// (`labels`, `subcell`: whether it has any). None if `w` is not a layout window or
+    /// the search was interrupted.
+    ///
+    /// # Safety
+    /// As [`window_reframe`].
+    pub unsafe fn layers_used(w: Win, names: &[String]) -> Option<Vec<bool>> {
+        let c: Vec<std::ffi::CString> = names
+            .iter()
+            .map(|n| std::ffi::CString::new(n.as_str()))
+            .collect::<Result<_, _>>()
+            .ok()?;
+        let ptrs: Vec<*const c_char> = c.iter().map(|n| n.as_ptr()).collect();
+        let n = c_int::try_from(ptrs.len()).ok()?;
+        let mut used = vec![0u8; ptrs.len()];
+        // SAFETY: the caller guarantees `w` and the Magic thread; `ptrs` holds `n`
+        // NUL-terminated strings owned by `c`, and `used` has room for `n` bytes.
+        let r = unsafe { rmg_layers_used(w, ptrs.as_ptr(), n, used.as_mut_ptr()) };
+        (r == 0).then(|| used.into_iter().map(|u| u != 0).collect())
     }
 
     /// Whether layer `name` is visible in layout window `w` (`see` / `see no`); None if
