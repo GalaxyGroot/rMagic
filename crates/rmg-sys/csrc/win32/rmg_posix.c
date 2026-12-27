@@ -139,6 +139,35 @@ int rmg_getrusage(int who, struct rusage *u)
 }
 /* The C runtime copies the environment when the program starts; Rust's set_var changes
  * only Windows' own. Bring the variable up to date in the copy, then read it there. */
+#undef getcwd
+char *rmg_getcwd(char *buf, int size)
+{
+    char *p, *r = _getcwd(buf, size);
+    for (p = r; p != NULL && *p != '\0'; p++)
+        if (*p == '\\') *p = '/';
+    return r;
+}
+
+#undef stat
+int rmg_stat(const char *path, struct stat *st)
+{
+    int r = stat(path, st);
+    HANDLE h;
+    BY_HANDLE_FILE_INFORMATION i;
+    if (r != 0) return r;
+    h = CreateFileA(path, 0, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL,
+                    OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS, NULL);
+    if (h == INVALID_HANDLE_VALUE) return r;
+    if (GetFileInformationByHandle(h, &i)) {
+        /* st_ino has 16 bits: mix the whole number into it */
+        unsigned long long n = ((unsigned long long)i.nFileIndexHigh << 32 | i.nFileIndexLow) ^
+                               ((unsigned long long)i.dwVolumeSerialNumber << 13);
+        st->st_ino = (unsigned short)((n * 0x9E3779B97F4A7C15ULL) >> 48);
+    }
+    CloseHandle(h);
+    return r;
+}
+
 #undef getenv
 char *rmg_getenv(const char *name)
 {

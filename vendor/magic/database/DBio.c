@@ -1845,7 +1845,7 @@ dbPathCompsSplit(
 {
     const char *p, *q;
 
-    if ((pc->pc_num == 0) && (*path == '/')) pc->pc_absolute = TRUE;
+    if ((pc->pc_num == 0) && PaIsFullPath(path)) pc->pc_absolute = TRUE;
     for (p = path; *p != '\0'; p = q)
     {
 	while (*p == '/') p++;
@@ -1863,7 +1863,8 @@ dbPathCompsJoin(
     PathComps *pc,
     int start,
     int end,
-    bool absolute)	/* If TRUE, start the string with "/" */
+    bool absolute)	/* If TRUE, start the string with "/", unless	*/
+			/* it starts with a drive (Windows)		*/
 {
     int i, len = 2;
     char *result, *dptr;
@@ -1871,6 +1872,10 @@ dbPathCompsJoin(
     for (i = start; i < end; i++)
 	len += strlen(pc->pc_comp[i]) + 1;
     result = dptr = (char *)mallocMagic(len);
+#ifdef _WIN32
+    if ((start < end) && (pc->pc_comp[start][0] != '\0') &&
+		!strcmp(pc->pc_comp[start] + 1, ":")) absolute = FALSE;
+#endif
     if (absolute) *dptr++ = '/';
     for (i = start; i < end; i++)
     {
@@ -1948,7 +1953,7 @@ dbAbsoluteComps(
 
     dbPathCompsInit(pc);
     if ((*path == '~') || (*path == '$')) return FALSE;
-    if (*path != '/')
+    if (!PaIsFullPath(path))
     {
 	char *cwd = DBGetCwd();
 	if (cwd == NULL) return FALSE;
@@ -1963,7 +1968,7 @@ dbAbsoluteComps(
     {
 	if (!strcmp(rel.pc_comp[i], ".."))
 	{
-	    if (!leading || (*path == '/') || (pc->pc_num == 0))
+	    if (!leading || PaIsFullPath(path) || (pc->pc_num == 0))
 	    {
 		result = FALSE;
 		break;
@@ -2006,7 +2011,7 @@ dbCollapsePath(
     char *path)
 {
     PathComps pc, out;
-    bool absolute = (*path == '/');
+    bool absolute = PaIsFullPath(path);
     char *prefix, *result, *comp;
     struct stat statbuf;
     int i;
@@ -2260,7 +2265,7 @@ dbAbsoluteDir(
     char *cwd, *result;
 
     if ((*dir == '~') || (*dir == '$')) return NULL;
-    if (*dir == '/') return StrDup((char **)NULL, dir);
+    if (PaIsFullPath(dir)) return StrDup((char **)NULL, dir);
     cwd = DBGetCwd();
     if (cwd == NULL) return NULL;
     result = (char *)mallocMagic(strlen(cwd) + strlen(dir) + 2);
@@ -2306,7 +2311,7 @@ dbRebasePathFunc(
     char *file = cellDef->cd_file;
     int i, k, m, base;
 
-    if ((file == NULL) || (*file == '/') || (*file == '~') || (*file == '$'))
+    if ((file == NULL) || PaIsFullPath(file) || (*file == '~') || (*file == '$'))
 	return 0;
 
     /* Leading ".." components of the path are resolved against the	*/
@@ -2330,6 +2335,9 @@ dbRebasePathFunc(
 		!strcmp(rb->rb_old->pc_comp[m], rb->rb_new->pc_comp[m]); m++);
 
     dbPathCompsInit(&out);
+#ifdef _WIN32
+    if (m > 0)			/* No ".." leads to another drive */
+#endif
     for (i = m; i < rb->rb_new->pc_num; i++)
 	dbPathCompsAdd(&out, "..", 2);
     for (i = m; i < base; i++)
@@ -2650,7 +2658,7 @@ badTransform:
     /* the same path as the parent.  Only case (3) needs to be handled.	*/
 
     if ((firstUse == TRUE) && ((*pathptr == '\0') ||
-		((*pathptr != '/') && (*pathptr != '~'))))
+		(!PaIsFullPath(pathptr) && (*pathptr != '~'))))
 	if ((cellDef->cd_file != NULL) &&
 			(slashptr = strrchr(cellDef->cd_file, '/')) != NULL)
 	{
@@ -6257,7 +6265,7 @@ dbWriteCellFunc(cellUse, cdarg)
 
     if (!(cellUse->cu_def->cd_flags & CDVISITED) &&
 		(cellUse->cu_def->cd_file != NULL) && (parent != NULL) &&
-		((pathsubbed == NULL) || ((*pathsubbed != '/') &&
+		((pathsubbed == NULL) || (!PaIsFullPath(pathsubbed) &&
 		(*pathsubbed != '~') && (*pathsubbed != '$'))))
     {
 	char *cdir, *pdir, *pslash, *newpath;

@@ -947,7 +947,7 @@ mainInitFinal()
 
 #ifdef MAGIC_WRAPPER
 
-	if (home != NULL && (RCFileName[0] != '/'))
+	if (home != NULL && !PaIsFullPath(RCFileName))
 	{
 	    Tcl_Channel fc;
 
@@ -989,7 +989,7 @@ mainInitFinal()
 	}
 
         if (getcwd(cwd, 512) == NULL || ((home != NULL) && (strcmp(cwd, home)))
-			|| (RCFileName[0] == '/'))
+			|| PaIsFullPath(RCFileName))
 	{
 	    /* Read in the .magicrc file from the current directory, if	*/
 	    /* different from HOME.					*/
@@ -1067,7 +1067,7 @@ mainInitFinal()
 
 #else /* !MAGIC_WRAPPER */
 
-	if (home != NULL && (RCFileName[0] != '/'))
+	if (home != NULL && !PaIsFullPath(RCFileName))
 	{
 	    (void) sprintf(startupFileName, "%s/%s", home, RCFileName);
 

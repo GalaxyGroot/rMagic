@@ -255,6 +255,13 @@ void rmg_srandom(unsigned int seed);
 #define random rmg_random
 #define srandom rmg_srandom
 
+/* ---- files: folders with "/", as in Magic's cell paths; a file number that tells files
+ * apart (MinGW's is always 0), by which Magic sees that two paths are the same cell */
+char *rmg_getcwd(char *buf, int size);
+#define getcwd(buf, size) rmg_getcwd((buf), (int)(size))
+int rmg_stat(const char *path, struct stat *st);
+#define stat(path, st) rmg_stat((path), (st))
+
 /* ---- getenv: also sees variables set since the start by Rust (CAD_ROOT) */
 char *rmg_getenv(const char *name);
 #define getenv rmg_getenv

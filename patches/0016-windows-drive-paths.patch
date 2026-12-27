@@ -1,0 +1,257 @@
+Patch: 0016-windows-drive-paths
+Why: On Windows a full path starts with a drive ("C:/lib"), but Magic takes only "/" for one,
+  and ":" for the end of a folder in the search path. A search folder on another drive was
+  not found, "load" then made an empty cell; the path of a subcell with a drive was added to
+  its parent's; and after "cd" open cells pointed to files that do not exist, so "save"
+  wrote somewhere else. PaIsFullPath() knows both forms; on Unix it is the old test.
+Affects: utils (search path, -rcfile), database (cell paths), calma (vendor GDS path)
+Test: crates/rmg-ui/tests/practice.rs
+Upstreamable: yes
+
+--- a/utils/utils.h	2026-12-26 12:00:00
++++ b/utils/utils.h	2026-12-26 12:00:00
+@@ -42,6 +42,17 @@
+ extern int LookupFull(const char *, const char * const *);
+ extern int LookupStruct(const char *str, const LookupTable *table_start, int size);
+ extern int LookupStructFull(const char *str, const char * const *table, int size);
++/* A full path starts with "/", or on Windows with a drive: "C:/".  There	*/
++/* the ":" of a drive does not separate directories in a search path.	*/
++#ifdef _WIN32
++#define PaIsDrive(p) (((((p)[0] >= 'A') && ((p)[0] <= 'Z')) || \
++		(((p)[0] >= 'a') && ((p)[0] <= 'z'))) && ((p)[1] == ':') && \
++		(((p)[2] == '/') || ((p)[2] == '\\')))
++#else
++#define PaIsDrive(p) FALSE
++#endif
++#define PaIsFullPath(p) ((*(p) == '/') || PaIsDrive(p))
++
+ extern int PaExpand(const char **, char **, int);
+ extern char *nextName(const char **ppath, const char *file, char *dest, int size);
+ extern FILE *PaOpen(const char *file, const char *mode, const char *ext, const char *path, const char *library,
+--- a/utils/path.c	2026-12-26 12:00:00
++++ b/utils/path.c	2026-12-26 12:00:00
+@@ -355,6 +355,12 @@
+ 
+     /* Copy the rest of the directory name from the source to the dest. */
+ 
++    if ((pd == *pdest) && PaIsDrive(ps) && (size > 1))
++    {
++	*pd++ = *ps++;
++	*pd++ = *ps++;
++	size -= 2;
++    }
+     while ((*ps != '\0') && !isspace(*ps) && (*ps != ':'))
+ 	if (size > 0)
+ 	{
+@@ -538,7 +544,7 @@
+      * or a relative pathname, just use it.
+      */
+ 
+-    if (file[0] == '/'
++    if (PaIsFullPath(file)
+ 	    || (file[0] == '.' && (strcmp(file, ".") == 0
+ 				|| strncmp(file, "./", 2) == 0
+ 				|| strcmp(file, "..") == 0
+@@ -735,7 +741,7 @@
+      * or a relative pathname, just use it.
+      */
+ 
+-    if (file[0] == '/'
++    if (PaIsFullPath(file)
+ 	    || (file[0] == '.' && (strcmp(file, ".") == 0
+ 				|| strncmp(file, "./", 2) == 0
+ 				|| strcmp(file, "..") == 0
+@@ -752,7 +758,7 @@
+ 	    f = fopen(realName, mode);
+ 
+ 	if ((fdp != NULL) && (f != NULL)) *fdp = fileno(f);
+-	if ((f != NULL) || (file[0] == '/'))
++	if ((f != NULL) || (PaIsFullPath(file)))
+ 	    return f;
+     }
+ 
+@@ -894,7 +900,7 @@
+      * or a relative pathname, just use it.
+      */
+ 
+-    if (file[0] == '/'
++    if (PaIsFullPath(file)
+ 	    || (file[0] == '.' && (strcmp(file, ".") == 0
+ 				|| strncmp(file, "./", 2) == 0
+ 				|| strcmp(file, "..") == 0
+@@ -908,7 +914,7 @@
+ 	 * treat the path as relative to something in the search path.
+ 	 */
+ 	result = gzopen(realName, mode);
+-	if ((result != NULL) || (file[0] == '/')) return result;
++	if ((result != NULL) || (PaIsFullPath(file))) return result;
+     }
+ 
+     /* Now try going through the path, one entry at a time. */
+@@ -1043,7 +1049,7 @@
+ 	 * then add in the new directory name in front of it in newPath.
+ 	 */
+ 
+-	if ((*pOld != '/') && (*pOld != '~') && (*pOld != '$') && (*pOld != 0))
++	if (!PaIsFullPath(pOld) && (*pOld != '~') && (*pOld != '$') && (*pOld != 0))
+ 	{
+ 	    pWD = newWD;
+ 	    while (*pWD != 0)
+@@ -1056,6 +1062,12 @@
+ 
+ 	/* Add in the rest of the path entry from the old path to the new. */
+ 
++	if (PaIsDrive(pOld) && (spaceLeft > 1))
++	{
++	    spaceLeft -= 2;
++	    *pNew++ = *pOld++;
++	    *pNew++ = *pOld++;
++	}
+ 	while ((!isspace(*pOld)) && (*pOld != ':') && (*pOld != 0))
+ 	{
+ 	    if (spaceLeft <= 0) goto subsDone;
+--- a/utils/main.c	2026-12-26 12:00:00
++++ b/utils/main.c	2026-12-26 12:00:00
+@@ -947,7 +947,7 @@
+ 
+ #ifdef MAGIC_WRAPPER
+ 
+-	if (home != NULL && (RCFileName[0] != '/'))
++	if (home != NULL && !PaIsFullPath(RCFileName))
+ 	{
+ 	    Tcl_Channel fc;
+ 
+@@ -989,7 +989,7 @@
+ 	}
+ 
+         if (getcwd(cwd, 512) == NULL || ((home != NULL) && (strcmp(cwd, home)))
+-			|| (RCFileName[0] == '/'))
++			|| PaIsFullPath(RCFileName))
+ 	{
+ 	    /* Read in the .magicrc file from the current directory, if	*/
+ 	    /* different from HOME.					*/
+@@ -1067,7 +1067,7 @@
+ 
+ #else /* !MAGIC_WRAPPER */
+ 
+-	if (home != NULL && (RCFileName[0] != '/'))
++	if (home != NULL && !PaIsFullPath(RCFileName))
+ 	{
+ 	    (void) sprintf(startupFileName, "%s/%s", home, RCFileName);
+ 
+--- a/calma/CalmaWrite.c	2026-12-26 12:00:00
++++ b/calma/CalmaWrite.c	2026-12-26 12:00:00
+@@ -894,7 +894,7 @@
+     /* path if the cell was found through the path given in the	*/
+     /* parent's "use" line (e.g., a cell in a subdirectory).		*/
+ 
+-    if ((fi == NULL) && (*filename != '/') && (*filename != '~') &&
++    if ((fi == NULL) && !PaIsFullPath(filename) && (*filename != '~') &&
+ 	    (*filename != '$') && (def->cd_file != NULL))
+     {
+ 	char *slash = strrchr(def->cd_file, '/');
+--- a/database/DBio.c	2026-12-26 12:00:00
++++ b/database/DBio.c	2026-12-26 12:00:00
+@@ -1845,7 +1845,7 @@
+ {
+     const char *p, *q;
+ 
+-    if ((pc->pc_num == 0) && (*path == '/')) pc->pc_absolute = TRUE;
++    if ((pc->pc_num == 0) && PaIsFullPath(path)) pc->pc_absolute = TRUE;
+     for (p = path; *p != '\0'; p = q)
+     {
+ 	while (*p == '/') p++;
+@@ -1863,7 +1863,8 @@
+     PathComps *pc,
+     int start,
+     int end,
+-    bool absolute)	/* If TRUE, start the string with "/" */
++    bool absolute)	/* If TRUE, start the string with "/", unless	*/
++			/* it starts with a drive (Windows)		*/
+ {
+     int i, len = 2;
+     char *result, *dptr;
+@@ -1871,6 +1872,10 @@
+     for (i = start; i < end; i++)
+ 	len += strlen(pc->pc_comp[i]) + 1;
+     result = dptr = (char *)mallocMagic(len);
++#ifdef _WIN32
++    if ((start < end) && (pc->pc_comp[start][0] != '\0') &&
++		!strcmp(pc->pc_comp[start] + 1, ":")) absolute = FALSE;
++#endif
+     if (absolute) *dptr++ = '/';
+     for (i = start; i < end; i++)
+     {
+@@ -1948,7 +1953,7 @@
+ 
+     dbPathCompsInit(pc);
+     if ((*path == '~') || (*path == '$')) return FALSE;
+-    if (*path != '/')
++    if (!PaIsFullPath(path))
+     {
+ 	char *cwd = DBGetCwd();
+ 	if (cwd == NULL) return FALSE;
+@@ -1963,7 +1968,7 @@
+     {
+ 	if (!strcmp(rel.pc_comp[i], ".."))
+ 	{
+-	    if (!leading || (*path == '/') || (pc->pc_num == 0))
++	    if (!leading || PaIsFullPath(path) || (pc->pc_num == 0))
+ 	    {
+ 		result = FALSE;
+ 		break;
+@@ -2006,7 +2011,7 @@
+     char *path)
+ {
+     PathComps pc, out;
+-    bool absolute = (*path == '/');
++    bool absolute = PaIsFullPath(path);
+     char *prefix, *result, *comp;
+     struct stat statbuf;
+     int i;
+@@ -2260,7 +2265,7 @@
+     char *cwd, *result;
+ 
+     if ((*dir == '~') || (*dir == '$')) return NULL;
+-    if (*dir == '/') return StrDup((char **)NULL, dir);
++    if (PaIsFullPath(dir)) return StrDup((char **)NULL, dir);
+     cwd = DBGetCwd();
+     if (cwd == NULL) return NULL;
+     result = (char *)mallocMagic(strlen(cwd) + strlen(dir) + 2);
+@@ -2306,7 +2311,7 @@
+     char *file = cellDef->cd_file;
+     int i, k, m, base;
+ 
+-    if ((file == NULL) || (*file == '/') || (*file == '~') || (*file == '$'))
++    if ((file == NULL) || PaIsFullPath(file) || (*file == '~') || (*file == '$'))
+ 	return 0;
+ 
+     /* Leading ".." components of the path are resolved against the	*/
+@@ -2330,6 +2335,9 @@
+ 		!strcmp(rb->rb_old->pc_comp[m], rb->rb_new->pc_comp[m]); m++);
+ 
+     dbPathCompsInit(&out);
++#ifdef _WIN32
++    if (m > 0)			/* No ".." leads to another drive */
++#endif
+     for (i = m; i < rb->rb_new->pc_num; i++)
+ 	dbPathCompsAdd(&out, "..", 2);
+     for (i = m; i < base; i++)
+@@ -2650,7 +2658,7 @@
+     /* the same path as the parent.  Only case (3) needs to be handled.	*/
+ 
+     if ((firstUse == TRUE) && ((*pathptr == '\0') ||
+-		((*pathptr != '/') && (*pathptr != '~'))))
++		(!PaIsFullPath(pathptr) && (*pathptr != '~'))))
+ 	if ((cellDef->cd_file != NULL) &&
+ 			(slashptr = strrchr(cellDef->cd_file, '/')) != NULL)
+ 	{
+@@ -6257,7 +6265,7 @@
+ 
+     if (!(cellUse->cu_def->cd_flags & CDVISITED) &&
+ 		(cellUse->cu_def->cd_file != NULL) && (parent != NULL) &&
+-		((pathsubbed == NULL) || ((*pathsubbed != '/') &&
++		((pathsubbed == NULL) || (!PaIsFullPath(pathsubbed) &&
+ 		(*pathsubbed != '~') && (*pathsubbed != '$'))))
+     {
+ 	char *cdir, *pdir, *pslash, *newpath;

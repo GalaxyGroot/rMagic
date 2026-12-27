@@ -42,6 +42,17 @@ extern int LookupAny(char, const char * const *);
 extern int LookupFull(const char *, const char * const *);
 extern int LookupStruct(const char *str, const LookupTable *table_start, int size);
 extern int LookupStructFull(const char *str, const char * const *table, int size);
+/* A full path starts with "/", or on Windows with a drive: "C:/".  There	*/
+/* the ":" of a drive does not separate directories in a search path.	*/
+#ifdef _WIN32
+#define PaIsDrive(p) (((((p)[0] >= 'A') && ((p)[0] <= 'Z')) || \
+		(((p)[0] >= 'a') && ((p)[0] <= 'z'))) && ((p)[1] == ':') && \
+		(((p)[2] == '/') || ((p)[2] == '\\')))
+#else
+#define PaIsDrive(p) FALSE
+#endif
+#define PaIsFullPath(p) ((*(p) == '/') || PaIsDrive(p))
+
 extern int PaExpand(const char **, char **, int);
 extern char *nextName(const char **ppath, const char *file, char *dest, int size);
 extern FILE *PaOpen(const char *file, const char *mode, const char *ext, const char *path, const char *library,

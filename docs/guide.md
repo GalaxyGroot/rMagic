@@ -95,9 +95,10 @@ cells in C Magic, and rMagic's GUI makes them work.
 - **Tutorials:** Magic's own, as PDFs. They were written for Magic 7. The simulation tutorials
   need the separate program IRSIM (see below), and the Scheme commands do not work in rMagic.
 - **Open Practice Cell:** the cells the tutorials use. rMagic opens your copy in
-  `~/.rmagic/practice`; delete a file there to get the original back.
+  `~/.rmagic/practice`; delete a file there to get the original back. `load tut2a` in the
+  console finds the cells too: the installed ones until you open a practice cell here.
 
-The files are in `runtime/magic/docs`, so they work without internet.
+The files are in `runtime/magic/docs` and `runtime/magic/tutorial`, so they work without internet.
 
 ## Technologies
 

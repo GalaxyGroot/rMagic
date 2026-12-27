@@ -894,7 +894,7 @@ CalmaOpenVendorGDS(
     /* path if the cell was found through the path given in the	*/
     /* parent's "use" line (e.g., a cell in a subdirectory).		*/
 
-    if ((fi == NULL) && (*filename != '/') && (*filename != '~') &&
+    if ((fi == NULL) && !PaIsFullPath(filename) && (*filename != '~') &&
 	    (*filename != '$') && (def->cd_file != NULL))
     {
 	char *slash = strrchr(def->cd_file, '/');

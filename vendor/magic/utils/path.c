@@ -355,6 +355,12 @@ noexpand:
 
     /* Copy the rest of the directory name from the source to the dest. */
 
+    if ((pd == *pdest) && PaIsDrive(ps) && (size > 1))
+    {
+	*pd++ = *ps++;
+	*pd++ = *ps++;
+	size -= 2;
+    }
     while ((*ps != '\0') && !isspace(*ps) && (*ps != ':'))
 	if (size > 0)
 	{
@@ -538,7 +544,7 @@ PaLockZOpen(file, mode, ext, path, library, pRealName, is_locked, fdp)
      * or a relative pathname, just use it.
      */
 
-    if (file[0] == '/'
+    if (PaIsFullPath(file)
 	    || (file[0] == '.' && (strcmp(file, ".") == 0
 				|| strncmp(file, "./", 2) == 0
 				|| strcmp(file, "..") == 0
@@ -735,7 +741,7 @@ PaLockOpen(file, mode, ext, path, library, pRealName, is_locked, fdp)
      * or a relative pathname, just use it.
      */
 
-    if (file[0] == '/'
+    if (PaIsFullPath(file)
 	    || (file[0] == '.' && (strcmp(file, ".") == 0
 				|| strncmp(file, "./", 2) == 0
 				|| strcmp(file, "..") == 0
@@ -752,7 +758,7 @@ PaLockOpen(file, mode, ext, path, library, pRealName, is_locked, fdp)
 	    f = fopen(realName, mode);
 
 	if ((fdp != NULL) && (f != NULL)) *fdp = fileno(f);
-	if ((f != NULL) || (file[0] == '/'))
+	if ((f != NULL) || (PaIsFullPath(file)))
 	    return f;
     }
 
@@ -894,7 +900,7 @@ PaZOpen(file, mode, ext, path, library, pRealName)
      * or a relative pathname, just use it.
      */
 
-    if (file[0] == '/'
+    if (PaIsFullPath(file)
 	    || (file[0] == '.' && (strcmp(file, ".") == 0
 				|| strncmp(file, "./", 2) == 0
 				|| strcmp(file, "..") == 0
@@ -908,7 +914,7 @@ PaZOpen(file, mode, ext, path, library, pRealName)
 	 * treat the path as relative to something in the search path.
 	 */
 	result = gzopen(realName, mode);
-	if ((result != NULL) || (file[0] == '/')) return result;
+	if ((result != NULL) || (PaIsFullPath(file))) return result;
     }
 
     /* Now try going through the path, one entry at a time. */
@@ -1043,7 +1049,7 @@ const char *newWD;		/* New working directory to be used.  Must
 	 * then add in the new directory name in front of it in newPath.
 	 */
 
-	if ((*pOld != '/') && (*pOld != '~') && (*pOld != '$') && (*pOld != 0))
+	if (!PaIsFullPath(pOld) && (*pOld != '~') && (*pOld != '$') && (*pOld != 0))
 	{
 	    pWD = newWD;
 	    while (*pWD != 0)
@@ -1056,6 +1062,12 @@ const char *newWD;		/* New working directory to be used.  Must
 
 	/* Add in the rest of the path entry from the old path to the new. */
 
+	if (PaIsDrive(pOld) && (spaceLeft > 1))
+	{
+	    spaceLeft -= 2;
+	    *pNew++ = *pOld++;
+	    *pNew++ = *pOld++;
+	}
 	while ((!isspace(*pOld)) && (*pOld != ':') && (*pOld != 0))
 	{
 	    if (spaceLeft <= 0) goto subsDone;

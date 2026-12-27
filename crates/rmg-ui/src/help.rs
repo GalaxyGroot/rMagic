@@ -516,10 +516,11 @@ pub fn first_start() -> bool {
 /// Copy the practice cells that are not there yet to `~/.rmagic/practice`, so changes to
 /// them stay out of the installed files. Returns the folder.
 pub fn practice_dir() -> Result<PathBuf, String> {
-    let from = docs_dir()
-        .map(|d| d.join("practice-cells"))
+    // magic/tutorial is in Magic's own cell path, so `load tut2a` finds the cells too
+    let from = rmg_core::find_cad_root()
+        .map(|r| r.join("magic").join("tutorial"))
         .filter(|d| d.is_dir())
-        .ok_or("the practice cells (magic/docs) are not installed")?;
+        .ok_or("the practice cells (magic/tutorial) are not installed")?;
     let to = user_path("practice").ok_or("no home folder")?;
     let err = |e: std::io::Error| format!("{}: {e}", to.display());
     std::fs::create_dir_all(&to).map_err(err)?;
@@ -535,7 +536,9 @@ pub fn practice_dir() -> Result<PathBuf, String> {
     Ok(to)
 }
 
-/// The Tcl that opens practice cell `name` from `dir`.
+/// The Tcl that opens practice cell `name` from `dir`. A cell of that name without a file
+/// and without changes (`load tut2a` where there is no such file makes one) gives way;
+/// another cell of that name is an error, as Magic keeps one cell per name.
 pub fn practice_tcl(dir: &Path, name: &str) -> String {
     let d = dir.to_string_lossy().replace('\\', "/");
     // the netlists of tutorial 7 are found through the search path, which cannot hold a
@@ -545,8 +548,33 @@ pub fn practice_tcl(dir: &Path, name: &str) -> String {
     } else {
         format!("if {{[lsearch [path search] {{{d}}}] < 0}} {{addpath {{{d}}}}}\n")
     };
-    format!("{path}load {{{d}/{name}}}")
+    // `cellname list filepath` gives the folder, or only the file name of a new cell
+    PRACTICE
+        .replace("@path@", &path)
+        .replace("@dir@", &format!("{{{d}}}"))
+        .replace("@cell@", name)
 }
+
+const PRACTICE: &str = r#"@path@set rmg_own [file normalize @dir@]
+set rmg_sys [file normalize [file join $CAD_ROOT magic tutorial]]
+# unchanged cells that are in the way: the installed ones (`load tut2a` opens those), and an
+# empty one without a file; repeated, as a cell in use can only go after its parents
+for {set rmg_i 0} {$rmg_i < 5} {incr rmg_i} {
+   foreach rmg_c [cellname list allcells] {
+      if {[lsearch -exact [cellname list modified] $rmg_c] >= 0} {continue}
+      set rmg_f [cellname list filepath $rmg_c]
+      if {[file normalize $rmg_f] eq $rmg_sys
+            || ($rmg_c eq {@cell@} && $rmg_f eq {@cell@.mag} && ![file exists $rmg_f])} {
+         if {[cellname list window] eq $rmg_c} {load}
+         cellname delete $rmg_c -noprompt
+      }
+   }
+}
+load [file join @dir@ @cell@]
+if {[cellname list window] ne {@cell@}
+      || [file normalize [cellname list filepath @cell@]] ne $rmg_own} {
+   error "another cell named @cell@ is open: save it under a new name, or restart rMagic"
+}"#;
 
 /// What Quick Start asks the app to do.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -729,7 +757,7 @@ mod tests {
                     assert!(docs().join(f).is_file(), "{f}");
                 }
                 if let Some(c) = action.strip_prefix("cell:") {
-                    let f = docs().join(format!("practice-cells/{c}.mag"));
+                    let f = docs().join(format!("../tutorial/{c}.mag"));
                     let t = std::fs::read_to_string(&f).unwrap_or_default();
                     assert!(t.starts_with("magic\ntech scmos"), "{}", f.display());
                 }
