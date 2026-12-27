@@ -88,6 +88,11 @@ pub fn install(magic: &Magic) {
             eprintln!("rmagic: device dialog support: {}", r.result);
         }
     }
+    if let Ok(r) = magic.eval(rmg_core::QUESTIONS) {
+        if !r.ok() {
+            eprintln!("rmagic: Magic's questions: {}", r.result);
+        }
+    }
     // a PDK loaded by the .magicrc (-rcfile): its menus (Opts(callback)), Tcl 8 names
     if let Ok(r) = magic.eval("::rmg::pdk_init") {
         if !r.ok() {
@@ -99,7 +104,7 @@ pub fn install(magic: &Magic) {
 /// The windows that have a `<Motion>` script now.
 pub fn motion_windows(magic: &Magic) -> Vec<i32> {
     magic
-        .eval("::rmg::motion_windows")
+        .ask("::rmg::motion_windows")
         .map(|r| {
             r.result
                 .split_whitespace()
@@ -113,5 +118,5 @@ pub fn motion_windows(magic: &Magic) -> Vec<i32> {
 /// and run the window's `<Motion>` script.
 pub fn motion(magic: &Magic, wid: i32, x: i32, y: i32) {
     let _ = magic.run(move || rmg_driver::set_point(wid, x, y));
-    let _ = magic.eval(&format!("::rmg::motion {wid}"));
+    let _ = magic.ask(&format!("::rmg::motion {wid}"));
 }

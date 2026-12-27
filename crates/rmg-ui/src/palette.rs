@@ -260,7 +260,7 @@ impl Palette {
         let names = match &self.order {
             Some(o) => o.join(" "),
             None => magic
-                .eval(
+                .ask(
                     "set rmg_l [concat {errors labels subcell} [tech layer *]]; \
                      if {[file exists ./[tech name]_toolbars.tcl]} { \
                      source ./[tech name]_toolbars.tcl; set rmg_l $current_toolbar }; set rmg_l",
@@ -269,7 +269,7 @@ impl Palette {
                 .unwrap_or_default(),
         };
         let locked = magic
-            .eval("tech locked")
+            .ask("tech locked")
             .map(|r| r.result)
             .unwrap_or_default();
         let locked: Vec<&str> = locked.split_whitespace().collect();

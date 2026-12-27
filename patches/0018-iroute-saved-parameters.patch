@@ -1,0 +1,97 @@
+Patch: 0018-iroute-saved-parameters
+Why: "iroute saveParameters" writes ":iroute ..." lines for "source", but the colon is no part
+  of a command in Tcl, so the file could not be read back. It also listed spacings to layers
+  the technology does not have, as "(null)". Showing a yes/no parameter
+  without setting it also printed 'Unrecognized boolean value: "(null)"'.
+Affects: commands:DBW:iroute (saveParameters, contacts, layers, wizard)
+Test: reference/probes/DBW/iroute/saved.tcl
+Upstreamable: yes
+
+--- a/utils/set.c	2026-12-26 12:00:00
++++ b/utils/set.c	2026-12-26 12:00:00
+@@ -149,7 +149,7 @@
+ 	}
+     }
+ 
+-    if (result == -2)
++    if (valueS && result == -2)
+     {
+ 	TxError("Unrecognized boolean value: \"%s\"\n", valueS);
+ 	TxError("Valid values are:  ");
+--- a/irouter/irCommand.c	2026-12-26 12:00:00
++++ b/irouter/irCommand.c	2026-12-26 12:00:00
+@@ -2391,14 +2391,14 @@
+     /* turn verbosity down to errors and warnings, to avoid lots of
+      * gibberish when the file is sourced.
+      */
+-    fprintf(saveFile,":iroute verbosity 0\n");
++    fprintf(saveFile,"iroute verbosity 0\n");
+ 
+     /* save CONTACT parameters */
+     for (rC=irRouteContacts; rC!= NULL; rC=rC->rc_next)
+     {
+ 	int n;
+ 
+-	fprintf(saveFile,":iroute contact %s * ",
++	fprintf(saveFile,"iroute contact %s * ",
+ 		       DBTypeLongNameTbl[rC->rc_routeType.rt_tileType]);
+ 	for(n=0; cParms[n].cP_name; n++)
+ 	{
+@@ -2412,7 +2412,7 @@
+     {
+ 	int n;
+ 
+-	fprintf(saveFile,":iroute layer %s * ",
++	fprintf(saveFile,"iroute layer %s * ",
+ 	    DBTypeLongNameTbl[rL->rl_routeType.rt_tileType]);
+ 	for(n=0; lParms[n].lP_name; n++)
+ 	{
+@@ -2427,7 +2427,7 @@
+ 
+ 	for(n=0; srParms[n].srP_name; n++)
+ 	{
+-	    fprintf(saveFile,":iroute search %s ",
++	    fprintf(saveFile,"iroute search %s ",
+ 			   srParms[n].srP_name);
+ 	    (*srParms[n].srP_proc)(NULL,saveFile);
+ 	    fprintf(saveFile,"\n");
+@@ -2439,17 +2439,17 @@
+ 	RouteType *rT;
+ 	int i;
+ 
+-	fprintf(saveFile,":iroute spacings CLEAR\n");
++	fprintf(saveFile,"iroute spacings CLEAR\n");
+ 	for (rT=irRouteTypes; rT!= NULL; rT=rT->rt_next)
+ 	{
+-	    for (i=0;i<TT_MAXTYPES;i++)
++	    for (i=0;i<DBNumTypes;i++)
+ 		if(rT->rt_spacing[i]>=0)
+-		    fprintf(saveFile,":iroute spacings %s %s %d\n",
++		    fprintf(saveFile,"iroute spacings %s %s %d\n",
+ 				   DBTypeLongNameTbl[rT->rt_tileType],
+ 				   DBTypeLongNameTbl[i],
+ 				   rT->rt_spacing[i]);
+ 	    if(rT->rt_spacing[TT_SUBCELL]>=0)
+-		fprintf(saveFile,":iroute spacings %s %s %d\n",
++		fprintf(saveFile,"iroute spacings %s %s %d\n",
+ 			       DBTypeLongNameTbl[rT->rt_tileType],
+ 			       "SUBCELL",
+ 			       rT->rt_spacing[TT_SUBCELL]);
+@@ -2462,7 +2462,7 @@
+ 
+ 	for(n=0; wzdParms[n].wzdP_name; n++)
+ 	{
+-	    fprintf(saveFile,":iroute wizard %s ",
++	    fprintf(saveFile,"iroute wizard %s ",
+ 			   wzdParms[n].wzdP_name);
+ 	    (*wzdParms[n].wzdP_proc)(NULL,saveFile);
+ 	    fprintf(saveFile,"\n");
+@@ -2470,7 +2470,7 @@
+     }
+ 
+     /* save VERBOSITY parameter (done last so :source is silent) */
+-    fprintf(saveFile,":iroute verbosity %d\n",
++    fprintf(saveFile,"iroute verbosity %d\n",
+ 	    irMazeParms->mp_verbosity);
+ 
+     (void) fclose(saveFile);

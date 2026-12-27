@@ -119,6 +119,8 @@ pub mod tcl {
             script: *const c_char,
             result: *mut *const c_char,
         ) -> c_int;
+        fn rmg_command_number() -> c_int;
+        fn rmg_set_command_number(n: c_int);
         fn rmg_tcl_do_events() -> c_int;
         fn rmg_tcl_do_events_until_request() -> c_int;
         fn rmg_tcl_count_request(delta: c_int);
@@ -186,6 +188,17 @@ pub mod tcl {
             // !Send), `c` is NUL-terminated and outlives the call, `res` is an out-pointer.
             let code = unsafe { rmg_tcl_eval(self.raw, c.as_ptr(), &mut res) };
             (code, owned(res))
+        }
+
+        /// Run `f`, whose commands are not the user's: Magic's command number, by which
+        /// `select` knows that it is repeated, stays as it was.
+        pub fn uncounted<R>(&self, f: impl FnOnce() -> R) -> R {
+            // SAFETY: reads an int of Magic's on its thread (Interp is !Send).
+            let n = unsafe { rmg_command_number() };
+            let r = f();
+            // SAFETY: as above, a write.
+            unsafe { rmg_set_command_number(n) };
+            r
         }
 
         /// Service all pending Tcl events without waiting; returns how many ran.

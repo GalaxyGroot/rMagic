@@ -149,7 +149,7 @@ SetNoisyBool(
 	}
     }
 
-    if (result == -2)
+    if (valueS && result == -2)
     {
 	TxError("Unrecognized boolean value: \"%s\"\n", valueS);
 	TxError("Valid values are:  ");

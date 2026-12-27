@@ -64,6 +64,10 @@ def norm_text(name, text):
         text = re.sub(r"Compiled on [^.\n]*\.", "Compiled on <DATE>.", text)
         # memory addresses (e.g. `undo print`) differ between any two runs
         text = re.sub(r"0x[0-9a-fA-F]{6,16}", "0xADDR", text)
+        # times (*psearch, *tsearch, *redisplay) depend on how busy the machine is
+        text = re.sub(r"\d+:\d\d(\.\d)?u \d+:\d\d(\.\d)?s", "<TIME>", text)
+        text = re.sub(r"-?\d+ (us/(?:search|tile|l\*\*2)|uS(?:/rectangle)?|rects/sec)\b|"
+                      r"-?\d+ (us/l\*\*2)", "<TIME>", text)
         # blank lines in the generated tech files depend on the system's preprocessor
         text = re.sub(r"(\.tech: line )\d+", r"\1N", text)
         # temporary file names (mkstemp), e.g. plot versatec's spool file

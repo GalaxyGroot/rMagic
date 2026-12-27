@@ -5,3 +5,4 @@ metal|settings|stats|tech	doc,c	info.tcl
 help	doc,c	help.tcl	
 *checks *debug *file *map *showcolumns *showfinal (debug)	c	debug.tcl	listed in the shared router option table
 errors	c	errors.tcl	
+viamin (vias found)	c	viamin.tcl	

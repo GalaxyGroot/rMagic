@@ -1,0 +1,42 @@
+exit: 0
+
+Magic 8.3 revision 717 - Compiled on Sun Dec 27 03:06:33 UTC 2026.
+Starting magic under Tcl interpreter
+Using the terminal as the console.
+Using NULL graphics device.
+Input style lambda=1.0(gen): scaleFactor=100, multiplier=1
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+Contact size value ignored (using GDS generation rules).
+The following types are not handled by extraction and will be treated as non-electrical types:
+    bccdiffusion substrateopen glass 
+Processing system .magicrc file
+Switching to WIRING tool.
+Switching to NETLIST tool.
+Switching to PICK tool.
+Switching to BOX tool.
+Loading "<TMP>/probe.tcl" from command line.
+Cell tut7d read from current working directory
+Root cell box:
+           width x height  (   llx,  lly  ), (   urx,  ury  )  area (units^2)
+
+microns:  10.000 x 10.000  ( 0.000,  0.000), ( 10.000,  10.000)  100.000   
+lambda:       10 x 10      (     0,  0    ), (    10,  10   )  100       
+== {box 0 0 10 10} -> 0 {}
+No netlist selected yet;  using "tut7d".
+Cell tut7c read from current working directory
+##########
+2 vias removed
+== {route viamin} -> 0 {}
+== dump box values -> 0 {0 0 10 10}
+== dump cellname list self -> 0 tut7d
+== dump lsort [cellname list allcells] -> 0 {(UNNAMED) tut7c tut7d}
+== dump cellname list window -> 0 tut7d
+== dump what -list -> 0 {{} {} {}}
+== dump drc list count total -> 0 0
+== dump windownames -> 0 0
+Writing 'tut7c'
+Writing 'tut7d'
+== dump writeall force -> 0 {}

@@ -294,7 +294,7 @@ impl View3d {
             return;
         };
         let tech_file = magic
-            .eval("tech filename")
+            .ask("tech filename")
             .map(|r| r.result.trim().to_string())
             .unwrap_or_default();
         let tech = std::fs::read_to_string(&tech_file).unwrap_or_default();
@@ -388,7 +388,7 @@ impl View3d {
         layers.retain(|l| !temporary.next().unwrap_or(false) && !l.rects.is_empty());
         let n: usize = layers.iter().map(|l| l.rects.len()).sum();
         self.cell = magic
-            .eval("cellname list self")
+            .ask("cellname list self")
             .map(|r| r.result.trim().to_string())
             .unwrap_or_default();
         self.style = style.name;

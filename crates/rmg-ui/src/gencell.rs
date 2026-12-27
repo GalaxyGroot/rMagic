@@ -94,7 +94,7 @@ impl Gencell {
             self.poll_in = 10;
         }
         let gen = magic
-            .eval("if {[info exists ::rmg::gc(gen)]} {set ::rmg::gc(gen)}")
+            .ask("if {[info exists ::rmg::gc(gen)]} {set ::rmg::gc(gen)}")
             .map(|r| r.result)
             .unwrap_or_default();
         if gen == self.gen || gen.is_empty() {
@@ -102,7 +102,7 @@ impl Gencell {
         }
         self.gen = gen;
         let state = magic
-            .eval("::rmg::gc_state")
+            .ask("::rmg::gc_state")
             .map(|r| r.result)
             .unwrap_or_default();
         let (kv, fields) = parse_state(&state);

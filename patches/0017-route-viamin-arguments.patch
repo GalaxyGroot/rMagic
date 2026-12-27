@@ -1,0 +1,33 @@
+Patch: 0017-route-viamin-arguments
+Why: rtrSrTraverseFunc() calls its client function with (tile, stack), but rtrExamineStack()
+  takes (tile, dinfo, stack): the stack was whatever the third register held, and "route
+  viamin" crashed on Windows. In rtrExamineStack(), the type of a split third tile went
+  into tt1 instead of tt2.
+Affects: commands:DBW:route (viamin)
+Test: reference/probes/DBW/route/viamin.tcl
+Upstreamable: yes
+Approved: U5 (fix C memory bugs found while porting)
+
+--- a/router/rtrTravers.c	2026-12-26 12:00:00
++++ b/router/rtrTravers.c	2026-12-26 12:00:00
+@@ -327,7 +327,7 @@
+ 
+     if (csa->csa_clientFunc != NULL)
+     {
+-	if ((*csa->csa_clientFunc)(tile, &nts) != 0)
++	if ((*csa->csa_clientFunc)(tile, dinfo, &nts) != 0)
+ 	    return 1;
+     }
+ 
+@@ -547,9 +547,9 @@
+ 	if (IsSplit(tp[2]))
+ 	{
+ 	    if (TiGetLeftType(tp[2]) == TT_SPACE)
+-		tt1 = TiGetRightType(tp[2]);
++		tt2 = TiGetRightType(tp[2]);
+ 	    else
+-		tt1 = TiGetLeftType(tp[2]);
++		tt2 = TiGetLeftType(tp[2]);
+ 	}
+ 	else
+ 	    tt2 = TiGetTypeExact(tp[2]);

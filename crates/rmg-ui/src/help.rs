@@ -589,6 +589,23 @@ pub enum Start {
     Close,
 }
 
+/// Keys of Magic 7 that the tutorials use, and the command that has another key (or none)
+/// in Magic 8.
+const TUTORIAL_KEYS: &[(&str, &str, &str)] = &[
+    ("f", "select cell", "Select a cell"),
+    ("C", "select clear", "Select nothing"),
+    ("t", "move", "Move the selection"),
+    ("T", "stretch", "Stretch the selection"),
+    ("z", "findbox zoom", "Zoom to the box"),
+    (",", "center", "Centre the window here"),
+    ("y", "drc why", "Explain a design rule error"),
+    ("q w e r", "Alt+arrows", "Move by one step"),
+    ("Q W E R", "Alt+Shift+arrows", "Stretch by one step"),
+    ("^R", "iroute route -dBox", "Route from here to the box"),
+    ("^N", "iroute route -dSelection", "Route to the selection"),
+    ("?", "help", "List the commands"),
+];
+
 /// Quick Start: one page on rMagic's own window (the tutorials describe Magic 7's).
 /// `key` gives the keys that run a command, as the user has them.
 pub fn quick_start(ui: &mut egui::Ui, key: &dyn Fn(&str) -> String) -> Option<Start> {
@@ -667,6 +684,23 @@ pub fn quick_start(ui: &mut egui::Ui, key: &dyn Fn(&str) -> String) -> Option<St
         )
         .wrap(),
     );
+    ui.collapsing("Keys in the tutorials that are others here", |ui| {
+        ui.weak("Magic 8 changed them; q, w, e, r and W do something else now.");
+        egui::Grid::new("quickstart-tutorial-keys")
+            .num_columns(4)
+            .spacing([16.0, 4.0])
+            .show(ui, |ui| {
+                for row in TUTORIAL_KEYS.chunks(2) {
+                    for (old, cmd, what) in row {
+                        let k = key(cmd);
+                        let new = if k.is_empty() { cmd } else { k.as_str() };
+                        ui.monospace(format!("{old} → {new}"));
+                        ui.label(*what);
+                    }
+                    ui.end_row();
+                }
+            });
+    });
     ui.add_space(6.0);
     ui.horizontal(|ui| {
         for (t, a) in [

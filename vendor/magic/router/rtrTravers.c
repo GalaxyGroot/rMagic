@@ -327,7 +327,7 @@ rtrSrTraverseFunc(tile, dinfo, ts)
 
     if (csa->csa_clientFunc != NULL)
     {
-	if ((*csa->csa_clientFunc)(tile, &nts) != 0)
+	if ((*csa->csa_clientFunc)(tile, dinfo, &nts) != 0)
 	    return 1;
     }
 
@@ -547,9 +547,9 @@ rtrExamineStack(tile, dinfo, ts)
 	if (IsSplit(tp[2]))
 	{
 	    if (TiGetLeftType(tp[2]) == TT_SPACE)
-		tt1 = TiGetRightType(tp[2]);
+		tt2 = TiGetRightType(tp[2]);
 	    else
-		tt1 = TiGetLeftType(tp[2]);
+		tt2 = TiGetLeftType(tp[2]);
 	}
 	else
 	    tt2 = TiGetTypeExact(tp[2]);

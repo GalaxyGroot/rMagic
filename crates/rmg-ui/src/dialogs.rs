@@ -133,6 +133,8 @@ pub enum Dialog {
     },
     /// Window ▸ Set grid
     Grid(GridDialog),
+    /// A question of Magic's (rmg-core's questions.tcl): one button for each choice
+    Question { text: String, choices: Vec<String> },
     /// Quit with modified cells: their names.
     ConfirmQuit { modified: String },
 }
@@ -287,6 +289,24 @@ pub enum Outcome {
 }
 
 impl Dialog {
+    /// The dialog for what `::rmg::take_question` returned, if there is a question.
+    pub fn question(reply: &str) -> Option<Dialog> {
+        let mut f = reply.split('\u{1f}').map(String::from);
+        let text = f.next().filter(|t| !t.is_empty())?;
+        let _default = f.next();
+        let choices: Vec<String> = f.collect();
+        Some(if choices.is_empty() {
+            Dialog::Prompt {
+                title: text.trim_end_matches(':').into(),
+                template: "::rmg::answer %s".into(),
+                text: String::new(),
+                focus: true,
+            }
+        } else {
+            Dialog::Question { text, choices }
+        })
+    }
+
     /// A file dialog starting in the working directory.
     pub fn file(kind: FileKind) -> Dialog {
         let mut f = FileDialog::new(kind, std::env::current_dir().unwrap_or_default());
@@ -302,6 +322,7 @@ impl Dialog {
             Dialog::File(f) => &f.name,
             Dialog::Prompt { text, .. } => text,
             Dialog::Grid(g) => &g.text,
+            Dialog::Question { text, .. } => text,
             Dialog::ConfirmQuit { .. } => "",
         }
     }
@@ -312,6 +333,7 @@ impl Dialog {
             Dialog::File(f) => f.title(),
             Dialog::Prompt { title, .. } => title,
             Dialog::Grid(_) => "Set grid",
+            Dialog::Question { .. } => "Magic asks",
             Dialog::ConfirmQuit { .. } => "Quit",
         }
     }
@@ -346,6 +368,16 @@ impl Dialog {
                     }
                     if ui.button("Cancel").clicked() {
                         out = Outcome::Cancel;
+                    }
+                });
+            }
+            Dialog::Question { text, choices } => {
+                ui.label(text.as_str());
+                ui.horizontal(|ui| {
+                    for c in choices {
+                        if ui.button(c.as_str()).clicked() {
+                            out = Outcome::Run(format!("::rmg::answer {{{c}}}"));
+                        }
                     }
                 });
             }

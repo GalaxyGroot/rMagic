@@ -92,8 +92,9 @@ impl Log {
 }
 
 enum Request {
-    /// a script, and whether its reply waits for the events after it
-    Eval(String, bool, Sender<Reply>),
+    /// a script, whether its reply waits for the events after it, and whether the user
+    /// gave it (else it leaves Magic's command count alone)
+    Eval(String, bool, bool, Sender<Reply>),
     /// a closure and the channel to signal once it ran and its output was collected
     Run(Box<dyn FnOnce() + Send>, Sender<()>),
     Shutdown,
@@ -159,6 +160,10 @@ pub fn use_bundled_tcl_library() -> Option<PathBuf> {
     std::env::set_var("TCL_LIBRARY", &found);
     Some(found)
 }
+
+/// Tcl for whoever answers Magic's questions (the window, an MCP client): without it
+/// `writeall` saves nothing, `flush` does not ask, and a typed answer is waited for forever.
+pub const QUESTIONS: &str = include_str!("questions.tcl");
 
 /// Tcl run once after start-up: capture stdout/stderr through channel transforms so every
 /// reply carries what Magic printed. `::rmg::take out|err` returns and clears the text.
@@ -250,7 +255,16 @@ impl Magic {
 
     /// Evaluate a Tcl script on the Magic thread and wait for the reply.
     pub fn eval(&self, script: &str) -> Result<Reply, Error> {
-        eval_on(&self.tx, script, !self.background.load(Ordering::Relaxed))
+        let settle = !self.background.load(Ordering::Relaxed);
+        eval_on(&self.tx, script, settle, true)
+    }
+
+    /// As [`Magic::eval`], for a question of the window's own (the title, the pointer's
+    /// position): a `select` after it still counts as following the one before it, so
+    /// pressing `s` again grows the selection.
+    pub fn ask(&self, script: &str) -> Result<Reply, Error> {
+        let settle = !self.background.load(Ordering::Relaxed);
+        eval_on(&self.tx, script, settle, false)
     }
 
     /// Whether design rules are checked in the background, as in Magic's own window:
@@ -278,7 +292,7 @@ pub struct Handle {
 impl Handle {
     /// As [`Magic::eval`].
     pub fn eval(&self, script: &str) -> Result<Reply, Error> {
-        eval_on(&self.tx, script, true)
+        eval_on(&self.tx, script, true, true)
     }
 
     /// As [`Magic::run`].
@@ -299,9 +313,9 @@ fn send(tx: &Sender<Request>, r: Request) -> Result<(), Error> {
     })
 }
 
-fn eval_on(tx: &Sender<Request>, script: &str, settle: bool) -> Result<Reply, Error> {
+fn eval_on(tx: &Sender<Request>, script: &str, settle: bool, user: bool) -> Result<Reply, Error> {
     let (rtx, rrx) = channel();
-    send(tx, Request::Eval(script.to_string(), settle, rtx))?;
+    send(tx, Request::Eval(script.to_string(), settle, user, rtx))?;
     rrx.recv().map_err(|_| Error::Gone)
 }
 
@@ -398,8 +412,12 @@ fn magic_thread(
         }
         let in_background = background.load(Ordering::Relaxed);
         match request {
-            Ok(Request::Eval(script, settle, reply)) => {
-                let r = run(&interp, &script, settle);
+            Ok(Request::Eval(script, settle, user, reply)) => {
+                let r = if user {
+                    run(&interp, &script, settle)
+                } else {
+                    interp.uncounted(|| run(&interp, &script, settle))
+                };
                 log.push(&r.stdout, &r.stderr);
                 if !settle {
                     idle(); // what the script drew, before the events after it

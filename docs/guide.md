@@ -94,6 +94,10 @@ cells in C Magic, and rMagic's GUI makes them work.
   or open its full page.
 - **Tutorials:** Magic's own, as PDFs. They were written for Magic 7. The simulation tutorials
   need the separate program IRSIM (see below), and the Scheme commands do not work in rMagic.
+  Magic 8 changed some keys the tutorials use (Quick Start lists them): `f` select cell is now
+  `i`, `C` select clear is `,`, `t` move is `m`, `T` stretch is `M`, `z` zoom to the box is
+  Ctrl+Z, `,` center is Ctrl+Shift+Z and `y` drc why is `?`. The commands are the same, except
+  `extresis` (now `extresist`), and `rsim`, `startrsim` and `simcmd` (use `irsim`).
 - **Open Practice Cell:** the cells the tutorials use. rMagic opens your copy in
   `~/.rmagic/practice`; delete a file there to get the original back. `load tut2a` in the
   console finds the cells too: the installed ones until you open a practice cell here.

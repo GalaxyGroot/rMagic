@@ -167,6 +167,12 @@ rmg_tcl_eval(Tcl_Interp *interp, const char *script, const char **result)
     return code;
 }
 
+/* Magic numbers the commands, and `select` grows the selection only when it comes right
+ * after another `select`: commands the user did not give are taken out of the count. */
+extern int TxCommandNumber;
+int rmg_command_number(void) { return TxCommandNumber; }
+void rmg_set_command_number(int n) { TxCommandNumber = n; }
+
 /* Service every pending Tcl event (timers, file events, idle callbacks) without
  * waiting. Returns how many were serviced. */
 int

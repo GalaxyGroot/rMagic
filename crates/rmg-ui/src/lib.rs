@@ -84,14 +84,14 @@ pub fn run(args: &[String]) -> Result<(), String> {
     tkshim::install(&magic);
     let mut console = console::Console::new(show_console);
     // Magic's `version` prints "Version 8.3 revision 717. ..." instead of returning it
-    let printed = magic.eval("version").map(|r| r.stdout).unwrap_or_default();
+    let printed = magic.ask("version").map(|r| r.stdout).unwrap_or_default();
     let words: Vec<&str> = printed.split_whitespace().collect();
     let magic_v = match (words.get(1), words.get(3)) {
         (Some(v), Some(rev)) => format!("{v}.{}", rev.trim_end_matches('.')),
         _ => "?".to_string(),
     };
     let tcl_v = magic
-        .eval("info patchlevel")
+        .ask("info patchlevel")
         .map(|r| r.result)
         .unwrap_or_default();
     let _ = magic.take_output(); // the version query's own print
@@ -534,7 +534,7 @@ impl App {
                         .run(move || rmg_driver::set_point(wid, px.0, px.1));
                     let t = self
                         .magic
-                        .eval("::rmg::cursortext")
+                        .ask("::rmg::cursortext")
                         .ok()
                         .filter(|r| r.ok())
                         .map(|r| r.result)
@@ -627,7 +627,7 @@ impl App {
         let r = self.magic.eval(tcl);
         let req = self
             .magic
-            .eval("lindex [::rmg::take_filereq] 0")
+            .ask("lindex [::rmg::take_filereq] 0")
             .map(|r| r.result)
             .unwrap_or_default();
         self.file_request(req.trim());
@@ -665,7 +665,7 @@ impl App {
     fn menu_requests(&mut self, ctx: &egui::Context) {
         let paths = self
             .magic
-            .eval("::rmg::take_menureq")
+            .ask("::rmg::take_menureq")
             .ok()
             .filter(|r| r.ok())
             .map(|r| r.result)
@@ -685,7 +685,7 @@ impl App {
     fn update_menu_keys(&mut self, ctx: &egui::Context) {
         let list = self
             .magic
-            .eval("::rmg::kb_list [expr {[info exists ::Opts(tool)] ? $::Opts(tool) : {box}}]")
+            .ask("::rmg::kb_list [expr {[info exists ::Opts(tool)] ? $::Opts(tool) : {box}}]")
             .ok()
             .filter(|r| r.ok())
             .map(|r| r.result)
@@ -786,7 +786,7 @@ impl App {
                     self.run_tcl("lindex [grid what] 2");
                     let get = |c: &str| {
                         self.magic
-                            .eval(c)
+                            .ask(c)
                             .ok()
                             .filter(|r| r.ok())
                             .and_then(|r| r.result.trim().parse::<f64>().ok())
@@ -825,7 +825,7 @@ impl App {
                 "quit" => {
                     let modified = self
                         .magic
-                        .eval("cellname list modified")
+                        .ask("cellname list modified")
                         .map(|r| r.result.trim().to_string())
                         .unwrap_or_default();
                     if modified.is_empty() {
@@ -999,13 +999,31 @@ impl App {
         self.dialog = Some(dialogs::Dialog::file(kind));
     }
 
+    /// Show the question Magic asked, in place of an earlier one.
+    fn question(&mut self) {
+        use dialogs::Dialog;
+        if !matches!(self.dialog, None | Some(Dialog::Question { .. })) {
+            return;
+        }
+        let q = self
+            .magic
+            .ask("string cat [expr {$::rmg::question ne {}}] [::rmg::take_question]")
+            .map(|r| r.result)
+            .unwrap_or_default();
+        if let Some(d) = Dialog::question(q.get(1..).unwrap_or_default()) {
+            self.dialog = Some(d);
+        } else if q.starts_with('0') && self.dialog.is_some() {
+            self.dialog = None; // answered in the console, or by an MCP client
+        }
+    }
+
     /// Menus added by scripts and PDKs (bsitools.tcl / toolkit.tcl `add_menu*`,
     /// `add_toolkit_*`, a PDK's additions to Magic's menus): in the macOS menu bar too.
     fn user_menus(&mut self, ctx: &egui::Context) {
         // one query per frame: the menus' generation, and a script's file-dialog request
         let r = self
             .magic
-            .eval(
+            .ask(
                 "string cat [if {[info exists ::rmg::um(gen)]} {set ::rmg::um(gen)}] \\t \
                  [if {[info commands ::rmg::take_filereq] ne {}} {lindex [::rmg::take_filereq] 0}]",
             )
@@ -1014,6 +1032,7 @@ impl App {
         let (gen, req) = r.split_once('\t').unwrap_or((r.as_str(), ""));
         let (gen, req) = (gen.to_string(), req.trim().to_string());
         self.file_request(&req);
+        self.question();
         self.menu_requests(ctx); // from a script
         if gen == self.user_menu_gen {
             return;
@@ -1021,7 +1040,7 @@ impl App {
         self.user_menu_gen = gen;
         let state = self
             .magic
-            .eval("::rmg::um_state")
+            .ask("::rmg::um_state")
             .map(|r| r.result)
             .unwrap_or_default();
         self.menus = menus::merge_user_menus(&self.base_menus, &state);
@@ -1260,7 +1279,7 @@ impl App {
     fn practice(&mut self, name: &str) {
         let tech = self
             .magic
-            .eval("tech name")
+            .ask("tech name")
             .map(|r| r.result.trim().to_string())
             .unwrap_or_default();
         if !tech.starts_with("scmos") {
@@ -1351,7 +1370,7 @@ impl App {
             .clone();
         let tcl = self
             .magic
-            .eval("info patchlevel")
+            .ask("info patchlevel")
             .map(|r| r.result)
             .unwrap_or_default();
         let mut close = false;
@@ -1746,7 +1765,7 @@ impl App {
                         self.magic
                             .run(move || rmg_driver::set_point(wid, px, py))
                             .ok()?;
-                        let c = self.magic.eval("cursor").ok()?.result;
+                        let c = self.magic.ask("cursor").ok()?.result;
                         let mut it = c.split_whitespace().filter_map(|v| v.parse::<f64>().ok());
                         Some((it.next()?, it.next()?))
                     };
@@ -1824,7 +1843,7 @@ impl App {
                         r.check(&name, &got, &want, contains);
                         continue;
                     }
-                    let got = match self.magic.eval(&script.replace("%W", &wid.to_string())) {
+                    let got = match self.magic.ask(&script.replace("%W", &wid.to_string())) {
                         Ok(rep) if rep.ok() => rep.result.trim().to_string(),
                         Ok(rep) => format!("error: {}", rep.result),
                         Err(e) => format!("error: {e}"),
@@ -2479,7 +2498,7 @@ impl App {
     /// Show the layers of the present technology, whatever changed it: opening a cell of
     /// another technology does, as well as `tech load`.
     fn follow_tech(&mut self, ctx: &egui::Context) {
-        let Ok(r) = self.magic.eval("tech filename") else {
+        let Ok(r) = self.magic.ask("tech filename") else {
             return;
         };
         let file = r.result.trim();
@@ -2518,14 +2537,14 @@ impl App {
             let _ = self.magic.run(move || rmg_driver::set_point(wid, 1, 1));
             let cell = self
                 .magic
-                .eval("cellname list window")
+                .ask("cellname list window")
                 .map(|r| r.result.trim().to_string())
                 .unwrap_or_default();
             let t = format!("rMagic — {cell}");
             // caption, box, DRC state, count and number of checks (tkreplace.tcl ::rmg::status)
             let st: Vec<String> = self
                 .magic
-                .eval("join [::rmg::status] \x1f")
+                .ask("join [::rmg::status] \x1f")
                 .ok()
                 .filter(|r| r.ok())
                 .map(|r| r.result.split('\x1f').map(String::from).collect())
@@ -2641,7 +2660,10 @@ impl eframe::App for App {
             }
             match outcome {
                 dialogs::Outcome::Open | dialogs::Outcome::Browse => {}
-                dialogs::Outcome::Cancel => self.dialog = None,
+                dialogs::Outcome::Cancel => {
+                    self.dialog = None;
+                    let _ = self.magic.ask("::rmg::answer_none");
+                }
                 dialogs::Outcome::Run(tcl) if tcl.starts_with(dialogs::EXPORT) => {
                     self.dialog = None;
                     let path = std::path::PathBuf::from(&tcl[dialogs::EXPORT.len()..]);

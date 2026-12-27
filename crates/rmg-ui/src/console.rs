@@ -311,7 +311,7 @@ impl Console {
                 glob_quote(word)
             )
         };
-        let list = magic.eval(&script).map(|r| r.result).unwrap_or_default();
+        let list = magic.ask(&script).map(|r| r.result).unwrap_or_default();
         let cands: Vec<&str> = list.lines().filter(|c| !c.is_empty()).collect();
         let Some(common) = common_prefix(&cands) else {
             return;
@@ -337,7 +337,7 @@ fn complete(magic: &Magic, cmd: &str) -> bool {
         return false;
     }
     magic
-        .eval(&format!("info complete {{{cmd}}}"))
+        .ask(&format!("info complete {{{cmd}}}"))
         .map(|r| r.result.trim() == "1")
         .unwrap_or(true)
 }

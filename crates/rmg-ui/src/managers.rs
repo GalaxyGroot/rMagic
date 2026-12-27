@@ -19,7 +19,7 @@ use rmg_core::Magic;
 /// Evaluate `script` (which returns a Tcl list) and return its elements.
 pub fn tcl_list(magic: &Magic, script: &str) -> Vec<String> {
     magic
-        .eval(&format!("join [{script}] \\n"))
+        .ask(&format!("join [{script}] \\n"))
         .ok()
         .filter(|r| r.ok())
         .map(|r| {
@@ -35,7 +35,7 @@ pub fn tcl_list(magic: &Magic, script: &str) -> Vec<String> {
 /// Evaluate `script` and return its result (empty on error).
 pub fn tcl(magic: &Magic, script: &str) -> String {
     magic
-        .eval(script)
+        .ask(script)
         .ok()
         .filter(|r| r.ok())
         .map(|r| r.result)
@@ -217,7 +217,7 @@ impl CellMgr {
             names
         };
         self.selected = path;
-        let _ = magic.eval(&format!(
+        let _ = magic.ask(&format!(
             "puts stdout {{Selected cell is {} ({inst} {def})}}",
             item.join("/")
         ));
@@ -1951,11 +1951,11 @@ impl LayerMgr {
 pub fn install_procs(magic: &Magic) {
     // they call wrapper.tcl's suspendall/resumeall (pause redisplay of all wrapper
     // windows): no-ops when the Tk wrapper is not loaded
-    let _ = magic.eval(
+    let _ = magic.ask(
         "if {[info commands magic::suspendall] eq {}} { \
          proc magic::suspendall {} {}; proc magic::resumeall {} {} }",
     );
-    let _ = magic.eval(
+    let _ = magic.ask(
         "set rmg_f [file join $CAD_ROOT magic tcl drcmgr.tcl]; \
          if {[file exists $rmg_f]} { set rmg_c [open $rmg_f]; set rmg_t [read $rmg_c]; close $rmg_c; \
          set rmg_i [string first \"(if Tk version 8.5)\" $rmg_t]; \

@@ -130,7 +130,8 @@ pub fn defs() -> &'static [ToolDef] {
             name: "eval_tcl",
             description: "Evaluate a Tcl script in Magic's interpreter (every Magic command is a \
                 Tcl command) and return what it printed and its result. Acts on the open layout, \
-                as typed in rMagic's console. exit/quit are disabled.",
+                as typed in rMagic's console. When Magic asks something it does nothing until \
+                you run `::rmg::answer CHOICE`. exit/quit are disabled.",
             props: &[("script", "string", "the Tcl script")],
             required: &["script"],
         },
@@ -349,6 +350,13 @@ impl Tools {
             let r = self.magic.eval(EVAL_WRAPPER).map_err(|e| e.to_string())?;
             if !r.ok() {
                 return Err(format!("setting up eval_tcl: {}", r.result));
+            }
+            let r = self
+                .magic
+                .eval(rmg_core::QUESTIONS)
+                .map_err(|e| e.to_string())?;
+            if !r.ok() {
+                return Err(format!("setting up Magic's questions: {}", r.result));
             }
             self.wrapped = true;
         }
