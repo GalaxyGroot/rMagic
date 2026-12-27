@@ -19,14 +19,7 @@ fn arguments(given: Vec<String>) -> Vec<String> {
     } else {
         vec!["-T".into(), "scmos".into()]
     };
-    // Explorer gives `C:\cells\inv.mag`; Magic wants `/`
-    args.extend(given.into_iter().map(|a| {
-        if cfg!(windows) && Path::new(&a).is_file() {
-            a.replace('\\', "/")
-        } else {
-            a
-        }
-    }));
+    args.extend(given);
     args
 }
 

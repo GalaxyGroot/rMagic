@@ -104,6 +104,31 @@ cells in C Magic, and rMagic's GUI makes them work.
 
 The files are in `runtime/magic/docs` and `runtime/magic/tutorial`, so they work without internet.
 
+## Paths on Windows, macOS and Linux
+
+rMagic detects the system when it starts, and its built-in `.magicrc` sets `RMAGIC_OS` to
+`windows`, `macos` or `linux`. On Windows a path can be typed or pasted in the console as Windows
+writes it, or with `/`; put a path with spaces in quotes:
+
+```tcl
+load D:\cells\inv.mag
+load "D:\my cells\inv.mag"
+load D:/cells/inv.mag
+```
+
+On macOS and Linux paths use `/` and are not changed. Your own `.magicrc` is read later, so one file
+can serve every computer, and it can also set `RMAGIC_OS` itself:
+
+```tcl
+if {$RMAGIC_OS eq "windows"} {
+    set PDK_ROOT D:/pdks
+} else {
+    set PDK_ROOT /opt/pdks
+}
+```
+
+In a `.magicrc` or another script write `/` on Windows too: there Tcl reads `\t` as a tab.
+
 ## Technologies
 
 Options ▸ Tech Manager lists the technologies: click the name beside "Technology" to change it.

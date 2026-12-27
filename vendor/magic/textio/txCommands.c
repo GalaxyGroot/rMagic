@@ -1476,6 +1476,46 @@ drcContinuousIdleProc(ClientData clientData)
     DRCContinuous();
 }
 
+#ifdef _WIN32
+/*
+ * ----------------------------------------------------------------------------
+ *
+ * txSlashes --
+ *
+ *	Magic separates folders only with "/".  Replace every "\\" in an
+ *	argument that is a full Windows path ("C:\lib\cell"), and in the cell
+ *	name of the commands that open or write a cell.
+ *
+ * Results:
+ *	None.
+ *
+ * Side Effects:
+ *	Changes arg.
+ *
+ * ----------------------------------------------------------------------------
+ */
+
+static void
+txSlashes(
+    const char *command,
+    char *arg,
+    int n)		/* Which argument it is; 0 is the command */
+{
+    const char *name = strrchr(command, ':');
+    const char *os = Tcl_GetVar(magicinterp, "RMAGIC_OS", TCL_GLOBAL_ONLY);
+
+    /* .magicrc can choose another system's paths */
+    if ((os != NULL) && strcmp(os, "windows")) return;
+
+    name = (name == NULL) ? command : name + 1;
+    if (!PaIsDrive(arg) && !((*arg == '+') && PaIsDrive(arg + 1)) && !((n == 1) && (!strcmp(name, "load") ||
+		!strcmp(name, "getcell") || !strcmp(name, "save"))))
+	return;
+    for (; *arg != '\0'; arg++)
+	if (*arg == '\\') *arg = '/';
+}
+#endif	/* _WIN32 */
+
 /*
  * ----------------------------------------------------------------------------
  * TxTclDispatch:
@@ -1523,6 +1563,9 @@ TxTclDispatch(
 	}
 	strcpy(&tclcmd->tx_argstring[asize], argv[n]);
 	tclcmd->tx_argv[n] = &tclcmd->tx_argstring[asize];
+#ifdef _WIN32
+	txSlashes(tclcmd->tx_argv[0], tclcmd->tx_argv[n], n);
+#endif
 	asize += (1 + strlen(argv[n]));
     }
     tclcmd->tx_p = txCurrentPoint;

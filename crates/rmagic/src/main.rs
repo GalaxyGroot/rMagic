@@ -32,6 +32,11 @@ fn main() -> ExitCode {
     #[cfg(feature = "tcl")]
     let _ = rmg_core::use_bundled_tcl_library();
     let mut args: Vec<String> = std::env::args().collect();
+    // Explorer and Windows shells give `C:\cells\inv.mag`; Magic wants `/`
+    #[cfg(feature = "tcl")]
+    for a in args.iter_mut().skip(1) {
+        *a = rmg_core::paths::argument(a);
+    }
     // `rmagic --write-iconset <dir>`: the icon at every size for the macOS .app
     // (scripts/make_app.sh)
     #[cfg(feature = "tcl")]

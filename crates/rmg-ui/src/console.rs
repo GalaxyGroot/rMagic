@@ -264,6 +264,8 @@ impl Console {
                 } else {
                     format!("{}\n{line}", self.pending)
                 };
+                let os = magic.ask("set ::RMAGIC_OS").ok().filter(|r| r.ok());
+                let cmd = rmg_core::paths::typed(&cmd, os.as_ref().map(|r| r.result.trim()));
                 self.hist_pos = None;
                 if cmd.trim().is_empty() {
                     self.pending.clear();

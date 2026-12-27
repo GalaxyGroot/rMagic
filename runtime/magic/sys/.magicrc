@@ -6,6 +6,18 @@
 #	Process this file with the cpp macro processor
 #
 puts stdout "Processing system .magicrc file"
+#
+# The system rMagic runs on: windows, macos or linux. It decides how a path is read: with
+# windows, D:\cells\inv works as D:/cells/inv does. Your own .magicrc is read after this
+# file: it can use the value (if {$RMAGIC_OS eq "windows"} {...}) or set another one.
+#
+if {$tcl_platform(platform) eq "windows"} {
+   set RMAGIC_OS windows
+} elseif {$tcl_platform(os) eq "Darwin"} {
+   set RMAGIC_OS macos
+} else {
+   set RMAGIC_OS linux
+}
 ###############################################################################
 #  Default .magicrc macro file (new macros)
 ###############################################################################

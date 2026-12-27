@@ -11,6 +11,8 @@
 //! replies come first, and the next request interrupts the check, which goes on afterwards.
 #![forbid(unsafe_code)]
 
+pub mod paths;
+
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{channel, Receiver, Sender};

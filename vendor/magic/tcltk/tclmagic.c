@@ -387,6 +387,21 @@ AddCommandTag(ClientData clientData,
 /* See TxTclDispatch() in textio/txCommands.c			*/
 /*--------------------------------------------------------------*/
 
+/* TRUE if "load <name>" can only mean a layout: Tcl's "load", which	*/
+/* opens shared libraries, must not see it (Windows shows an error box	*/
+/* for a file that is not a library).					*/
+
+static bool
+tclLoadIsLayout(int argc, char *argv[])
+{
+    char *dotptr;
+
+    if (argc < 2) return FALSE;
+    dotptr = strrchr(argv[1], '.');
+    if (dotptr == NULL) return FALSE;
+    return (!strcmp(dotptr, ".mag") || !strcmp(dotptr, ".gz")) ? TRUE : FALSE;
+}
+
 static int
 _tcl_dispatch(ClientData clientData,
         Tcl_Interp *interp, int argc, char *argv[])
@@ -427,7 +442,8 @@ _tcl_dispatch(ClientData clientData,
     objv0 = Tcl_NewStringObj(argv0, strlen(argv0));
     Tcl_IncrRefCount(objv0); /* this seems needed to ensure it is freed across Tcl_EvalObjv() */
     if (Tcl_GetIndexFromObj(interp, objv0, (const char **)conflicts,
-	"overloaded command", 0, &idx) == TCL_OK)
+	"overloaded command", 0, &idx) == TCL_OK &&
+	!((idx == IDX_LOAD) && tclLoadIsLayout(argc, argv)))
     {
 	int i;
 	Tcl_Obj **objv = (Tcl_Obj **)Tcl_Alloc(argc * sizeof(Tcl_Obj *));
