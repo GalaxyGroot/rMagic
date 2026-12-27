@@ -15,13 +15,13 @@ use crate::filedialog::FileDialog;
 pub enum FileKind {
     /// File ▸ Open: `load <cell>`
     OpenMag,
-    /// File ▸ Read GDS: `gds read <file>`
+    /// File ▸ Read GDS, its Browse button (gds.rs)
     OpenGds,
     /// Cell ▸ Place Instance: `getcell <cell>`
     GetCell,
     /// File ▸ Save: `save <cell>`
     SaveMag,
-    /// File ▸ Write GDS: `gds write <file>`
+    /// File ▸ Write GDS, its Browse button (gds.rs)
     SaveGds,
     /// Maze Router ▸ Load: `loadnetlist <file>`
     Netlist,

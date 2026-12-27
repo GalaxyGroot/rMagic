@@ -23,6 +23,7 @@
 //! | `ui keybind-capture` / `ui keybind-set CMD` | Key Bindings: "Press key…"; type CMD as the command and press Set |
 //! | `ui box-style LINES` | Box Style: `color #00aa3c;thickness thick` |
 //! | `ui export WORDS` / `ui export-to FILE` | Export window: choose (`a4 landscape grid`); write FILE |
+//! | `ui gds-write WHAT` / `ui gds-read WHAT` | the GDS windows: `file PATH`, `cell NAME`, `rename`, ...; `go` writes or reads |
 //! | `ui drc-next` / `ui drc-previous` | DRC Manager: Next, Previous |
 //! | `ui find WORDS` | Find Command: type WORDS |
 //! | `ui tech NAME` / `ui tech-yes NAME` | Tech Manager: choose NAME (and confirm); `ui tech-open`: Open technology file |

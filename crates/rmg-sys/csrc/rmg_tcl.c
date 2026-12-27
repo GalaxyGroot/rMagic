@@ -154,6 +154,36 @@ rmg_undo_after(void *data, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
     return TCL_OK;
 }
 
+/* ::rmg::gds_write CELL FILE: write a cell as GDS. ::rmg::read_tree CELL: read all its
+ * subcells, 0 for an unknown cell. From rmg_driver.c: */
+extern int rmg_gds_write(const char *cell, const char *file);
+extern int rmg_read_tree(const char *cell);
+
+static int
+rmg_gds_write_cmd(void *data, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+{
+    static const char *const why[] = {
+        "", "there is no such cell", "the file can't be opened for writing",
+        "writing failed"
+    };
+    int r;
+
+    (void) data;
+    if (objc != 3) { Tcl_WrongNumArgs(interp, 1, objv, "cell file"); return TCL_ERROR; }
+    r = rmg_gds_write(Tcl_GetString(objv[1]), Tcl_GetString(objv[2]));
+    Tcl_SetObjResult(interp, Tcl_NewStringObj(why[r], -1));
+    return r == 0 ? TCL_OK : TCL_ERROR;
+}
+
+static int
+rmg_read_tree_cmd(void *data, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+{
+    (void) data;
+    if (objc != 2) { Tcl_WrongNumArgs(interp, 1, objv, "cell"); return TCL_ERROR; }
+    Tcl_SetObjResult(interp, Tcl_NewWideIntObj(rmg_read_tree(Tcl_GetString(objv[1]))));
+    return TCL_OK;
+}
+
 /* Create the interpreter, set argv/argc/argv0 like Tcl_Main does, run rmg_AppInit and
  * then `prelude` (if not NULL), then magic.tcl (Magic's start-up). Returns the interpreter, or NULL with *err set to a
  * message (static or Tcl-owned; valid until the next call). */
@@ -172,6 +202,8 @@ rmg_tcl_create(int argc, char **argv, const char *prelude, const char **err)
     Tcl_CreateEventSource(rmg_break_setup, rmg_break_check, NULL);
     Tcl_CreateObjCommand(interp, "::rmg::undo_mark", rmg_undo_mark, NULL, NULL);
     Tcl_CreateObjCommand(interp, "::rmg::undo_after", rmg_undo_after, NULL, NULL);
+    Tcl_CreateObjCommand(interp, "::rmg::gds_write", rmg_gds_write_cmd, NULL, NULL);
+    Tcl_CreateObjCommand(interp, "::rmg::read_tree", rmg_read_tree_cmd, NULL, NULL);
     list = Tcl_NewListObj(0, NULL);
     for (i = 1; i < argc; i++)
         Tcl_ListObjAppendElement(NULL, list, Tcl_NewStringObj(argv[i], -1));

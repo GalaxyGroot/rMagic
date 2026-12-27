@@ -15,6 +15,7 @@ rmg-mcp.workspace = true
 eframe.workspace = true
 rfd.workspace = true
 png.workspace = true
+flate2.workspace = true
 
 [target.'cfg(target_os = "macos")'.dependencies]
 muda.workspace = true

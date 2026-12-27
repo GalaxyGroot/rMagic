@@ -12,7 +12,7 @@ members = [
 default-members = ["crates/rmagic"]
 
 [workspace.package]
-version = "0.1.15"
+version = "0.1.16"
 edition = "2021"
 license = "MIT"
 rust-version = "1.85"
@@ -33,6 +33,8 @@ eframe = { version = "0.38", default-features = false, features = ["clipboard", 
 rfd = "0.15"
 # PNG files of File > Export (already used by eframe)
 png = "0.18"
+# reading compressed GDS files in File > Read GDS (already used by png)
+flate2 = "1"
 # the macOS menu bar (rmg-ui, macOS only; as in Rxcircuit)
 muda = { version = "0.22", default-features = false }
 # macOS window behaviour (already used by muda): tool windows stay windows, not tabs

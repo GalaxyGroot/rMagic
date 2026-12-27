@@ -13,6 +13,9 @@ mod console;
 mod dialogs;
 mod export;
 mod filedialog;
+pub mod gds;
+mod gdsfile;
+mod gdslog;
 mod gencell;
 pub mod help;
 pub mod icon;
@@ -131,6 +134,9 @@ pub fn run(args: &[String]) -> Result<(), String> {
         box_style: boxstyle::BoxStyle::load(),
         box_window: boxstyle::BoxStyleWindow::default(),
         export: export::ExportWindow::default(),
+        gds_write: gds::WriteGds::default(),
+        gds_read: gds::ReadGds::default(),
+        gds_log: None,
         mcp: None,
         view3d: view3d::View3d::default(),
         palette_tech: String::new(),
@@ -296,6 +302,11 @@ struct App {
     box_window: boxstyle::BoxStyleWindow,
     /// File ▸ Export Window
     export: export::ExportWindow,
+    /// File ▸ Write GDS, Read GDS
+    gds_write: gds::WriteGds,
+    gds_read: gds::ReadGds,
+    /// the log shown: its path and lines
+    gds_log: Option<(String, Vec<String>)>,
     /// the 3D view (Options ▸ 3D Display): native replacement of Magic's OpenGL wind3d
     view3d: view3d::View3d,
     /// file of the technology whose layers the palette shows
@@ -620,11 +631,8 @@ impl App {
     /// Send a Tcl script to Magic and show its error (if any) in the status bar.
     fn run_tcl(&mut self, tcl: &str) {
         self.status_dirty = true;
-        // as the Tk menus/managers send commands to their layout window: point at it
+        self.point_at_active();
         let wid = self.active;
-        let (w, h) = self.sizes.get(&wid).copied().unwrap_or((0, 0));
-        let (x, y) = (w / 2, h / 2);
-        let _ = self.magic.run(move || rmg_driver::set_point(wid, x, y));
         // %W = the window (as in Magic's Tk macros and tools.tcl callbacks)
         let tcl = tcl.replace("%W", &wid.to_string());
         let tcl = tcl.as_str();
@@ -642,6 +650,132 @@ impl App {
             Ok(r) => self.message = format!("error: {}", r.result.trim()),
             Err(e) => self.message = format!("error: {e}"),
         }
+    }
+
+    /// Put Magic's pointer in the active window, for commands that look under it: as the Tk
+    /// menus and managers send commands to their layout window.
+    fn point_at_active(&self) {
+        let wid = self.active;
+        let (w, h) = self.sizes.get(&wid).copied().unwrap_or((0, 0));
+        let (x, y) = (w / 2, h / 2);
+        let _ = self.magic.run(move || rmg_driver::set_point(wid, x, y));
+    }
+
+    /// File ▸ Write GDS and Read GDS (gds.rs), in their own windows.
+    fn gds_windows(&mut self, ctx: &egui::Context) {
+        if self.gds_write.open {
+            let (w, magic) = (&mut self.gds_write, &self.magic);
+            let before = w.shape();
+            let mut press = None;
+            let fit = Fit::Content;
+            if show_window(ctx, "gds-write", "Write GDS", fit, &mut self.fitted, |ui| {
+                press = w.ui(ui, magic)
+            }) {
+                press = Some(gds::Press::Close);
+            }
+            match press {
+                Some(gds::Press::Browse) => {
+                    let path = std::path::PathBuf::from(&self.gds_write.file);
+                    if let Some(p) = pick_file(dialogs::FileKind::SaveGds, &path) {
+                        self.gds_write.set_file(&p);
+                    }
+                }
+                Some(gds::Press::Go) => self.gds_go(true),
+                Some(gds::Press::ShowLog) => self.show_gds_log(ctx, true),
+                Some(gds::Press::Close) => self.gds_write.open = false,
+                None => {}
+            }
+            if self.gds_write.shape() != before {
+                self.fitted.frames.remove("gds-write"); // size it again
+            }
+        }
+        if self.gds_read.open {
+            let (w, magic) = (&mut self.gds_read, &self.magic);
+            let before = w.shape();
+            let mut press = None;
+            let fit = Fit::Content;
+            if show_window(ctx, "gds-read", "Read GDS", fit, &mut self.fitted, |ui| {
+                press = w.ui(ui, magic)
+            }) {
+                press = Some(gds::Press::Close);
+            }
+            match press {
+                Some(gds::Press::Browse) => {
+                    let path = std::path::PathBuf::from(&self.gds_read.file);
+                    if let Some(p) = pick_file(dialogs::FileKind::OpenGds, &path) {
+                        self.gds_read.set_file(&p);
+                    }
+                }
+                Some(gds::Press::Go) => self.gds_go(false),
+                Some(gds::Press::Close) => self.gds_read.open = false,
+                Some(gds::Press::ShowLog) => self.show_gds_log(ctx, false),
+                None => {}
+            }
+            if self.gds_read.shape() != before {
+                self.fitted.frames.remove("gds-read");
+            }
+        }
+    }
+
+    /// Open the log of the last write or read in a window.
+    fn show_gds_log(&mut self, ctx: &egui::Context, write: bool) {
+        let file = if write {
+            self.gds_write.log_file()
+        } else {
+            self.gds_read.log_file()
+        };
+        let Some(file) = file else { return };
+        match std::fs::read(file) {
+            Ok(text) => {
+                let text = String::from_utf8_lossy(&text);
+                let lines = text.lines().map(String::from).collect();
+                self.gds_log = Some((file.display().to_string(), lines));
+                focus_window(ctx, "gds-log");
+            }
+            Err(e) => self.message = format!("error: {}: {e}", file.display()),
+        }
+    }
+
+    fn gds_log_window(&mut self, ctx: &egui::Context) {
+        let Some((path, lines)) = &self.gds_log else {
+            return;
+        };
+        let fit = Fit::Fill([720.0, 480.0]);
+        let closed = show_window(ctx, "gds-log", "GDS log", fit, &mut self.fitted, |ui| {
+            ui.horizontal(|ui| {
+                if ui.button("Copy").clicked() {
+                    ui.ctx().copy_text(lines.join("\n"));
+                }
+                ui.add(egui::Label::new(path).truncate());
+            });
+            ui.separator();
+            let height = ui.text_style_height(&egui::TextStyle::Monospace);
+            egui::ScrollArea::both()
+                .auto_shrink([false, false])
+                .show_rows(ui, height, lines.len(), |ui, rows| {
+                    for l in lines.get(rows).unwrap_or_default() {
+                        let l = egui::RichText::new(l).monospace();
+                        ui.add(egui::Label::new(l).extend());
+                    }
+                });
+        });
+        if closed {
+            self.gds_log = None;
+        }
+    }
+
+    /// Write or read the GDS file of the window.
+    fn gds_go(&mut self, write: bool) {
+        self.point_at_active();
+        self.status_dirty = true;
+        self.message = if write {
+            let drc = (self.drc.0.as_str(), self.drc.1);
+            self.gds_write.write(&self.magic, self.active, drc)
+        } else {
+            self.gds_read.read(&self.magic)
+        };
+        // the managers show the new cells and the style
+        self.managers.after_command(&self.magic, "gds; cif; load");
     }
 
     /// Number of Magic layout windows (from Magic's window list, not the views: a view
@@ -781,10 +915,17 @@ impl App {
             },
             menus::Pick::Action(a) => match a.as_str() {
                 "open:mag" => self.dialog = Some(Dialog::file(FileKind::OpenMag)),
-                "open:gds" => self.dialog = Some(Dialog::file(FileKind::OpenGds)),
+                "open:gds" => {
+                    self.gds_read.show(&self.magic);
+                    focus_window(ctx, "gds-read");
+                }
                 "open:getcell" => self.dialog = Some(Dialog::file(FileKind::GetCell)),
                 "save:mag" => self.dialog = Some(Dialog::file(FileKind::SaveMag)),
-                "save:gds" => self.dialog = Some(Dialog::file(FileKind::SaveGds)),
+                "save:gds" => {
+                    self.point_at_active();
+                    self.gds_write.show(&self.magic);
+                    focus_window(ctx, "gds-write");
+                }
                 "grid" => {
                     // the present size, of the window the menu is for
                     self.run_tcl("lindex [grid what] 2");
@@ -1936,6 +2077,25 @@ impl App {
                             self.message = self.export.save(&m, wid, color, path);
                             r.log.push(self.message.clone());
                         }
+                        "gds-write" | "gds-read" => {
+                            let write = act == "gds-write";
+                            if arg.trim() == "show-log" {
+                                self.show_gds_log(ctx, write);
+                            } else if arg.trim() == "close" {
+                                if write {
+                                    self.gds_write.open = false;
+                                } else {
+                                    self.gds_read.open = false;
+                                }
+                            } else if arg.trim() == "go" {
+                                self.gds_go(write);
+                                r.log.push(self.message.clone());
+                            } else if write {
+                                self.gds_write.choose(&self.magic, arg.trim());
+                            } else {
+                                self.gds_read.choose(arg.trim());
+                            }
+                        }
                         "drc-next" | "drc-previous" => {
                             if let Some(c) = self.managers.drc.step(act == "drc-next") {
                                 self.run_tcl(&c);
@@ -2099,6 +2259,18 @@ fn drc_status(state: &str, count: u32) -> (Option<egui::Color32>, String, &'stat
     }
 }
 
+/// Choose a file in the system's file window, starting at `path`. Not to be called while
+/// drawing.
+fn pick_file(kind: dialogs::FileKind, path: &std::path::Path) -> Option<std::path::PathBuf> {
+    let here = std::env::current_dir().unwrap_or_default();
+    let folder = path.parent().filter(|d| d.is_dir()).unwrap_or(&here);
+    let mut d = filedialog::FileDialog::new(kind, folder.to_path_buf());
+    d.name = (path.file_name().unwrap_or_default())
+        .to_string_lossy()
+        .into_owned();
+    d.pick()
+}
+
 /// Bring the window that [`show_window`] shows as `id` to the front.
 fn focus_window(ctx: &egui::Context, id: &str) {
     ctx.send_viewport_cmd_to(
@@ -2135,6 +2307,7 @@ fn show_window(
             let mut used = egui::Vec2::ZERO;
             let margin = egui::Frame::central_panel(ui.style()).total_margin().sum();
             let measuring = *frames < 2;
+            let mut grow = None;
             egui::CentralPanel::default().show(ui, |ui| {
                 if let Some(f) = add.take() {
                     if measuring {
@@ -2147,19 +2320,40 @@ fn show_window(
                         used = r.response.rect.size();
                         ui.ctx().request_repaint();
                     } else {
-                        f(ui);
+                        let (room, wide) = (ui.available_height(), ui.available_width());
+                        let r = ui.scope(|ui| f(ui));
+                        // some rows (nested in a grid) are higher than when measured; only
+                        // a few times, as the window system may refuse
+                        let more = r.response.rect.height() - room;
+                        if matches!(fit, Fit::Content) && more > 0.5 && *frames < 12 {
+                            *frames += 1;
+                            grow = Some(
+                                (egui::vec2(wide.max(r.response.rect.width()), room + more)
+                                    + margin)
+                                    .ceil(),
+                            );
+                        }
                     }
                 }
             });
+            // embedded (screenshot / replay mode): the window's title bar is drawn inside its
+            // size, where a native window's is outside
+            let title_bar = if ui.ctx().embed_viewports() {
+                ui.spacing().interact_size.y + 2.0 * ui.spacing().item_spacing.y + 16.0
+            } else {
+                0.0
+            };
+            if let Some(size) = grow {
+                let want = egui::vec2(size.x, size.y + title_bar);
+                ui.ctx()
+                    .send_viewport_cmd(egui::ViewportCommand::MinInnerSize(want));
+                ui.ctx()
+                    .send_viewport_cmd(egui::ViewportCommand::InnerSize(want));
+            }
             if measuring {
                 *frames += 1;
                 let mut need = (used + margin).ceil();
-                // embedded (screenshot / replay mode): the window's title bar is drawn
-                // inside its size, where a native window's is outside
-                if ui.ctx().embed_viewports() {
-                    need.y +=
-                        ui.spacing().interact_size.y + 2.0 * ui.spacing().item_spacing.y + 16.0;
-                }
+                need.y += title_bar;
                 let want = match fit {
                     Fit::Content => need,
                     Fit::Fill(s) => egui::vec2(need.x.max(s[0]), s[1]),
@@ -2685,6 +2879,8 @@ impl eframe::App for App {
         self.keybind_window(&ctx);
         self.boxstyle_window(&ctx);
         self.export_window(&ctx);
+        self.gds_windows(&ctx);
+        self.gds_log_window(&ctx);
         self.mcp_window(&ctx);
         self.view3d_window(&ctx);
         self.about_window(&ctx);

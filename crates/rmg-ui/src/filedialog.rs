@@ -138,6 +138,11 @@ impl FileDialog {
     /// Show the system's file window and wait for it. Not to be called while drawing:
     /// it runs the system's event loop.
     pub fn browse(&self) -> Option<String> {
+        self.pick().map(|p| self.kind.tcl(&p))
+    }
+
+    /// As [`FileDialog::browse`]: the path chosen.
+    pub fn pick(&self) -> Option<PathBuf> {
         let mut d = rfd::FileDialog::new()
             .set_title(self.kind.title())
             .set_directory(&self.dir);
@@ -147,12 +152,11 @@ impl FileDialog {
                 d = d.add_filter("All files", &["*"]);
             }
         }
-        let path = if self.kind.saving() {
+        if self.kind.saving() {
             d.set_file_name(self.name.trim()).save_file()
         } else {
             d.pick_file()
-        };
-        path.map(|p| self.kind.tcl(&p))
+        }
     }
 
     /// Draw the window's contents.

@@ -171,6 +171,33 @@ File ▸ Export Window… writes the layout as PDF, SVG, EPS, PS or PNG and show
 Hidden layers stay hidden, and your window keeps its view. EPS and PS have no transparency: where
 layers overlap, the upper one covers the lower. Use PDF where that matters (pdfLaTeX takes it too).
 
+## GDS files
+
+File ▸ Write GDS… writes a cell with everything below it.
+
+- **Top cell**: any cell that is loaded; your window keeps its view.
+- **Output style**: the technology's rules for turning layers into GDS layers.
+- **Check**: whether all subcells are found. You can still write the file if not.
+- A file name that ends in `.gz` is compressed.
+
+File ▸ Read GDS… shows what is in a file before you read it: its library, cells and units, and
+which cells have the name of one you have loaded.
+
+- **Same names**: keep your cells, rename them (`inv` becomes `inv_1`), or replace them.
+  Replacing can't be undone.
+- **Read-only**: the cells can't be changed, and are written again exactly as in the file.
+- After reading, the top cell is open, and the window lists what Magic complained about, such as
+  GDS layers the input style does not know.
+
+**Save log** keeps a record beside the GDS file: `chip.gds.log` for writing, `chip.gds.read.log`
+for reading. It has the date, the settings, Magic's messages and the result; the one for writing
+also counts the design rule errors of each rule, if the top cell is open in your window and DRC is
+on. The next run replaces it. **Show log** opens it.
+
+rMagic remembers the choices for each technology, except replacing. They hold for these windows
+only: `gds write` and `gds read` in the console keep the settings you give them with `gds`.
+The style you choose is the technology's current one afterwards.
+
 ## 3D view
 
 Options ▸ 3D Display (Shift+F9) shows the cell in 3D. Every layer has a default height, from the

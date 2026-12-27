@@ -1149,3 +1149,48 @@ rmg_erase_color(void)
 
 /* Whether Magic is drawing labels now (their text, boxes and crosses). */
 int rmg_drawing_labels(void) { return grCurDStyle == STYLE_LABEL || grCurDStyle == STYLE_LABEL_PALE; }
+
+/* ---- File > Write GDS (rmg_tcl.c: ::rmg::gds_write, ::rmg::read_tree) ---- */
+#include "utils/utils.h"
+#include "utils/magic_zlib.h"
+#include "calma/calma.h"
+
+/* Write cell `cell`, whatever the windows show, to exactly `file` (`gds write` takes the
+ * window's cell and may add an extension), with the settings of the `gds` command. Returns
+ * 0, 1 for an unknown cell, 2 if the file can't be opened, 3 if writing failed. */
+int
+rmg_gds_write(const char *cell, const char *file)
+{
+    CellDef *def = DBCellLookDef((char *)cell);
+    FILETYPE f;
+    char mode[16];
+    bool good;
+
+    if (def == NULL) return 1;
+#ifdef HAVE_ZLIB
+    if (CalmaCompression > 0) snprintf(mode, sizeof mode, "w%d", CalmaCompression);
+    else strcpy(mode, "wT");
+#else
+    strcpy(mode, "w");
+#endif
+    f = PaZOpen((char *)file, mode, "", ".", (char *)NULL, (char **)NULL);
+    if (f == (FILETYPE)NULL) return 2;
+    good = CalmaWrite(def, f);
+    if (FCLOSE(f) != 0) good = FALSE;
+    return good ? 0 : 3;
+}
+
+/* Read all subcells of `cell` that are not read yet, as writing does. 0 if there is no such
+ * cell. */
+int
+rmg_read_tree(const char *cell)
+{
+    CellUse dummy;
+    CellDef *def = DBCellLookDef((char *)cell);
+    if (def == NULL) return 0;
+    memset(&dummy, 0, sizeof dummy);
+    dummy.cu_def = def;
+    (void) DBCellReadArea(&dummy, &def->cd_bbox, FALSE);
+    DBFixMismatch();
+    return 1;
+}
