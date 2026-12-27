@@ -330,6 +330,18 @@ pub mod driver {
         fn rmg_window_obscured(w: Win) -> c_int;
         fn rmg_window_reframe(w: Win, x0: c_int, y0: c_int, x1: c_int, y1: c_int);
         fn rmg_wind_update();
+        fn rmg_erase_color() -> c_int;
+        fn rmg_drawing_labels() -> c_int;
+        fn rmg_export_draw(
+            w: Win,
+            area: c_int,
+            labels: c_int,
+            grid: c_int,
+            size: c_int,
+            margin: c_int,
+            wid: c_int,
+            r#box: *mut Rect,
+        ) -> c_int;
         fn rmg_input(
             w: Win,
             keywstate: c_int,
@@ -615,6 +627,54 @@ pub mod driver {
     pub unsafe fn window_reframe(w: Win, r: Rect) {
         // SAFETY: the caller guarantees `w` and the thread; WindReframe copies `r`.
         unsafe { rmg_window_reframe(w, r.xbot, r.ybot, r.xtop, r.ytop) }
+    }
+
+    /// Draw part of layout window `w` through the hooks as off-screen window `wid`, leaving
+    /// `w` as it is: `area` 0 the whole cell, 1 the view, 2 inside the box; `size` pixels
+    /// on the longer side, `margin` pixels around it (neither for the view). Returns the box
+    /// in the drawing's pixels (y up; empty if there is none), or -1 for a window without a
+    /// layout, -2 without a box, -3 without anything to draw.
+    ///
+    /// # Safety
+    /// As [`window_reframe`].
+    pub unsafe fn export_draw(
+        w: Win,
+        area: i32,
+        (labels, grid): (bool, bool),
+        (size, margin): (i32, i32),
+        wid: i32,
+    ) -> Result<Rect, i32> {
+        let mut b = Rect::default();
+        // SAFETY: the caller guarantees `w` and the thread; `b` is a valid out-pointer.
+        let r = unsafe {
+            rmg_export_draw(
+                w,
+                area,
+                c_int::from(labels),
+                c_int::from(grid),
+                size,
+                margin,
+                wid,
+                &mut b,
+            )
+        };
+        if r == 0 {
+            Ok(b)
+        } else {
+            Err(r)
+        }
+    }
+
+    /// The colour-map index of a window's background. Magic thread only.
+    pub fn erase_color() -> i32 {
+        // SAFETY: reads Magic's style table on the Magic thread.
+        unsafe { rmg_erase_color() }
+    }
+
+    /// Whether Magic is drawing labels now. Magic thread only.
+    pub fn drawing_labels() -> bool {
+        // SAFETY: reads one of Magic's globals on the Magic thread.
+        unsafe { rmg_drawing_labels() != 0 }
     }
 
     /// Run Magic's redisplay now. Magic thread only.

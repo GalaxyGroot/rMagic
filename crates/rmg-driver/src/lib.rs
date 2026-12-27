@@ -124,6 +124,17 @@ mod ffi {
             )
         }
     }
+    /// Draw part of a window off screen (pointer recorded by a hook).
+    pub fn export_draw(
+        ptr: usize,
+        area: i32,
+        show: (bool, bool),
+        size: (i32, i32),
+        wid: i32,
+    ) -> Result<Rect, i32> {
+        // SAFETY: as `reframe`: a live recorded MagWindow, on the Magic thread.
+        unsafe { rmg_sys::driver::export_draw(ptr as Win, area, show, size, wid) }
+    }
     /// The box in a window's pixels (pointer recorded by a hook).
     pub fn window_box(ptr: usize) -> Option<Rect> {
         // SAFETY: as `reframe`: a live recorded MagWindow, on the Magic thread.
@@ -246,6 +257,15 @@ struct State {
     ptrs: HashMap<i32, usize>,
     /// vector export: the window being recorded and its drawing so far
     rec: Option<(i32, export::Recording)>,
+    /// drawing window [`EXPORT_WID`]: the colour-map index to draw white (the background)
+    white: Option<i32>,
+    /// ... and whether labels are being drawn: black then, as Magic's yellow and white can't
+    /// be read on white
+    ink: bool,
+    /// ... and its background, for the edge pixels Magic never draws (window_interior)
+    export_bg: [u8; 3],
+    /// the grid was drawn since this was cleared (not when its lines would be too close)
+    grid_drawn: bool,
 }
 
 thread_local! {
@@ -306,10 +326,25 @@ impl State {
         (f64::from(x) + dx, h + dh - f64::from(y) - dy)
     }
     fn paint(&self) -> Paint {
+        if let (Some(bg), Some((_, c)), Some(EXPORT_WID)) = (self.white, self.color_key, self.cur) {
+            if bg == c {
+                return WHITE;
+            }
+            if self.ink {
+                return BLACK;
+            }
+        }
         self.paint.unwrap_or(Paint {
             rgb: [0, 0, 0],
             alpha: 255,
         })
+    }
+    /// The paint of text: any text is black in an export on white.
+    fn text_paint(&self) -> Paint {
+        match (self.white, self.cur) {
+            (Some(_), Some(EXPORT_WID)) => BLACK,
+            _ => self.paint(),
+        }
     }
     /// Stipple bit at a device pixel (A1 pattern, LSB first, flipped, repeated).
     fn stipple_bit(stip: Option<[u8; 8]>, h: usize, px: usize, py: usize) -> bool {
@@ -371,6 +406,31 @@ impl State {
         if !rects.is_empty() {
             let s = self.current_stipple();
             self.draw_union(&rects, s);
+        }
+    }
+    /// Outline Magic's box `b` (pixels, y up) in window [`EXPORT_WID`] as the UI does: a line
+    /// of `color` between dark edges, around the box.
+    fn outline(&mut self, b: Rect, color: [u8; 3]) {
+        if b.xtop <= b.xbot || b.ytop <= b.ybot {
+            return;
+        }
+        self.cur = Some(EXPORT_WID);
+        let h = self.ph();
+        let (x0, x1) = (f64::from(b.xbot), f64::from(b.xtop));
+        let (y0, y1) = (h - f64::from(b.ytop), h - f64::from(b.ybot));
+        for (inner, width, rgb) in [(0.0, 4.0, [20; 3]), (1.0, 2.0, color)] {
+            let (i, o) = (inner, inner + width);
+            let frame = [
+                Shape::Rect(x0 - o, y0 - o, x1 + o, y0 - i),
+                Shape::Rect(x0 - o, y1 + i, x1 + o, y1 + o),
+                Shape::Rect(x0 - o, y0 - i, x0 - i, y1 + i),
+                Shape::Rect(x1 + i, y0 - i, x1 + o, y1 + i),
+            ];
+            let before = (self.paint, self.color_key);
+            self.paint = Some(Paint { rgb, alpha: 255 });
+            self.color_key = None;
+            self.draw_union(&frame, None);
+            (self.paint, self.color_key) = before;
         }
     }
     /// A 1-pixel stroke from user (x1,y1) to (x2,y2), as a device-space shape.
@@ -476,8 +536,13 @@ extern "C" fn lock(w: Win, wid: c_int, _flag: c_int) {
             return;
         };
         let (pw, phu) = (pw.max(1), phu.max(1));
+        let bg = if wid == EXPORT_WID {
+            s.export_bg
+        } else {
+            [0, 0, 0]
+        };
         let ws = s.wins.entry(wid).or_insert_with(|| WinState {
-            surface: Surface::new(pw, phu, [0, 0, 0]),
+            surface: Surface::new(pw, phu, bg),
             backing: None,
             sheight: 0,
             ph: 0.0,
@@ -624,8 +689,9 @@ pub fn set_input_pending(on: bool) {
 }
 
 extern "C" fn event_pending() -> c_int {
-    guard("event_pending", 0, |_| {
-        c_int::from(INPUT_PENDING.load(Ordering::Relaxed))
+    guard("event_pending", 0, |s| {
+        // an export is always drawn completely
+        c_int::from(s.cur != Some(EXPORT_WID) && INPUT_PENDING.load(Ordering::Relaxed))
     })
 }
 
@@ -834,7 +900,7 @@ extern "C" fn put_text(t: *const c_char, p: *const Point, c: *const Rect) {
             return;
         };
         let size = s.char_size;
-        let paint = s.paint();
+        let paint = s.text_paint();
         let (dx, dy) = s.dev(pos.x, pos.y);
         let (cx0, cy1) = s.dev(clip.xbot, clip.ybot);
         let (cx1, cy0) = s.dev(clip.xtop, clip.ytop);
@@ -843,11 +909,13 @@ extern "C" fn put_text(t: *const c_char, p: *const Point, c: *const Rect) {
         };
         let (bx, by) = (dx.floor() as i32, dy.floor() as i32);
         let (e0, e1, e2, e3) = font.extents(&text);
+        // Helvetica's capitals are 0.72 of its size high
+        let (_, c0, _, c1) = font.extents(b"B");
         s.record(
             export::Kind::Text(
                 f64::from(bx),
                 f64::from(by),
-                f64::from((e3 - e1).max(1)),
+                f64::from((c1 - c0).max(1)) / 0.72,
                 String::from_utf8_lossy(&text).into_owned(),
             ),
             paint,
@@ -911,7 +979,7 @@ extern "C" fn font_text(
             return;
         }
         let stip = s.current_stipple();
-        let paint = s.paint();
+        let paint = s.text_paint();
         let mut by_char: Vec<(i32, Vec<Contour>)> = Vec::new();
         for (ci, pts) in contours {
             let dev: Vec<(f64, f64)> = pts.iter().map(|&(x, y)| s.devf(x, y)).collect();
@@ -983,6 +1051,7 @@ extern "C" fn draw_grid(prect: *const Rect, _outline: c_int, clip: *const Rect) 
             y += ysize;
         }
         s.draw_union(&shapes, None); // one cairo_stroke, not batched
+        s.grid_drawn = true;
         1
     })
 }
@@ -1000,6 +1069,11 @@ extern "C" fn draw_line(x1: c_int, y1: c_int, x2: c_int, y2: c_int) {
 extern "C" fn set_wm_and_c(mask: c_int, color: c_int) {
     guard("set_wm_and_c", (), |s| {
         let mask = if mask == -65 { 127 } else { mask };
+        let ink = s.white.is_some() && driver::drawing_labels();
+        if ink != s.ink {
+            s.flush();
+            s.ink = ink;
+        }
         if s.color_key == Some((mask, color)) {
             return;
         }
@@ -1130,6 +1204,11 @@ pub fn window_png(wid: i32) -> Option<Vec<u8>> {
     ST.with(|s| s.borrow().wins.get(&wid).map(|w| w.surface.to_png()))
 }
 
+/// Window `wid`'s pixels (row-major RGB). Magic thread only.
+pub fn window_pixels(wid: i32) -> Option<Vec<u8>> {
+    ST.with(|s| s.borrow().wins.get(&wid).map(|w| w.surface.px.clone()))
+}
+
 /// Start recording window `wid`'s drawing for a vector export (Magic thread). Then make
 /// Magic redraw it (e.g. `redraw`) and call [`take_recording`]. False: no such window.
 pub fn start_recording(wid: i32) -> bool {
@@ -1173,6 +1252,184 @@ pub fn take_recording(wid: i32) -> Option<export::Recording> {
             }
         }
     })
+}
+
+/// The off-screen window an export is drawn in: an id Magic never uses.
+const EXPORT_WID: i32 = 1_000_001;
+const BLACK: Paint = Paint {
+    rgb: [0; 3],
+    alpha: 255,
+};
+const WHITE: Paint = Paint {
+    rgb: [255; 3],
+    alpha: 255,
+};
+
+/// The part of a layout to export.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Area {
+    /// the whole cell, cut to what is drawn
+    #[default]
+    Cell,
+    /// what the window shows
+    View,
+    /// inside Magic's box
+    Box,
+}
+
+/// How a layout is drawn for an export.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Draw {
+    /// which part
+    pub area: Area,
+    /// a white background, else as on screen
+    pub white: bool,
+    /// labels
+    pub labels: bool,
+    /// the grid
+    pub grid: bool,
+    /// Magic's box, outlined in this colour
+    pub outline: Option<[u8; 3]>,
+}
+
+/// A drawing for an export, as shapes and as pixels.
+#[derive(Clone, Debug)]
+pub struct Drawing {
+    /// the shapes
+    pub rec: export::Recording,
+    /// the same, `rec.w` × `rec.h` RGB8 pixels
+    pub rgb: Vec<u8>,
+    /// the grid is in it (Magic leaves out one with lines too close together)
+    pub grid: bool,
+}
+
+/// Longer side of an exported cell or box, in pixels, and the room around a cell for labels
+/// that stick out of it.
+const EXPORT_SIZE: (i32, i32) = (1200, 160);
+
+/// Draw layout window `wid` for an export. Nothing changes in the window: it is drawn off
+/// screen. None: not a layout window. Magic thread only.
+pub fn draw_layout(wid: i32, d: Draw) -> Option<Result<Drawing, &'static str>> {
+    let ptr = ST.with(|s| s.borrow().ptrs.get(&wid).copied())?;
+    let mut size = EXPORT_SIZE;
+    // the grid fills the whole drawing: the cell's extent is found without it
+    let extent = if d.area == Area::Cell && d.grid {
+        match draw_off_screen(ptr, Draw { grid: false, ..d }, size) {
+            Ok((x, _)) => match content(&x) {
+                Some(c) => Some(c),
+                None => return Some(Err(EMPTY)),
+            },
+            Err(-1) => return None,
+            Err(e) => return Some(Err(why(e))),
+        }
+    } else {
+        None
+    };
+    if d.area == Area::Box {
+        size.1 = 0;
+    }
+    let mut x = match draw_off_screen(ptr, d, size) {
+        Ok((x, _)) => x,
+        Err(-1) => return None,
+        Err(e) => return Some(Err(why(e))),
+    };
+    if d.area == Area::Cell {
+        match extent.or_else(|| content(&x)) {
+            Some(c) => crop(&mut x, c),
+            None => return Some(Err(EMPTY)),
+        }
+    }
+    Some(Ok(x))
+}
+
+const EMPTY: &str = "This cell is empty";
+
+fn why(code: i32) -> &'static str {
+    match code {
+        -2 => "Draw a box around the part to export first",
+        _ => EMPTY,
+    }
+}
+
+/// Let Magic draw into the off-screen window, then take what it drew. Also the box.
+fn draw_off_screen(ptr: usize, d: Draw, size: (i32, i32)) -> Result<(Drawing, Rect), i32> {
+    let bg = driver::erase_color();
+    let (r, g, b) = driver::get_color(bg);
+    let bg_rgb = if d.white { WHITE.rgb } else { [r, g, b] };
+    ST.with(|s| {
+        let mut s = s.borrow_mut();
+        s.white = d.white.then_some(bg);
+        s.export_bg = bg_rgb;
+        s.grid_drawn = false;
+        s.rec = Some((EXPORT_WID, export::Recording::default()));
+    });
+    let area = match d.area {
+        Area::Cell => 0,
+        Area::View => 1,
+        Area::Box => 2,
+    };
+    // Magic calls the hooks from here, so the state must not be borrowed
+    let r = ffi::export_draw(ptr, area, (d.labels, d.grid), size, EXPORT_WID);
+    ST.with(|s| {
+        let mut s = s.borrow_mut();
+        if let (Ok(b), Some(c)) = (r, d.outline) {
+            s.outline(b, c);
+        }
+        s.white = None;
+        s.ink = false;
+        s.ptrs.remove(&EXPORT_WID); // the C side's own record
+        if s.cur == Some(EXPORT_WID) {
+            s.cur = None;
+        }
+        let rec = s.rec.take();
+        let win = s.wins.remove(&EXPORT_WID);
+        let b = r?;
+        let (Some((_, mut rec)), Some(win)) = (rec, win) else {
+            return Err(-3);
+        };
+        (rec.w, rec.h, rec.bg) = (win.surface.w, win.surface.h, bg_rgb);
+        let drawing = Drawing {
+            rec,
+            rgb: win.surface.px,
+            grid: s.grid_drawn,
+        };
+        Ok((drawing, b))
+    })
+}
+
+/// Where a drawing has anything but its background, with a little room around it: x0, y0,
+/// x1, y1 (exclusive), starting at a multiple of the 8-pixel stipples.
+fn content(d: &Drawing) -> Option<[usize; 4]> {
+    const PAD: usize = 12;
+    let (w, h) = (d.rec.w, d.rec.h);
+    let mut found: Option<[usize; 4]> = None;
+    for (i, _) in (d.rgb.chunks_exact(3).enumerate()).filter(|(_, p)| **p != d.rec.bg) {
+        let (x, y) = (i % w, i / w);
+        // the outermost pixels are half covered (window_interior)
+        if x == 0 || y == 0 || x + 1 >= w || y + 1 >= h {
+            continue;
+        }
+        let f = found.get_or_insert([x, y, x + 1, y + 1]);
+        *f = [f[0].min(x), f[1].min(y), f[2].max(x + 1), f[3].max(y + 1)];
+    }
+    found.map(|[x0, y0, x1, y1]| {
+        [
+            x0.saturating_sub(PAD) / 8 * 8,
+            y0.saturating_sub(PAD) / 8 * 8,
+            (x1 + PAD).min(w),
+            (y1 + PAD).min(h),
+        ]
+    })
+}
+
+/// Cut a drawing to [`content`]'s area.
+fn crop(d: &mut Drawing, [x0, y0, x1, y1]: [usize; 4]) {
+    let row = d.rec.w * 3;
+    d.rgb = (y0..y1)
+        .flat_map(|y| &d.rgb[y * row + x0 * 3..y * row + x1 * 3])
+        .copied()
+        .collect();
+    d.rec.crop(x0, y0, x1 - x0, y1 - y0);
 }
 
 /// x0, y0, x1, y1 in device space.

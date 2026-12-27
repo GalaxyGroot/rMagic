@@ -60,8 +60,8 @@ To install elsewhere, copy `target/release/rmagic` to a `bin/` folder and `runti
 ## MCP (Claude Code and other MCP clients)
 
 `rmg-mcp` serves Magic over MCP with six tools: `eval_tcl`, `search_commands`, `describe_command`,
-`list_windows`, `render` (a PNG of a window) and `export` (a window as SVG, PDF or EPS, also
-in the GUI as File ▸ Export Window…). It uses no third-party crates.
+`list_windows`, `render` (a PNG of a window) and `export` (a window as SVG, PDF or EPS; the
+GUI has more choices in File ▸ Export Window…). It uses no third-party crates.
 
 ```sh
 claude mcp add rmagic -- /path/to/rmagic --mcp           # its own off-screen rMagic (stdio)
@@ -158,6 +158,18 @@ Window ▸ Set grid (Ctrl+G) sets the grid to any size in microns and shows it. 
 recommended size is one lambda, the unit of the technology's design rules. A grid can only be a
 whole number of the technology's own steps, so the dialog says when a size is too small or will be
 rounded. Grid on and Grid off (Alt+G, Alt+Shift+G) show and hide it.
+
+## Exporting a layout
+
+File ▸ Export Window… writes the layout as PDF, SVG, EPS, PS or PNG and shows a preview.
+
+- **Area**: the whole cell, the current view, or the part inside the box.
+- **Page** (PDF and PS): as large as the layout, or A4 or Letter with the layout centred.
+- **Background**: white (labels are then black), or as on screen.
+- **Show**: labels, grid and box. A grid whose lines would be too close together is left out.
+
+Hidden layers stay hidden, and your window keeps its view. EPS and PS have no transparency: where
+layers overlap, the upper one covers the lower. Use PDF where that matters (pdfLaTeX takes it too).
 
 ## 3D view
 

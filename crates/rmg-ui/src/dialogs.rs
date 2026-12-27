@@ -25,7 +25,7 @@ pub enum FileKind {
     SaveGds,
     /// Maze Router ▸ Load: `loadnetlist <file>`
     Netlist,
-    /// File ▸ Export Window: SVG / PDF / EPS of the window (the app runs it: [`EXPORT`])
+    /// File ▸ Export Window: the file to write (the app runs it: [`EXPORT`])
     Export,
     /// A script's `tk_getOpenFile` (e.g. IHP's File ▸ Import SPICE): the script runs
     /// again with the chosen file (`::rmg::file_answer`, tkreplace.tcl)
@@ -40,7 +40,7 @@ pub enum FileKind {
     OpenTech,
 }
 
-/// The command an Export dialog returns: the app writes the file in Rust (rmg_mcp::export).
+/// The command an Export dialog returns: the app writes the file in Rust (export.rs).
 pub const EXPORT: &str = "::rmg::export_window ";
 
 /// How the command of an Open technology file dialog starts: the app asks first when a
@@ -69,7 +69,7 @@ impl FileKind {
             FileKind::OpenMag | FileKind::GetCell | FileKind::SaveMag => &["mag"],
             FileKind::OpenGds | FileKind::SaveGds => &["gds", "gds2", "strm", "gz"],
             FileKind::Netlist => &["net", "txt"],
-            FileKind::Export => &["svg", "pdf", "eps", "ps"],
+            FileKind::Export => &["pdf", "svg", "eps", "ps", "png"],
             FileKind::LoadKeys | FileKind::SaveKeys => &["tcl"],
             FileKind::OpenTech => &["tech", "tech27"],
             FileKind::TkOpen | FileKind::TkSave => &[],

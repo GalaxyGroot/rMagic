@@ -1026,3 +1026,126 @@ int rmg_drc_errors(int wid, rmg_drc_cb cb, void *ud)
     UndoEnable();
     return rmgDrcFound;
 }
+
+/* ---- File > Export: a layout drawn off screen ---- */
+/* Draw a part of layout window `w` as its own off-screen window `wid` through the driver
+ * hooks (as rmg_layer_icon): the user's window keeps its view, flags and pixels, as only
+ * copies of its records are used.
+ *   area    0 the whole cell, 1 the window's view, 2 inside the box
+ *   labels, grid   show them (whatever the window shows)
+ *   size    pixels of the longer side of the area (not for the view: the window's own)
+ *   margin  pixels around the area, for labels that stick out
+ *   box     the box in the drawing's pixels (y up); its corners are 0 if there is none
+ * Returns 0, -1 not a layout window, -2 no box in this layout, -3 nothing to draw. */
+int
+rmg_export_draw(void *w, int area, int labels, int grid, int size, int margin, int wid, Rect *box)
+{
+    /* static: Magic's redisplay code keeps pointers to them after it returns */
+    static MagWindow xw;
+    static DBWclientRec xc;
+    MagWindow *mw = (MagWindow *)w;
+    CellDef *def, *boxDef = NULL;
+    Rect a, boxArea, screen, all;
+    int saveStyle;
+    unsigned char saveStatus;
+
+    memset(box, 0, sizeof *box);
+    if (!rmg_window_is_layout(w) || mw->w_surfaceID == NULL || mw->w_clientData == NULL)
+	return -1;
+    def = ((CellUse *)mw->w_surfaceID)->cu_def;
+    if (!ToolGetBox(&boxDef, &boxArea)) boxDef = NULL;
+
+    xw = *mw;
+    xc = *(DBWclientRec *)mw->w_clientData;
+    xw.w_wid = wid;
+    xw.w_flags = 0;
+    xw.w_clientData = (ClientData)&xc;
+    xw.w_clipAgainst = NULL;
+    xw.w_redrawAreas = NULL;
+    xw.w_backingStore = NULL;
+    xw.w_nextWindow = xw.w_prevWindow = NULL;
+    if (labels) xc.dbw_flags |= DBW_SEELABELS; else xc.dbw_flags &= ~DBW_SEELABELS;
+    if (grid) xc.dbw_flags |= DBW_GRID; else xc.dbw_flags &= ~DBW_GRID;
+    xc.dbw_watchPlane = -1;
+    xc.dbw_scale = -1;		/* DBWredisplay chooses the label size again */
+
+    all.r_xbot = all.r_ybot = 0;
+    if (area == 1)
+    {
+	/* the same view, without the window's borders */
+	all.r_xtop = mw->w_screenArea.r_xtop - mw->w_screenArea.r_xbot;
+	all.r_ytop = mw->w_screenArea.r_ytop - mw->w_screenArea.r_ybot;
+	xw.w_origin.p_x -= mw->w_screenArea.r_xbot * SUBPIXEL;
+	xw.w_origin.p_y -= mw->w_screenArea.r_ybot * SUBPIXEL;
+    }
+    else
+    {
+	dlong width, height, longer, scale, before;
+	if (area == 2)
+	{
+	    if (boxDef != def) return -2;
+	    a = boxArea;
+	    margin = 0;
+	}
+	else
+	{
+	    a = def->cd_bbox;
+	    if (def->cd_extended.r_xtop > def->cd_extended.r_xbot
+		    && def->cd_extended.r_ytop > def->cd_extended.r_ybot)
+		(void) GeoInclude(&def->cd_extended, &a);
+	}
+	width = (dlong)a.r_xtop - a.r_xbot;
+	height = (dlong)a.r_ytop - a.r_ybot;
+	if (width <= 0 || height <= 0) return area == 2 ? -2 : -3;
+	longer = MAX(width, height);
+	/* w_scale: 1/SUBPIXEL pixels per unit; a tiny cell is not blown up without end */
+	scale = (dlong)size * SUBPIXEL / longer;
+	if (scale > 100 * (dlong)SUBPIXEL) scale = 100 * (dlong)SUBPIXEL;
+	if (scale < 1) scale = 1;
+	all.r_xtop = (int)((width * scale + SUBPIXEL - 1) >> SUBPIXELBITS) + 2 * margin;
+	all.r_ytop = (int)((height * scale + SUBPIXEL - 1) >> SUBPIXELBITS) + 2 * margin;
+	/* the surface starts a little outside the drawing, as in WindMove */
+	before = (dlong)margin * SUBPIXEL / scale + 1;
+	xw.w_scale = (int)scale;
+	xw.w_origin.p_x = xw.w_origin.p_y = (int)((dlong)margin * SUBPIXEL - before * scale);
+	xw.w_surfaceArea.r_xbot = a.r_xbot - (int)before;
+	xw.w_surfaceArea.r_ybot = a.r_ybot - (int)before;
+	xw.w_surfaceArea.r_xtop = a.r_xtop + (int)before + 1;
+	xw.w_surfaceArea.r_ytop = a.r_ytop + (int)before + 1;
+    }
+    if (all.r_xtop < 1 || all.r_ytop < 1) return -3;
+    xw.w_frameArea = xw.w_allArea = xw.w_screenArea = all;
+
+    /* Magic clips to the screen: make it large enough while drawing. The highlight areas
+     * DBWredisplay notes go to a plane of their own. */
+    screen = GrScreenRect;
+    GeoInclude(&all, &GrScreenRect);
+    saveStyle = grCurDStyle;
+    saveStatus = GrDisplayStatus;
+    GrDisplayStatus = DISPLAY_IDLE;	/* not suspended, not interrupted */
+    xc.dbw_hlRedraw = DBNewPlane((ClientData)TT_SPACE);
+    UndoDisable();
+    DBWredisplay(&xw, &xw.w_surfaceArea, &xw.w_screenArea);
+    UndoEnable();
+    DBFreePaintPlane(xc.dbw_hlRedraw);
+    TiFreePlane(xc.dbw_hlRedraw);
+    xc.dbw_hlRedraw = NULL;
+    GrDisplayStatus = saveStatus;
+    GrSetStuff(saveStyle);
+    GrScreenRect = screen;
+
+    if (boxDef == def) WindSurfaceToScreen(&xw, &boxArea, box);
+    return 0;
+}
+
+/* The colour Magic erases a window with (its background). */
+int
+rmg_erase_color(void)
+{
+    int color = 0, mask = 0;
+    rmg_style(STYLE_ERASEALL, &color, &mask);
+    return color;
+}
+
+/* Whether Magic is drawing labels now (their text, boxes and crosses). */
+int rmg_drawing_labels(void) { return grCurDStyle == STYLE_LABEL || grCurDStyle == STYLE_LABEL_PALE; }

@@ -12,7 +12,7 @@ members = [
 default-members = ["crates/rmagic"]
 
 [workspace.package]
-version = "0.1.14"
+version = "0.1.15"
 edition = "2021"
 license = "MIT"
 rust-version = "1.85"
@@ -31,6 +31,8 @@ winresource = { version = "0.1.34", default-features = false }
 eframe = { version = "0.38", default-features = false, features = ["clipboard", "default_fonts", "glow", "x11", "wayland"] }
 # the system's file window: "Browse..." in the file dialogs (as in rSVsim)
 rfd = "0.15"
+# PNG files of File > Export (already used by eframe)
+png = "0.18"
 # the macOS menu bar (rmg-ui, macOS only; as in Rxcircuit)
 muda = { version = "0.22", default-features = false }
 # macOS window behaviour (already used by muda): tool windows stay windows, not tabs

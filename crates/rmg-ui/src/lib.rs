@@ -11,6 +11,7 @@
 mod boxstyle;
 mod console;
 mod dialogs;
+mod export;
 mod filedialog;
 mod gencell;
 pub mod help;
@@ -129,6 +130,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
         keybind: keybind::KeyBindings::default(),
         box_style: boxstyle::BoxStyle::load(),
         box_window: boxstyle::BoxStyleWindow::default(),
+        export: export::ExportWindow::default(),
         mcp: None,
         view3d: view3d::View3d::default(),
         palette_tech: String::new(),
@@ -292,6 +294,8 @@ struct App {
     /// the outline of Magic's box, and Options ▸ Box Style
     box_style: boxstyle::BoxStyle,
     box_window: boxstyle::BoxStyleWindow,
+    /// File ▸ Export Window
+    export: export::ExportWindow,
     /// the 3D view (Options ▸ 3D Display): native replacement of Magic's OpenGL wind3d
     view3d: view3d::View3d,
     /// file of the technology whose layers the palette shows
@@ -852,7 +856,10 @@ impl App {
                     self.menu_pick(ctx, menus::Pick::Check(label, true));
                     focus_window(ctx, "drcmgr");
                 }
-                "export:window" => self.dialog = Some(Dialog::file(FileKind::Export)),
+                "export:window" => {
+                    self.export.show();
+                    focus_window(ctx, "export");
+                }
                 "window:console" => {
                     self.console.focus();
                     self.checks.insert("Window Command Entry".into(), true);
@@ -952,6 +959,41 @@ impl App {
         let dragging = w.open && ctx.input(|i| i.pointer.any_down());
         if let Some(e) = w.save(style, dragging) {
             self.message = e;
+        }
+    }
+
+    /// File ▸ Export Window (export.rs), in its own window.
+    fn export_window(&mut self, ctx: &egui::Context) {
+        if !self.export.open {
+            return;
+        }
+        let wid = self.active;
+        let layout = self
+            .frames
+            .lock()
+            .is_ok_and(|f| f.get(&wid).is_some_and(|f| f.client == "layout"));
+        let (w, magic, outline) = (&mut self.export, self.magic.handle(), self.box_style.color);
+        let mut press = None;
+        let closed = show_window(
+            ctx,
+            "export",
+            "Export window",
+            Fit::Content,
+            &mut self.fitted,
+            |ui| press = w.ui(ui, &magic, (wid, layout), outline),
+        );
+        if closed || press == Some(export::Press::Close) {
+            self.export.open = false;
+        }
+        if press == Some(export::Press::Export) {
+            let cell = self.magic.ask("cellname list window");
+            let cell = cell.map(|r| r.result).unwrap_or_default();
+            let mut d = filedialog::FileDialog::new(
+                dialogs::FileKind::Export,
+                std::env::current_dir().unwrap_or_default(),
+            );
+            d.name = self.export.file_name(cell.trim());
+            self.dialog = Some(dialogs::Dialog::File(d));
         }
     }
 
@@ -1885,6 +1927,15 @@ impl App {
                     match act {
                         "keybind-capture" => self.keybind.start_capture(),
                         "box-style" => self.box_window.choose(&mut self.box_style, arg),
+                        "export" => self.export.choose(arg),
+                        // write the file, as Save in the file window does
+                        "export-to" => {
+                            let (m, wid) = (self.magic.handle(), self.active);
+                            let color = self.box_style.color;
+                            let path = std::path::Path::new(arg.trim());
+                            self.message = self.export.save(&m, wid, color, path);
+                            r.log.push(self.message.clone());
+                        }
                         "drc-next" | "drc-previous" => {
                             if let Some(c) = self.managers.drc.step(act == "drc-next") {
                                 self.run_tcl(&c);
@@ -2633,6 +2684,7 @@ impl eframe::App for App {
         self.tool_windows(&ctx);
         self.keybind_window(&ctx);
         self.boxstyle_window(&ctx);
+        self.export_window(&ctx);
         self.mcp_window(&ctx);
         self.view3d_window(&ctx);
         self.about_window(&ctx);
@@ -2667,12 +2719,12 @@ impl eframe::App for App {
                 dialogs::Outcome::Run(tcl) if tcl.starts_with(dialogs::EXPORT) => {
                     self.dialog = None;
                     let path = std::path::PathBuf::from(&tcl[dialogs::EXPORT.len()..]);
-                    let wid = self.active;
-                    self.message =
-                        match rmg_mcp::export::export_to(&self.magic.handle(), wid, &path) {
-                            Ok(()) => format!("exported {}", path.display()),
-                            Err(e) => format!("export: {e}"),
-                        };
+                    self.message = self.export.save(
+                        &self.magic.handle(),
+                        self.active,
+                        self.box_style.color,
+                        &path,
+                    );
                 }
                 dialogs::Outcome::Run(tcl) if tcl.starts_with(dialogs::TECH) => {
                     let name = self.dialog.as_ref().map_or("", |d| d.text());

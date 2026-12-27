@@ -46,6 +46,92 @@ pub struct Recording {
     pub prims: Vec<Prim>,
 }
 
+impl Recording {
+    /// Keep the `w` × `h` pixels from (`x0`, `y0`), both multiples of 8 so that stipples stay
+    /// where they were. Shapes outside are clipped by the writers, not removed.
+    pub fn crop(&mut self, x0: usize, y0: usize, w: usize, h: usize) {
+        let (dx, dy) = (x0 as f64, y0 as f64);
+        for p in &mut self.prims {
+            match &mut p.kind {
+                Kind::Fill(v) | Kind::Path(v) => {
+                    for q in v.iter_mut().flatten() {
+                        *q = (q.0 - dx, q.1 - dy);
+                    }
+                }
+                Kind::Text(x, y, ..) => {
+                    *x -= dx;
+                    *y -= dy;
+                }
+            }
+        }
+        (self.w, self.h) = (w, h);
+    }
+}
+
+/// The page of a PDF or PostScript file.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Sheet {
+    /// as large as the drawing
+    #[default]
+    Fit,
+    /// A4 paper
+    A4 {
+        /// turned on its side
+        landscape: bool,
+    },
+    /// US Letter paper
+    Letter {
+        /// turned on its side
+        landscape: bool,
+    },
+}
+
+/// A drawing on its page, in points: scaled, then with its lower left corner at `at`.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Placed {
+    /// width and height of the page
+    pub page: (f64, f64),
+    /// points per pixel
+    pub scale: f64,
+    /// lower left corner
+    pub at: (f64, f64),
+}
+
+impl Sheet {
+    /// Around a drawing on paper: half an inch.
+    const MARGIN: f64 = 36.0;
+
+    /// Where a drawing of `w` by `h` pixels goes: in the middle of the paper, as large as
+    /// fits. Without paper one pixel is one point, or less, so that the page is no larger
+    /// than a sheet: programs that put an EPS on paper cut off the rest.
+    pub fn place(self, w: f64, h: f64) -> Placed {
+        let (w, h) = (w.max(1.0), h.max(1.0));
+        let (short, long, landscape) = match self {
+            Sheet::Fit => {
+                let scale = (595.0 / w).min(792.0 / h).min(1.0);
+                return Placed {
+                    page: (w * scale, h * scale),
+                    scale,
+                    at: (0.0, 0.0),
+                };
+            }
+            Sheet::A4 { landscape } => (595.0, 842.0, landscape),
+            Sheet::Letter { landscape } => (612.0, 792.0, landscape),
+        };
+        let (pw, ph) = if landscape {
+            (long, short)
+        } else {
+            (short, long)
+        };
+        let scale = ((pw - 2.0 * Self::MARGIN) / w).min((ph - 2.0 * Self::MARGIN) / h);
+        Placed {
+            page: (pw, ph),
+            scale,
+            at: ((pw - w * scale) / 2.0, (ph - h * scale) / 2.0),
+        }
+    }
+}
+
 /// Signed area (shoelace); positive = counter-clockwise in y-down coordinates.
 fn area(p: &[(f64, f64)]) -> f64 {
     (0..p.len())
@@ -220,15 +306,20 @@ fn tile_rects(t: [u8; 8], re: &str) -> String {
     s
 }
 
-/// PDF 1.4: one page of the window's size in points (1 pixel = 1 point).
-pub fn pdf(r: &Recording) -> Vec<u8> {
+/// PDF 1.4: one page.
+pub fn pdf(r: &Recording, sheet: Sheet) -> Vec<u8> {
     let (w, h) = (r.w as f64, r.h as f64);
+    let on = sheet.place(w, h);
+    // pixels, y down, to points
+    let to_page = format!(
+        "{k:.6} 0 0 -{k:.6} {} {}",
+        num(on.at.0),
+        num(on.at.1 + h * on.scale),
+        k = on.scale
+    );
     let mut content = format!(
-        "1 0 0 -1 0 {} cm\n{} rg 0 0 {} {} re f\n",
-        num(h),
-        rgb_f(r.bg),
-        num(w),
-        num(h)
+        "{to_page} cm\n0 0 {w} {h} re W n\n{} rg 0 0 {w} {h} re f\n",
+        rgb_f(r.bg)
     );
     let mut alphas: Vec<u8> = Vec::new();
     let mut tiles: Vec<[u8; 8]> = Vec::new();
@@ -289,8 +380,7 @@ pub fn pdf(r: &Recording) -> Vec<u8> {
     for (i, t) in tiles.iter().enumerate() {
         let cell = tile_rects(*t, "re f");
         objs.push(format!(
-            "<< /Type /Pattern /PatternType 1 /PaintType 2 /TilingType 1 /BBox [0 0 8 8] /XStep 8 /YStep 8 /Matrix [1 0 0 -1 0 {}] /Resources << >> /Length {} >>\nstream\n{cell}endstream",
-            num(h),
+            "<< /Type /Pattern /PatternType 1 /PaintType 2 /TilingType 1 /BBox [0 0 8 8] /XStep 8 /YStep 8 /Matrix [{to_page}] /Resources << >> /Length {} >>\nstream\n{cell}endstream",
             cell.len()
         ));
         pat_refs.push_str(&format!("/P{i} {} 0 R ", objs.len()));
@@ -307,8 +397,8 @@ pub fn pdf(r: &Recording) -> Vec<u8> {
         .collect();
     objs[2] = format!(
         "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 {} {}] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> /ExtGState << {gs}>> /Pattern << {pat_refs}>> /ColorSpace << /CsP [/Pattern /DeviceRGB] >> >> >>",
-        num(w),
-        num(h)
+        num(on.page.0),
+        num(on.page.1)
     );
     let mut out = b"%PDF-1.4\n%\xe2\xe3\xcf\xd3\n".to_vec();
     let mut offsets = Vec::new();
@@ -331,15 +421,36 @@ pub fn pdf(r: &Recording) -> Vec<u8> {
     out
 }
 
-/// Encapsulated PostScript (Level 2). No transparency: colours blended over `bg`.
-pub fn ps(r: &Recording) -> String {
+/// Encapsulated PostScript: a picture for other documents.
+pub fn eps(r: &Recording) -> String {
+    postscript(r, None)
+}
+
+/// PostScript: a page to print.
+pub fn ps(r: &Recording, sheet: Sheet) -> String {
+    postscript(r, Some(sheet))
+}
+
+/// PostScript (Level 2), encapsulated without a sheet. No transparency: colours blended over
+/// `bg`.
+fn postscript(r: &Recording, sheet: Option<Sheet>) -> String {
     let blend = |c: [u8; 3], a: u8| -> [u8; 3] {
         let a = f64::from(a) / 255.0;
         [0, 1, 2].map(|i| (f64::from(c[i]) * a + f64::from(r.bg[i]) * (1.0 - a)).round() as u8)
     };
+    let on = sheet.unwrap_or_default().place(r.w as f64, r.h as f64);
+    let (pw, ph) = (on.page.0.ceil(), on.page.1.ceil());
+    let (kind, setup) = match sheet {
+        None => (" EPSF-3.0", String::new()),
+        // the paper to print on; an EPS must not choose one
+        Some(_) => ("", format!("<< /PageSize [{pw} {ph}] >> setpagedevice\n")),
+    };
     let mut s = format!(
-        "%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 {w} {h}\n%%Creator: rMagic window export\n%%LanguageLevel: 2\n%%EndComments\ngsave\n0 {h} translate 1 -1 scale\n{} setrgbcolor 0 0 {w} {h} rectfill\n",
+        "%!PS-Adobe-3.0{kind}\n%%BoundingBox: 0 0 {pw} {ph}\n%%Creator: rMagic window export\n%%LanguageLevel: 2\n%%EndComments\n{setup}gsave\n{} {} translate {k:.6} -{k:.6} scale\n0 0 {w} {h} rectclip\n{} setrgbcolor 0 0 {w} {h} rectfill\n",
+        num(on.at.0),
+        num(on.at.1 + r.h as f64 * on.scale),
         rgb_f(r.bg),
+        k = on.scale,
         w = r.w,
         h = r.h
     );
@@ -437,7 +548,7 @@ mod tests {
 
     #[test]
     fn pdf_is_well_formed() {
-        let p = pdf(&sample());
+        let p = pdf(&sample(), Sheet::Fit);
         let t = String::from_utf8_lossy(&p);
         assert!(t.starts_with("%PDF-1.4") && t.trim_end().ends_with("%%EOF"));
         assert!(t.contains("/PatternType 1") && t.contains("/GA0 << /Type /ExtGState /ca 0.502"));
@@ -457,11 +568,50 @@ mod tests {
 
     #[test]
     fn ps_blends_alpha_over_the_background() {
-        let s = ps(&sample());
+        let s = eps(&sample());
         assert!(s.starts_with("%!PS-Adobe-3.0 EPSF-3.0") && s.contains("%%BoundingBox: 0 0 20 10"));
         // (220,20,20) at 128/255 over (200,200,200): (210,110,110)
         assert!(s.contains(&rgb_f([210, 110, 110])), "{s}");
         assert!(s.contains("makepattern"));
+    }
+
+    #[test]
+    fn pages() {
+        // small: a pixel is a point; wide: made to fit a sheet
+        let p = Sheet::Fit.place(20.0, 10.0);
+        assert_eq!((p.page, p.scale), ((20.0, 10.0), 1.0));
+        let p = Sheet::Fit.place(1190.0, 100.0);
+        assert_eq!((p.page, p.scale), ((595.0, 50.0), 0.5));
+        // paper: centred, inside the margins, as large as fits
+        for (sheet, page) in [
+            (Sheet::A4 { landscape: false }, (595.0, 842.0)),
+            (Sheet::A4 { landscape: true }, (842.0, 595.0)),
+            (Sheet::Letter { landscape: false }, (612.0, 792.0)),
+        ] {
+            for (w, h) in [(300.0, 1200.0), (1200.0, 300.0)] {
+                let p = sheet.place(w, h);
+                assert_eq!(p.page, page);
+                let (rx, ry) = (page.0 - w * p.scale, page.1 - h * p.scale);
+                assert!((rx.min(ry) - 72.0).abs() < 1e-9, "{sheet:?}");
+                assert_eq!(p.at, (rx / 2.0, ry / 2.0));
+            }
+        }
+        let a4 = Sheet::A4 { landscape: true };
+        let pdf = String::from_utf8_lossy(&pdf(&sample(), a4)).into_owned();
+        assert!(pdf.contains("/MediaBox [0 0 842 595]"));
+        let page = ps(&sample(), a4);
+        assert!(page.starts_with("%!PS-Adobe-3.0\n%%BoundingBox: 0 0 842 595\n"));
+        assert!(page.contains("<< /PageSize [842 595] >> setpagedevice"));
+        assert!(!eps(&sample()).contains("setpagedevice"));
+    }
+
+    #[test]
+    fn crop_moves_the_shapes() {
+        let mut r = sample();
+        r.crop(8, 0, 12, 10);
+        assert_eq!((r.w, r.h), (12, 10));
+        assert!(matches!(&r.prims[1].kind, Kind::Fill(p) if p[0][0] == (-2.0, 1.0)));
+        assert!(matches!(r.prims[2].kind, Kind::Text(x, y, ..) if (x, y) == (-6.0, 9.0)));
     }
 
     #[test]
