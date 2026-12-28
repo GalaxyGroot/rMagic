@@ -169,7 +169,7 @@ int rmg_stat(const char *path, struct stat *st)
 }
 
 #undef getenv
-char *rmg_getenv(const char *name)
+static char *rmg_getenv1(const char *name)
 {
     DWORD n = GetEnvironmentVariableA(name, NULL, 0);
     char *v = n > 0 ? malloc(n) : NULL;
@@ -180,6 +180,21 @@ char *rmg_getenv(const char *name)
         free(v);
     }
     return getenv(name);
+}
+
+/* HOME: Windows sets only USERPROFILE. With "/", as getcwd() gives the current folder (Magic
+ * compares the two, and would read .magicrc twice). */
+char *rmg_getenv(const char *name)
+{
+    static char home[1024];
+    char *v = rmg_getenv1(name), *p;
+
+    if (strcmp(name, "HOME") != 0) return v;
+    if (v == NULL || *v == '\0') v = rmg_getenv1("USERPROFILE");
+    if (v == NULL || strlen(v) >= sizeof(home)) return v;
+    strcpy(home, v);
+    for (p = home; *p != '\0'; p++) if (*p == '\\') *p = '/';
+    return home;
 }
 
 /* Open every file in binary mode, as on Unix, also with a plain "r" or "w": otherwise a

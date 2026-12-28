@@ -93,7 +93,7 @@ pub fn install(magic: &Magic) {
             eprintln!("rmagic: Magic's questions: {}", r.result);
         }
     }
-    // a PDK loaded by the .magicrc (-rcfile): its menus (Opts(callback)), Tcl 8 names
+    // a PDK loaded by the .magicrc (-rcfile): its menus (Opts(callback))
     if let Ok(r) = magic.eval("::rmg::pdk_init") {
         if !r.ok() {
             eprintln!("rmagic: PDK start-up: {}", r.result);

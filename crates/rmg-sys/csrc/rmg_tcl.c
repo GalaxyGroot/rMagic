@@ -9,6 +9,8 @@
  */
 #include <stdatomic.h>
 #include <stdint.h>
+#include <string.h>
+#include <sys/stat.h>
 #include <tcl.h>
 #include "tcltk/tcldir.h"
 
@@ -33,12 +35,271 @@ static const char rmg_load_redirect[] =
     "    return [::rmg::tcl_load {*}$args]\n"
     "}\n";
 
+#if TCL_MAJOR_VERSION >= 9
+/* Tcl 9 looks up a relative qualified variable name ($sky130::ruleset inside namespace
+ * ::sky130) only relative to the current namespace (TIP 278); Tcl 8 then tried the global
+ * one. Magic's toolkit and the PDKs' device generators are written for Tcl 8 and need the
+ * second step, so a variable resolver adds it. Simple names (no "::") keep Tcl 9's rule:
+ * `set x` in a namespace never touches a global x.
+ *
+ * Exported by the Tcl library but declared only in tclInt.h: */
+typedef int (rmg_ResolveCmdProc)(Tcl_Interp *, const char *, Tcl_Namespace *, int,
+                                 Tcl_Command *);
+typedef int (rmg_ResolveVarProc)(Tcl_Interp *, const char *, Tcl_Namespace *, int,
+                                 Tcl_Var *);
+extern void Tcl_AddInterpResolvers(Tcl_Interp *, const char *, rmg_ResolveCmdProc *,
+                                   rmg_ResolveVarProc *, void *compiledVarProc);
+extern Tcl_Var Tcl_FindNamespaceVar(Tcl_Interp *, const char *, Tcl_Namespace *, int);
+
+static int
+rmg_resolve_var(Tcl_Interp *interp, const char *name, Tcl_Namespace *ns, int flags,
+                Tcl_Var *var)
+{
+    Tcl_DString full;
+
+    if ((flags & (TCL_GLOBAL_ONLY | TCL_NAMESPACE_ONLY)) || ns == NULL
+        || ns->parentPtr == NULL            /* the global namespace itself */
+        || (name[0] == ':' && name[1] == ':') || strstr(name, "::") == NULL)
+        return TCL_CONTINUE;
+
+    /* the names below start with "::", so the nested look-ups end at the test above */
+    Tcl_DStringInit(&full);
+    Tcl_DStringAppend(&full, ns->fullName, -1);
+    Tcl_DStringAppend(&full, "::", 2);
+    Tcl_DStringAppend(&full, name, -1);
+    *var = Tcl_FindNamespaceVar(interp, Tcl_DStringValue(&full), NULL, TCL_GLOBAL_ONLY);
+    if (*var == NULL) {
+        Tcl_DStringSetLength(&full, 0);
+        Tcl_DStringAppend(&full, "::", 2);
+        Tcl_DStringAppend(&full, name, -1);
+        *var = Tcl_FindNamespaceVar(interp, Tcl_DStringValue(&full), NULL, TCL_GLOBAL_ONLY);
+    }
+    Tcl_DStringFree(&full);
+    /* in neither place: Tcl creates it or reports it, as usual */
+    return *var != NULL ? TCL_OK : TCL_CONTINUE;
+}
+
+/* "~" as the home folder. Tcl 9 takes "~" in a file name literally (TIP 602); Tcl 8 and
+ * Magic's own commands read it as the home folder, and so do the scripts people have. The
+ * Tcl commands that take file names are wrapped: an argument "~" or "~/..." is replaced
+ * before the original command runs. "~name" is left alone (it may be a file). */
+enum { TILDE_ALL, TILDE_OPEN, TILDE_GLOB, TILDE_JOIN, TILDE_EXEC, TILDE_SOURCE };
+
+struct rmg_wrapped {
+    Tcl_ObjCmdProc *proc;               /* the original command */
+    void *data;
+    int kind;
+};
+
+static int
+rmg_is_home(const char *s)
+{
+    if (s[0] != '~') return 0;
+#ifdef _WIN32
+    if (s[1] == '\\') return 1;
+#endif
+    return s[1] == '\0' || s[1] == '/';
+}
+
+/* `obj` with "~" replaced, or `obj` itself. `pattern`: for glob, the folder's own special
+ * characters are quoted. */
+static Tcl_Obj *
+rmg_expand_home(Tcl_Interp *interp, Tcl_Obj *obj, int pattern)
+{
+    const char *s = Tcl_GetString(obj), *home, *h;
+    Tcl_Obj *out;
+    char c;
+
+    if (!rmg_is_home(s)) return obj;
+    home = Tcl_GetVar2(interp, "env", "HOME", TCL_GLOBAL_ONLY);
+    if (home == NULL || home[0] == '\0') return obj;
+    out = Tcl_NewObj();
+    for (h = home; *h != '\0'; h++) {
+        c = *h;
+#ifdef _WIN32
+        if (c == '\\') c = '/';
+#endif
+        if (c == '/' && h[1] == '\0' && s[1] != '\0') break;    /* no "//" */
+        if (pattern && strchr("\\*?[]{}", c) != NULL) Tcl_AppendToObj(out, "\\", 1);
+        Tcl_AppendToObj(out, &c, 1);
+    }
+    Tcl_AppendToObj(out, s + 1, -1);
+    return out;
+}
+
+/* The encoding a script file needs: NULL (Tcl's own choice, UTF-8), or "iso8859-1" when
+ * it is not valid UTF-8. Tcl 9 refuses such a file, Tcl 8 read it. */
+static const char *
+rmg_script_encoding(Tcl_Obj *path)
+{
+    const char *enc = NULL;
+    Tcl_StatBuf *st = Tcl_AllocStatBuf();
+    Tcl_Channel ch;
+    Tcl_Obj *data;
+
+    /* regular files only: reading a pipe would use it up */
+    if (Tcl_FSStat(path, st) != 0 || (Tcl_GetModeFromStat(st) & S_IFMT) != S_IFREG) {
+        Tcl_Free((char *)st);
+        return NULL;
+    }
+    Tcl_Free((char *)st);
+    ch = Tcl_FSOpenFileChannel(NULL, path, "rb", 0);
+    if (ch == NULL) return NULL;
+    data = Tcl_NewObj();
+    Tcl_IncrRefCount(data);
+    if (Tcl_ReadChars(ch, data, -1, 0) >= 0) {
+        Tcl_Size len, bad;
+        const char *bytes = (const char *)Tcl_GetByteArrayFromObj(data, &len);
+        const char *end = bytes != NULL ? memchr(bytes, 0x1a, len) : NULL;
+        Tcl_Encoding utf8 = Tcl_GetEncoding(NULL, "utf-8");
+        Tcl_DString ds;
+
+        if (end != NULL) len = end - bytes;     /* `source` stops at Ctrl-Z */
+        if (bytes != NULL && utf8 != NULL) {
+            if (Tcl_ExternalToUtfDStringEx(NULL, utf8, bytes, len,
+                                           TCL_ENCODING_PROFILE_STRICT, &ds, &bad) != TCL_OK)
+                enc = "iso8859-1";
+            Tcl_DStringFree(&ds);
+        }
+        if (utf8 != NULL) Tcl_FreeEncoding(utf8);
+    }
+    Tcl_DecrRefCount(data);
+    Tcl_Close(NULL, ch);
+    return enc;
+}
+
+static int
+rmg_file_command(void *data, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[])
+{
+    struct rmg_wrapped *w = data;
+    int i, n = 0, options = 1, code;
+    Tcl_Obj **v = (Tcl_Obj **)Tcl_Alloc((objc + 2) * sizeof(Tcl_Obj *));
+
+    v[n++] = objv[0];
+    for (i = 1; i < objc; i++) {
+        const char *s = Tcl_GetString(objv[i]);
+        Tcl_Obj *o = objv[i];
+
+        switch (w->kind) {
+        case TILDE_OPEN:
+            if (i == 1) o = rmg_expand_home(interp, o, 0);
+            break;
+        case TILDE_JOIN:                /* "~/x" is absolute: what is before it goes */
+            if (rmg_is_home(s)) {
+                while (n > 1) Tcl_DecrRefCount(v[--n]);
+            }
+            break;
+        case TILDE_EXEC:                /* the program's name */
+            if (options && s[0] != '-') {
+                options = 0;
+                o = rmg_expand_home(interp, o, 0);
+            }
+            break;
+        case TILDE_GLOB:
+            if (options && s[0] == '-') {
+                if (s[1] == '-') options = 0;
+                else if ((s[1] == 'd' || s[1] == 'p' || (s[1] == 't' && s[2] == 'y'))
+                         && i + 1 < objc) {     /* -directory, -path, -types value */
+                    Tcl_IncrRefCount(o);
+                    v[n++] = o;
+                    o = objv[++i];
+                    if (s[1] != 't') o = rmg_expand_home(interp, o, 0);
+                }
+            } else {
+                options = 0;
+                o = rmg_expand_home(interp, o, 1);
+            }
+            break;
+        default:
+            o = rmg_expand_home(interp, o, 0);
+        }
+        Tcl_IncrRefCount(o);
+        v[n++] = o;
+    }
+    if (w->kind == TILDE_SOURCE && n == 2) {
+        const char *enc = rmg_script_encoding(v[1]);
+
+        if (enc != NULL) {
+            v[3] = v[1];
+            v[1] = Tcl_NewStringObj("-encoding", -1);
+            v[2] = Tcl_NewStringObj(enc, -1);
+            Tcl_IncrRefCount(v[1]);
+            Tcl_IncrRefCount(v[2]);
+            n = 4;
+        }
+    }
+    code = w->proc(w->data, interp, n, v);
+    while (n > 1) Tcl_DecrRefCount(v[--n]);
+    Tcl_Free((char *)v);
+    return code;
+}
+
+static void
+rmg_wrap_file_commands(Tcl_Interp *interp)
+{
+    static const struct { const char *name; int kind; } cmds[] = {
+        {"::source", TILDE_SOURCE}, {"::cd", TILDE_ALL}, {"::open", TILDE_OPEN},
+        {"::glob", TILDE_GLOB}, {"::exec", TILDE_EXEC},
+        {"::tcl::file::atime", TILDE_ALL}, {"::tcl::file::attributes", TILDE_ALL},
+        {"::tcl::file::copy", TILDE_ALL}, {"::tcl::file::delete", TILDE_ALL},
+        {"::tcl::file::executable", TILDE_ALL}, {"::tcl::file::exists", TILDE_ALL},
+        {"::tcl::file::isdirectory", TILDE_ALL}, {"::tcl::file::isfile", TILDE_ALL},
+        {"::tcl::file::join", TILDE_JOIN}, {"::tcl::file::link", TILDE_ALL},
+        {"::tcl::file::lstat", TILDE_OPEN}, {"::tcl::file::mtime", TILDE_ALL},
+        {"::tcl::file::mkdir", TILDE_ALL}, {"::tcl::file::nativename", TILDE_ALL},
+        {"::tcl::file::normalize", TILDE_ALL}, {"::tcl::file::owned", TILDE_ALL},
+        {"::tcl::file::pathtype", TILDE_ALL}, {"::tcl::file::readable", TILDE_ALL},
+        {"::tcl::file::readlink", TILDE_ALL}, {"::tcl::file::rename", TILDE_ALL},
+        {"::tcl::file::size", TILDE_ALL}, {"::tcl::file::stat", TILDE_OPEN},
+        {"::tcl::file::type", TILDE_ALL}, {"::tcl::file::writable", TILDE_ALL},
+    };
+    static struct rmg_wrapped wrapped[sizeof(cmds) / sizeof(cmds[0])];
+    size_t i;
+
+    for (i = 0; i < sizeof(cmds) / sizeof(cmds[0]); i++) {
+        Tcl_CmdInfo info;
+
+        if (!Tcl_GetCommandInfo(interp, cmds[i].name, &info) || info.objProc == NULL
+            || info.objProc == rmg_file_command)
+            continue;
+        wrapped[i].proc = info.objProc;
+        wrapped[i].data = info.objClientData;
+        wrapped[i].kind = cmds[i].kind;
+        info.objProc = rmg_file_command;
+        info.objClientData = &wrapped[i];
+        Tcl_SetCommandInfo(interp, cmds[i].name, &info);
+    }
+}
+#endif
+
+/* Tcl_EvalFile() for Magic's C code (.magicrc, scripts on the command line, a PDK's
+ * start-up file; patches/0020): reads what `source` reads. */
+int
+rmg_eval_file(Tcl_Interp *interp, const char *path)
+{
+#if TCL_MAJOR_VERSION >= 9
+    Tcl_Obj *obj = Tcl_NewStringObj(path, -1);
+    int code;
+
+    Tcl_IncrRefCount(obj);
+    code = Tcl_FSEvalFileEx(interp, obj, rmg_script_encoding(obj));
+    Tcl_DecrRefCount(obj);
+    return code;
+#else
+    return Tcl_EvalFile(interp, path);
+#endif
+}
+
 static int
 rmg_AppInit(Tcl_Interp *interp)
 {
     char rc[PATH_MAX];
 
     if (Tcl_Init(interp) == TCL_ERROR) return TCL_ERROR;
+#if TCL_MAJOR_VERSION >= 9
+    Tcl_AddInterpResolvers(interp, "rmagic", NULL, rmg_resolve_var, NULL);
+    rmg_wrap_file_commands(interp);
+#endif
     Tcl_StaticPackage(NULL, "Tclmagic", Tclmagic_Init, Tclmagic_SafeInit);
     if (Tcl_Eval(interp, rmg_load_redirect) != TCL_OK) return TCL_ERROR;
     if (MagicTclDir(rc, sizeof(rc), "magic.tcl") >= sizeof(rc)) return TCL_ERROR;

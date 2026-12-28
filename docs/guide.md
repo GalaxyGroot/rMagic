@@ -82,9 +82,14 @@ rmagic -rcfile $PDK_ROOT/ihp-sg13g2/libs.tech/magic/ihp-sg13g2.magicrc
 ```
 
 The PDK's Devices menu, its additions to Magic's menus and its device dialogs are native.
-Checked with the IHP SG13G2 Open PDK: every device generator makes the same cells as C Magic
-Its device scripts were written for Tcl 8; on Tcl 9 they draw empty
-cells in C Magic, and rMagic's GUI makes them work.
+Checked with the IHP SG13G2 Open PDK: every device generator makes the same cells as C Magic.
+PDK scripts are written for Tcl 8 and rMagic contains Tcl 9, which no longer finds a name such as
+`$sky130::ruleset` from inside namespace `sky130`. rMagic finds it as Tcl 8 did, in the window,
+in scripts and over MCP.
+Two more Tcl 8 habits work: `~` is your home folder in file names (`source ~/my.tcl`, `cd ~`,
+`PDK_ROOT=~/pdks`), and a script that is not UTF-8 is read as Latin-1 instead of refused.
+Otherwise the rules are Tcl 9's: `010` is ten, and a name without `::` inside a namespace is
+never a global variable.
 
 ## Help menu
 

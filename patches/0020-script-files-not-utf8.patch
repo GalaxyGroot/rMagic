@@ -1,0 +1,24 @@
+Patch: 0020-script-files-not-utf8
+Why: Tcl 9 refuses a script file that is not valid UTF-8, Tcl 8 read it. Magic's C code runs
+  .magicrc, a PDK's start-up file and scripts on the command line with Tcl_EvalFile(); in
+  rMagic these calls go to rmg_eval_file(), which reads such a file as ISO 8859-1.
+Affects: tcltk (header; startup files in utils and database); no change without RMG_DRIVER
+Test: crates/rmg-core/tests/tcl8_files.rs
+Upstreamable: no
+
+--- a/tcltk/tclmagic.h	2026-12-28 12:00:00
++++ b/tcltk/tclmagic.h	2026-12-28 12:00:00
+@@ -14,6 +14,13 @@
+ #include <tcl.h>
+ #ifndef MAGIC_NO_TK
+ #include <tk.h>
++#endif
++
++/* rMagic: startup files and scripts that are not UTF-8 (csrc/rmg_tcl.c) */
++#ifdef RMG_DRIVER
++extern int rmg_eval_file(Tcl_Interp *interp, const char *path);
++#undef Tcl_EvalFile
++#define Tcl_EvalFile rmg_eval_file
+ #endif
+ 
+ /* Externally-defined global variables */

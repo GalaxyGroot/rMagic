@@ -310,35 +310,8 @@ proc ::rmg::tkmenu {m op args} {
     return {}
 }
 
-# Tcl 9 resolves a relative qualified variable name ($ns::v inside namespace ::ns) only
-# relative to the current namespace (TIP 278), where Tcl 8 also tried the global one.
-# PDK scripts written for Tcl 8 (IHP: $sg13g2::ruleset inside namespace sg13g2) then fail
-# in C Magic on Tcl 9 too. For each global namespace whose procedures refer to $ns::... or
-# ${ns::..., link ::ns::ns::v to ::ns::v, so those names resolve as in Tcl 8.
-proc ::rmg::tcl8_nsvars {} {
-    if {![package vsatisfies [info patchlevel] 9-]} return
-    foreach ns [namespace children ::] {
-        set t [namespace tail $ns]
-        if {$t in {rmg tcl oo zlib}} continue
-        set uses 0
-        foreach p [info procs ${ns}::*] {
-            set b [info body $p]
-            if {[string first "\$${t}::" $b] >= 0 || [string first "\$\{${t}::" $b] >= 0} {
-                set uses 1
-                break
-            }
-        }
-        if {!$uses} continue
-        foreach v [info vars ${ns}::*] {
-            set n [namespace tail $v]
-            namespace eval ${ns}::$t [list namespace upvar $ns $n $n]
-        }
-    }
-}
-
 # run once, after start-up (the .magicrc has loaded the PDK by then)
 proc ::rmg::pdk_init {} {
-    ::rmg::tcl8_nsvars
     if {[info exists ::rmg::pdk_done] || ![info exists ::Opts(callback)]
         || [string trim $::Opts(callback)] eq {}} return
     set ::rmg::pdk_done 1

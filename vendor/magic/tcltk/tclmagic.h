@@ -16,6 +16,13 @@
 #include <tk.h>
 #endif
 
+/* rMagic: startup files and scripts that are not UTF-8 (csrc/rmg_tcl.c) */
+#ifdef RMG_DRIVER
+extern int rmg_eval_file(Tcl_Interp *interp, const char *path);
+#undef Tcl_EvalFile
+#define Tcl_EvalFile rmg_eval_file
+#endif
+
 /* Externally-defined global variables */
 
 extern Tcl_Interp *magicinterp;
