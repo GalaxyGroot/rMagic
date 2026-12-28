@@ -18,6 +18,15 @@ if {$tcl_platform(platform) eq "windows"} {
 } else {
    set RMAGIC_OS linux
 }
+#
+# rSVsim, which runs ngspice for the commands simulate, simplot and waves. It is found on
+# PATH. If it is elsewhere, remove the "#" of one line and set its path (use forward
+# slashes, and braces around a path with spaces). An update of rMagic replaces this file:
+# the line can also go in your own .magicrc, in your home or work folder.
+#
+# set RSVSIM D:/tools/rsvsim/rsvsim.exe
+# set RSVSIM /opt/tools/rsvsim/rsvsim
+#
 ###############################################################################
 #  Default .magicrc macro file (new macros)
 ###############################################################################
