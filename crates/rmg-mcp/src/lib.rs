@@ -3,11 +3,11 @@
 //! clients can drive rMagic (P8-1).
 //!
 //! JSON-RPC 2.0, one message per line (MCP's stdio transport), over:
-//! - **stdio** (`rmagic --mcp`): the server starts its own Magic off screen;
+//! - **stdio** (`rmagic mcp`): the server starts its own Magic off screen;
 //! - **local TCP** ([`tcp`]): a running rMagic window serves its Magic on 127.0.0.1, on a
-//!   port chosen by the system, to clients that first send a random token. Port and token
+//!   port chosen by the system (or the user), to clients that first send a random token. Port and token
 //!   are in a file readable by the user only (as XCircuit's `remote.tcl`);
-//!   `rmagic --mcp-attach` bridges stdio to it.
+//!   `rmagic mcp --attach` bridges stdio to it.
 //!
 //! Magic's `socketcmd.tcl` (an unauthenticated eval server on all interfaces, TOOLS_REVIEW
 //! M1) is not used. Messages are untrusted input: lines are limited to [`MAX_LINE`] bytes,

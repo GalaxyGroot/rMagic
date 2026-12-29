@@ -31,7 +31,11 @@ fn main() -> ExitCode {
     // a release package's own Tcl script library (no Tcl installed on the machine)
     #[cfg(feature = "tcl")]
     let _ = rmg_core::use_bundled_tcl_library();
-    let mut args: Vec<String> = std::env::args().collect();
+    // the window's own option, which Magic does not know
+    let mut own = given;
+    #[cfg_attr(not(feature = "tcl"), allow(unused_variables))]
+    let serve = help::take_serve(&mut own);
+    let mut args: Vec<String> = std::env::args().take(1).chain(own).collect();
     // Explorer and Windows shells give `C:\cells\inv.mag`; Magic wants `/`
     #[cfg(feature = "tcl")]
     for a in args.iter_mut().skip(1) {
@@ -58,7 +62,6 @@ fn main() -> ExitCode {
     let in_bundle = std::env::current_exe()
         .map(|p| p.to_string_lossy().contains(".app/Contents/MacOS/"))
         .unwrap_or(false);
-    args.retain(|a| !a.starts_with("-psn_")); // old macOS process serial number argument
     if in_bundle && args.len() == 1 {
         if let Some(home) = std::env::var_os("HOME") {
             let _ = std::env::set_current_dir(home);
@@ -69,18 +72,18 @@ fn main() -> ExitCode {
     if args.get(1).map(String::as_str) == Some("--render-view") {
         return render_view(&args[2..]);
     }
-    // MCP (P8): `--mcp [magic args]` serves its own off-screen Magic on stdio;
-    // `--mcp-attach [server_id]` bridges stdio to a running rMagic's local server
+    // MCP (P8): `mcp [magic args]` serves its own off-screen Magic on stdio;
+    // `mcp --attach [server_id]` bridges stdio to a running rMagic's local server
+    // (after `--mcp-serve`, `mcp` is a cell)
     #[cfg(feature = "tcl")]
-    if args.get(1).map(String::as_str) == Some("--mcp") {
-        return mcp_stdio(&args[2..]);
-    }
-    #[cfg(feature = "tcl")]
-    if args.get(1).map(String::as_str) == Some("--mcp-attach") {
+    if serve.is_none() && args.get(1).map(String::as_str) == Some("mcp") {
+        if args.get(2).map(String::as_str) != Some("--attach") {
+            return mcp_stdio(&args[2..]);
+        }
         let dir = rmg_mcp::tcp::info_dir();
         return match rmg_mcp::tcp::attach(
             &dir,
-            args.get(2).map(String::as_str),
+            args.get(3).map(String::as_str),
             std::io::stdin(),
             std::io::stdout(),
         ) {
@@ -98,7 +101,7 @@ fn main() -> ExitCode {
         .skip(1)
         .any(|a| a == "-dnull" || a == "--version")
     {
-        return match rmg_ui::run(&args[1..]) {
+        return match rmg_ui::run(&args[1..], serve) {
             Ok(()) => ExitCode::SUCCESS,
             Err(e) => {
                 eprintln!("rmagic: {e}");
@@ -242,7 +245,7 @@ fn render_view(a: &[String]) -> ExitCode {
     }
 }
 
-/// `rmagic --mcp [magic args]`: an MCP server on stdio with its own Magic, drawn off
+/// `rmagic mcp [magic args]`: an MCP server on stdio with its own Magic, drawn off
 /// screen by rMagic's driver (so `render` works), technology scmos unless `-T` is given.
 /// Everything Magic prints is captured into the replies; stdout carries only MCP messages.
 #[cfg(feature = "tcl")]

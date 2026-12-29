@@ -3,7 +3,7 @@
 //!
 //! Security (as XCircuit's `remote.tcl`; anyone who can talk to the socket can run any Tcl,
 //! and Tcl can run programs):
-//! - it listens on 127.0.0.1 only, on a port chosen by the system, and refuses peers that
+//! - it listens on 127.0.0.1 only, on a port chosen by the system or the user, and refuses peers that
 //!   are not loopback;
 //! - a client's first line must be the server's random token (128 bits, compared in
 //!   constant time), else the connection is closed; port and token are in
@@ -12,7 +12,7 @@
 //! - one client at a time; off unless started (File ▸ MCP server, `rmagic --mcp-serve`).
 //!
 //! After the token line (reply `ok`), the connection carries MCP's JSON-RPC lines, as stdio.
-//! `rmagic --mcp-attach [server_id]` ([`attach`]) bridges an MCP client's stdio to it.
+//! `rmagic mcp --attach [server_id]` ([`attach`]) bridges an MCP client's stdio to it.
 
 use crate::json::{self, Json};
 use crate::{read_line, serve, Server};
@@ -106,10 +106,10 @@ fn write_info(path: &Path, body: &str) -> io::Result<()> {
 }
 
 impl TcpServer {
-    /// Start serving Magic (through `magic`) on 127.0.0.1; the connection file goes in
-    /// `dir` (normally [`info_dir`]).
-    pub fn start(magic: Handle, dir: &Path) -> io::Result<TcpServer> {
-        let listener = TcpListener::bind(SocketAddr::from((Ipv4Addr::LOCALHOST, 0)))?;
+    /// Start serving Magic (through `magic`) on `port` of 127.0.0.1 (0: the system
+    /// chooses); the connection file goes in `dir` (normally [`info_dir`]).
+    pub fn start(magic: Handle, dir: &Path, port: u16) -> io::Result<TcpServer> {
+        let listener = TcpListener::bind(SocketAddr::from((Ipv4Addr::LOCALHOST, port)))?;
         listener.set_nonblocking(true)?;
         let port = listener.local_addr()?.port();
         let token = new_token();
@@ -276,7 +276,7 @@ pub fn connect(dir: &Path, server_id: Option<&str>) -> io::Result<TcpStream> {
         return Err(io::Error::new(
             io::ErrorKind::NotFound,
             format!(
-                "no rMagic MCP server in {} (start one with File ▸ MCP server in rMagic)",
+                "no rMagic MCP server in {} (start one with File ▸ MCP Server in rMagic, or `rmagic --mcp-serve`)",
                 dir.display()
             ),
         ));

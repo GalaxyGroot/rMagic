@@ -1,0 +1,174 @@
+# SPDX-License-Identifier: MIT
+# Find Command: a sentence for what Magic has no help page for (kind, name, sentence).
+# menu: options without a Tcl command of their own; magic: commands of its scripts and
+# rMagic's; tcl: the Tcl language. What is not here is listed too, with its arguments.
+menu	File > Open...	Open a cell from a .mag file.
+menu	File > Save...	Save the cell to a .mag file.
+menu	File > Read GDS	Read a GDS file, with its options (import).
+menu	File > Write GDS	Write a GDS file, with its options (export, stream out).
+menu	File > Console	Show the Tcl console.
+menu	File > Export Window...	Save the window as a picture: SVG, PDF, EPS or PostScript (print).
+menu	File > MCP Server...	Let Claude Code and other AI assistants work in this window.
+menu	File > Save All and Quit	Save every changed cell, then close rMagic.
+menu	File > Quit	Close rMagic; asks first if cells have changes.
+menu	Edit > Select Layer	Select the paint (one layer) at the box. The key takes the paint under the pointer.
+menu	Edit > Text ...	Place and change labels and ports.
+menu	Cell > New...	Start a new cell.
+menu	Cell > Save as...	Save the cell under another name.
+menu	Cell > Select Cell	Select the cell at the box. The key takes the cell under the pointer.
+menu	Cell > Place Instance	Place another cell in this one.
+menu	Window > Clone	Open another window on the same cell.
+menu	Window > New	Open an empty layout window.
+menu	Window > Close	Close this layout window.
+menu	Window > Set grid...	Set the grid's size.
+menu	Window > Display units	Show lengths with their unit.
+menu	Layers > Layer Manager...	Order, show and hide the layers in the list.
+menu	Drc > DRC Error List...	List the design rule errors and step through them.
+menu	Drc > Auto DRC	Check the design rules while you draw.
+menu	Options > Toolbar	Show the list of layers.
+menu	Options > Toolbar Hide Locked	Leave locked layers out of the list.
+menu	Options > Cell Manager	Show the tree of cells.
+menu	Options > Library Manager	Show the folders cells come from.
+menu	Options > Tech Manager	Show and change the technology.
+menu	Options > DRC Manager	Show the design rule checker's settings and errors.
+menu	Options > Netlist Window	Open Magic's netlist window.
+menu	Options > Colormap Window	Open Magic's color editor.
+menu	Options > 3D Display	Show the layout in three dimensions.
+menu	Options > Window Command Entry	Show the Tcl console.
+menu	Options > Crosshair	Show lines through the pointer.
+menu	Options > Theme > System	Light or dark, as the system.
+menu	Options > Theme > Light	Light windows.
+menu	Options > Theme > Dark	Dark windows.
+menu	Options > Box Style...	Set the box's color and line thickness.
+menu	Options > Key Bindings...	See and change the keyboard shortcuts.
+menu	Help > Quick Start	One page on drawing your first shape.
+menu	Help > Find Command...	This window.
+menu	Help > Magic Website	Open Magic's website in the browser.
+menu	Help > About rMagic	Version and licences.
+magic	add_checkbox	Add a check box to a device dialog (for PDK scripts).
+magic	add_menu	Add a menu to the layout window.
+magic	add_menu_command	Add a command to a menu made with add_menu.
+magic	add_menu_separator	Add a separator to a menu made with add_menu.
+magic	add_message	Add a line of text to a device dialog (for PDK scripts).
+magic	add_toolkit_button	Add a device to a PDK's menu.
+magic	add_toolkit_command	Add a command to a PDK's menu.
+magic	add_toolkit_menu	Add a PDK's device menu to the layout window.
+magic	add_toolkit_separator	Add a separator to a PDK's menu.
+magic	autoincr	Increase the number in the selected label.
+magic	create_new_pin	Make a pin at the box.
+magic	drc_load_report	Read a file of design rule errors and mark them.
+magic	drc_save_report	Write the design rule errors and their positions to a file.
+magic	gencell	Make a PDK device, or change the selected one.
+magic	generate_layout_add	Add the devices of a SPICE subcircuit to a layout.
+magic	genkey	Draw a key of the layers beside the layout.
+magic	genmazehelper	Open the maze router's window: route a netlist net by net.
+magic	get_and_move_inst	Place an instance of a cell at the box.
+magic	keybindings	Load, save or reset files of keyboard shortcuts.
+magic	loadnetlist	Read a Magic netlist into the maze router's window.
+magic	makecrashbackup	Save a crash recovery file now, and again every few minutes.
+magic	mazeroute	Route a netlist (.net) with the maze router.
+magic	netgen	Start Netgen (LVS), if its Tcl version is installed.
+magic	netlist_to_layout	Start a layout from a SPICE netlist, with a PDK's devices.
+magic	popnamespace	Take back what pushnamespace imported.
+magic	pushnamespace	Import the commands of a Tcl namespace.
+magic	resetmazehelper	Delete all routes made in the maze router's window.
+magic	ripupnet	Remove the selected net's route (maze router's window).
+magic	routenet	Route the selected net (maze router's window).
+magic	unwatchnode	Stop showing a node's simulated value.
+magic	verifynet	Check the selected net's route (maze router's window).
+magic	watchtime	Show the simulated time in the layout.
+magic	xcircuit	Start XCircuit, if its Tcl version is installed.
+tcl	after	Wait, or run a script later.
+tcl	append	Add text to a variable.
+tcl	apply	Run an anonymous procedure.
+tcl	binary	Pack and unpack binary data.
+tcl	break	Leave a loop.
+tcl	catch	Run a script and catch its error.
+tcl	cd	Change the working folder.
+tcl	chan	Read, write and set up channels.
+tcl	close	Close an open file.
+tcl	concat	Join lists.
+tcl	const	Make a constant.
+tcl	continue	Go on with a loop's next round.
+tcl	coroutine	Start a coroutine.
+tcl	dict	Work with dictionaries (keys and values).
+tcl	encoding	Convert text encodings.
+tcl	eof	Test for the end of a file.
+tcl	error	Raise an error.
+tcl	eval	Run a script made of its arguments.
+tcl	exec	Run another program.
+tcl	exit	End the program at once, without saving.
+tcl	expr	Calculate an expression.
+tcl	fblocked	Test whether the last read would have waited.
+tcl	fconfigure	Set a channel's options.
+tcl	fcopy	Copy from one channel to another.
+tcl	file	File names, and copying, deleting and testing files.
+tcl	fileevent	Run a script when a channel is ready.
+tcl	for	Loop with a counter.
+tcl	foreach	Loop over a list.
+tcl	format	Format text and numbers.
+tcl	fpclassify	Tell what kind of number a value is.
+tcl	gets	Read a line.
+tcl	glob	List files by pattern.
+tcl	global	Use a global variable in a procedure.
+tcl	if	Run a script if a condition is true.
+tcl	incr	Add to a whole number variable.
+tcl	info	Ask about commands, variables and procedures.
+tcl	interp	Make and use other interpreters.
+tcl	join	Join a list into text.
+tcl	lappend	Add elements to a list variable.
+tcl	lassign	Put a list's elements into variables.
+tcl	ledit	Replace elements in a list variable.
+tcl	lindex	Take an element of a list.
+tcl	linsert	Insert elements into a list.
+tcl	list	Make a list.
+tcl	llength	Count a list's elements.
+tcl	lmap	Make a list by running a script for each element.
+tcl	lpop	Take an element out of a list variable.
+tcl	lrange	Take part of a list.
+tcl	lremove	Remove elements of a list by position.
+tcl	lrepeat	Make a list by repeating elements.
+tcl	lreplace	Replace elements of a list.
+tcl	lreverse	Reverse a list.
+tcl	lsearch	Find elements in a list.
+tcl	lseq	Make a list of numbers.
+tcl	lset	Change an element of a list variable.
+tcl	lsort	Sort a list.
+tcl	namespace	Make and use namespaces.
+tcl	open	Open a file or another program.
+tcl	package	Load packages.
+tcl	pid	The process id.
+tcl	proc	Define a procedure.
+tcl	puts	Write text to the console or a file.
+tcl	pwd	The working folder.
+tcl	read	Read a file.
+tcl	regexp	Match a regular expression.
+tcl	regsub	Replace by a regular expression.
+tcl	rename	Rename or delete a command.
+tcl	return	Return from a procedure.
+tcl	scan	Read values out of text.
+tcl	seek	Move the position in a file.
+tcl	set	Read or write a variable.
+tcl	socket	Open a network connection.
+tcl	split	Split text into a list.
+tcl	string	Compare, search and change text.
+tcl	subst	Replace variables and commands in text.
+tcl	switch	Choose a script by a value.
+tcl	tailcall	Replace a procedure by another command.
+tcl	tell	The position in a file.
+tcl	throw	Raise an error with a code.
+tcl	time	Measure how long a script takes.
+tcl	timerate	Measure how fast a script runs.
+tcl	try	Run a script and handle its errors.
+tcl	unload	Unload a library.
+tcl	unset	Delete variables.
+tcl	update	Handle waiting events.
+tcl	uplevel	Run a script in the caller's scope.
+tcl	upvar	Use the caller's variable.
+tcl	variable	Make a namespace variable.
+tcl	vwait	Wait until a variable changes.
+tcl	while	Loop while a condition is true.
+tcl	yield	Pause a coroutine.
+tcl	yieldto	Pause a coroutine and run a command.
+tcl	zipfs	Use ZIP files as folders.
+tcl	zlib	Compress and unpack data.

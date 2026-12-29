@@ -73,7 +73,7 @@ rmagic -rcfile $PDK_ROOT/ihp-sg13g2/libs.tech/magic/ihp-sg13g2.magicrc
   inspect layouts:
 
   ```sh
-  claude mcp add rmagic -- /path/to/rmagic --mcp
+  claude mcp add rmagic -- /path/to/rmagic mcp
   ```
 
 rMagic is young. It is used mostly on macOS; the Linux and Windows windows are new, so

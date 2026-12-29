@@ -329,8 +329,8 @@ mod tests {
             .map(|(_, items)| items.iter().filter(|i| **i != PlanItem::Separator).count())
             .sum();
         assert_eq!(
-            leaves, 85,
-            "wrapper.tcl's 82 entries, its 6 grid sizes as one, + File ▸ Console, Export Window, MCP Server + Drc ▸ Error List, Auto DRC + Options ▸ Theme, Box Style, Key Bindings"
+            leaves, 86,
+            "wrapper.tcl's 82 entries, its 6 grid sizes as one, + File ▸ Console, Export Window, MCP Server + Edit ▸ Select Layer + Drc ▸ Error List, Auto DRC + Options ▸ Theme, Box Style, Key Bindings"
         );
         // Console has Cmd+K; every entry is enabled (3D Display: the native 3D view)
         let file = &p[0].1;

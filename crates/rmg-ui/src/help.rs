@@ -3,13 +3,16 @@
 //! command pages in `runtime/magic/docs` (opened with the system's programs) and the
 //! tutorials' practice cells.
 //!
-//! The catalog joins Magic's command table (`rmg_mcp::tools::COMMANDS`) with Magic's HTML
-//! command pages, read when the window is first opened.
+//! The catalog holds every menu option, and every command there is now: Magic's command
+//! table (`rmg_mcp::tools::COMMANDS`) joined with Magic's HTML command pages, then what
+//! else the interpreter knows (`catalog.tsv` has a sentence for most). Names of the table
+//! and the pages that rMagic does not have are left out.
 
 use crate::keybind;
+use crate::menus::{self, Entry, Menu};
 use eframe::egui;
 use rmg_core::Magic;
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 
 /// Magic's website (Help ▸ Magic Website).
@@ -76,6 +79,136 @@ pub struct Command {
     pub page: Option<String>,
     /// for debugging Magic itself
     pub debug: bool,
+    /// a menu option (`name` is its path, "File > Open...")
+    pub menu: bool,
+    /// a command of the Tcl language
+    pub tcl: bool,
+}
+
+/// Sentences for what has no page: (kind, name, sentence).
+fn sentences() -> impl Iterator<Item = (&'static str, &'static str, &'static str)> {
+    include_str!("catalog.tsv").lines().filter_map(|l| {
+        let mut c = l.splitn(3, '\t');
+        Some((c.next()?, c.next()?, c.next()?))
+    })
+}
+
+/// The commands the interpreter has now, one per line: name, and a procedure's arguments
+/// after a tab.
+const LIVE: &str = "apply {{} {
+    set out {}
+    foreach c [concat [info commands ::*] [info commands ::magic::*]] {
+        set l [string trimleft $c :]
+        if {[info procs $c] ne {}} {
+            append l \\t
+            foreach a [info args $c] {
+                append l { } [expr {[info default $c $a d] ? \"?$a?\" : $a}]
+            }
+        }
+        lappend out $l
+    }
+    return [join $out \\n]
+}}";
+
+/// Commands that are not for typing: Tk's (rMagic answers them for Magic's scripts), and
+/// the inside of Tcl.
+fn internal(name: &str) -> bool {
+    name.is_empty()
+        || name.contains("::")
+        || [".", "tk_", "tcl_", "auto_", "coro", "orig_"]
+            .iter()
+            .any(|p| name.starts_with(p))
+        || matches!(
+            name,
+            "bind" | "destroy" | "raise" | "wm" | "unknown" | "tclLog" | "disassemble"
+        )
+}
+
+/// Options that need no explaining; their Tcl commands are listed.
+const PLAIN: &[&str] = &["Edit > Delete", "Edit > Undo", "Edit > Redo"];
+
+/// The options of the menus, in their order, without the [`PLAIN`] ones.
+pub fn menu_catalog(all: &[Menu]) -> Vec<Command> {
+    let mut out: Vec<Command> = Vec::new();
+    for m in all {
+        for e in &m.entries {
+            let (label, tcl) = match e {
+                Entry::Command { label, tcl, action } if action.is_empty() => (label, tcl.as_str()),
+                Entry::Command { label, .. } | Entry::Check { label, .. } => (label, ""),
+                Entry::Separator => continue,
+            };
+            let name = menus::path(&m.title, label);
+            // a PDK may repeat a label
+            if PLAIN.contains(&name.as_str()) || out.iter().any(|o| o.name == name) {
+                continue;
+            }
+            let short = sentences()
+                .find(|s| s.0 == "menu" && s.1 == name)
+                .map_or("", |s| s.2);
+            let short = match short {
+                "" if name.contains("Tutorials") => "Open this tutorial (PDF).",
+                "" if name.contains("Practice Cell") => "Open your own copy of this cell.",
+                s => s,
+            };
+            out.push(Command {
+                name,
+                short: short.to_string(),
+                usage: tcl.replace("magic::", ""),
+                menu: true,
+                ..Default::default()
+            });
+        }
+    }
+    out
+}
+
+/// `all` (the table and the pages) as the interpreter has it: without what it does not
+/// know, and with the rest of its commands (`live`: [`LIVE`]'s lines).
+pub fn with_live(all: &[Command], live: &str) -> Vec<Command> {
+    let known: HashMap<&str, &str> = live
+        .lines()
+        .map(|l| l.split_once('\t').unwrap_or((l, "")))
+        .map(|(n, a)| (n.strip_prefix("magic::").unwrap_or(n), a))
+        .collect();
+    let mut out: Vec<Command> = Vec::new();
+    for c in all {
+        let mut c = c.clone();
+        if c.place.is_empty() && !known.contains_key(c.name.as_str()) {
+            // the table has Magic's debugging commands without their *
+            let star = format!("*{}", c.name);
+            if !known.contains_key(star.as_str()) {
+                continue;
+            }
+            c.name = star;
+            c.debug = true;
+        }
+        out.push(c);
+    }
+    let listed: HashSet<String> = out
+        .iter()
+        .filter(|c| c.place.is_empty())
+        .map(|c| c.name.clone())
+        .collect();
+    for (name, args) in known {
+        if internal(name) || listed.contains(name) {
+            continue;
+        }
+        let own = sentences().find(|s| s.0 != "menu" && s.1 == name);
+        out.push(Command {
+            name: name.to_string(),
+            short: match own {
+                Some(s) => s.2.to_string(),
+                None if name.starts_with('*') => "For debugging Magic itself.".into(),
+                None => "A command of Magic's or rMagic's scripts.".into(),
+            },
+            usage: format!("{name}{args}"),
+            debug: name.starts_with('*'),
+            tcl: own.is_some_and(|s| s.0 == "tcl"),
+            ..Default::default()
+        });
+    }
+    out.sort_by(|a, b| (a.debug, a.tcl, &a.name, a.place).cmp(&(b.debug, b.tcl, &b.name, b.place)));
+    out
 }
 
 /// The text of a piece of HTML, as Magic's pages use it.
@@ -223,7 +356,7 @@ pub fn catalog(docs: Option<&Path>) -> Vec<Command> {
                 usage,
                 summary,
                 page: Some(format!("commands/{sub}{file}")),
-                debug: false,
+                ..Default::default()
             };
         }
     }
@@ -257,7 +390,8 @@ pub fn search(all: &[Command], query: &str) -> Vec<usize> {
             })
         };
         if let Some(s) = words.iter().map(score).sum::<Option<u32>>() {
-            hits.push((s + if c.debug { 100 } else { 0 }, i));
+            let later = u32::from(c.debug) * 100 + u32::from(c.tcl) * 50;
+            hits.push((s + later, i));
         }
     }
     hits.sort();
@@ -271,6 +405,8 @@ pub enum Ask {
     Console(String),
     /// open this help file
     Doc(String),
+    /// run this menu option
+    Menu(String),
 }
 
 /// The Find Command window.
@@ -279,6 +415,9 @@ pub struct Finder {
     /// shown
     pub open: bool,
     query: String,
+    /// Magic's table and pages
+    pages: Vec<Command>,
+    /// what is listed: the menu options, then the commands there are now
     all: Vec<Command>,
     hits: Vec<usize>,
     /// index into `all`
@@ -287,19 +426,25 @@ pub struct Finder {
     known: HashSet<String>,
     /// key (as shown) and command of each binding of the tool in use
     keys: Vec<(String, String)>,
+    /// the keys the menus show, by the option's path
+    menu_keys: HashMap<String, String>,
     focus: bool,
     /// scroll the list to the selected row
     follow: bool,
 }
 
 impl Finder {
-    /// Show the window; `bindings` is the tool's `::rmg::kb_list`.
-    pub fn show(&mut self, magic: &Magic, bindings: &str) {
+    /// Show the window; `bindings` is the tool's `::rmg::kb_list`, `menus` the menu bar.
+    pub fn show(&mut self, magic: &Magic, bindings: &str, menus: &[Menu]) {
         self.open = true;
         self.focus = true;
-        if self.all.is_empty() {
-            self.all = catalog(docs_dir().as_deref());
+        if self.pages.is_empty() {
+            self.pages = catalog(docs_dir().as_deref());
         }
+        let live = magic.ask(LIVE).map(|r| r.result).unwrap_or_default();
+        self.all = menu_catalog(menus);
+        self.all.extend(with_live(&self.pages, &live));
+        self.menu_keys = keybind::menu_texts(menus, bindings);
         self.known = magic
             .eval("concat [info commands] [info commands ::magic::*]")
             .map(|r| r.result.split_whitespace().map(String::from).collect())
@@ -389,20 +534,22 @@ impl Finder {
             if r.changed() {
                 self.find();
             }
+            // not a menu option: Save All and Quit should not run by a slip
             if enter && r.lost_focus() {
                 ask = self
                     .selected
                     .and_then(|i| self.all.get(i))
+                    .filter(|c| !c.menu)
                     .and_then(|c| self.typed(&c.name))
                     .map(|t| Ask::Console(format!("{t} ")));
             }
-            ui.weak(format!("{} commands", self.hits.len()));
+            ui.weak(format!("{} found", self.hits.len()));
         });
         ui.add_space(4.0);
         let height = ui.available_height();
         ui.horizontal_top(|ui| {
             let down = egui::Layout::top_down(egui::Align::Min);
-            ui.allocate_ui_with_layout(egui::vec2(180.0, height), down, |ui| {
+            ui.allocate_ui_with_layout(egui::vec2(270.0, height), down, |ui| {
                 egui::ScrollArea::vertical()
                     .id_salt("find-list")
                     .auto_shrink([false, false])
@@ -411,10 +558,13 @@ impl Finder {
                             let c = &self.all[i];
                             let on = self.selected == Some(i);
                             let mut t = egui::RichText::new(&c.name).monospace();
-                            if c.debug || self.typed(&c.name).is_none() {
+                            if c.menu {
+                                t = egui::RichText::new(&c.name);
+                            } else if c.debug || self.typed(&c.name).is_none() {
                                 t = t.weak();
                             }
-                            let r = ui.selectable_label(on, t);
+                            // a long path is cut off, not wrapped
+                            let r = ui.add(egui::Button::selectable(on, t).truncate());
                             if on && self.follow {
                                 r.scroll_to_me(None);
                                 self.follow = false;
@@ -446,13 +596,23 @@ impl Finder {
         let here = typed.is_some();
         if !c.place.is_empty() {
             ui.weak(format!("Works in the {}.", c.place));
-        } else if !here {
-            ui.weak("Not a command you can type in rMagic; the page explains it.");
+        } else if c.menu {
+            ui.weak("In the menus.");
+        } else if c.tcl {
+            ui.weak("Part of the Tcl language.");
         } else if c.debug {
             ui.weak("For debugging Magic itself.");
         }
         ui.horizontal(|ui| {
-            if ui
+            if c.menu {
+                if ui
+                    .button("Run")
+                    .on_hover_text("The same as choosing it in the menu")
+                    .clicked()
+                {
+                    ask = Some(Ask::Menu(c.name.clone()));
+                }
+            } else if ui
                 .add_enabled(here, egui::Button::new("Put in console"))
                 .on_hover_text("Write the command on the console's command line, ready to finish")
                 .clicked()
@@ -474,11 +634,18 @@ impl Finder {
             .id_salt(("find-detail", &c.name, c.place))
             .auto_shrink([false, false])
             .show(ui, |ui| {
-                ui.label(&c.short);
-                let keys = self.keys_for(&c.name);
+                if !c.short.is_empty() {
+                    ui.label(&c.short);
+                }
+                let keys = if c.menu {
+                    self.menu_keys.get(&c.name).cloned().unwrap_or_default()
+                } else {
+                    self.keys_for(&c.name).join("\n")
+                };
+                let usage = if c.menu { "Tcl command" } else { "Usage" };
                 for (title, t) in [
-                    ("Keys", keys.join("\n")),
-                    ("Usage", c.usage.clone()),
+                    ("Keys", keys),
+                    (usage, c.usage.clone()),
                     ("Summary", c.summary.clone()),
                 ] {
                     if !t.is_empty() {
@@ -757,6 +924,43 @@ mod tests {
         }
         // without the pages, Magic's own table is still there
         assert!(catalog(None).iter().any(|c| c.name == "wire"));
+    }
+
+    #[test]
+    fn every_menu_option_is_listed() {
+        let menus = menus::load();
+        let all = menu_catalog(&menus);
+        assert_eq!(all.len() + PLAIN.len(), keybind::options(&menus).len());
+        let hit = |q: &str| search(&all, q).first().map(|&i| all[i].name.as_str());
+        assert_eq!(hit("export"), Some("File > Export Window..."));
+        assert_eq!(hit("layer manager"), Some("Layers > Layer Manager..."));
+        // no sentence for an option that is not there, and one for each without Tcl
+        for s in sentences().filter(|s| s.0 == "menu") {
+            assert!(all.iter().any(|c| c.name == s.1), "{}", s.1);
+        }
+        for c in &all {
+            assert!(!(c.usage.is_empty() && c.short.is_empty()), "{}", c.name);
+        }
+    }
+
+    #[test]
+    fn only_commands_that_exist_are_listed() {
+        let live = "wire\nmagic::extract\n*showmem\nset\nautoincr\t ?amount?\nwm\n.a.b\nodd\t x";
+        let all = with_live(&catalog(Some(&docs())), live);
+        let get = |n: &str| all.iter().find(|c| c.name == n && c.place.is_empty());
+        assert!(get("wire").is_some_and(|c| c.page.is_some()));
+        assert!(get("extract").is_some());
+        assert!(get("*showmem").is_some_and(|c| c.debug));
+        assert!(get("set").is_some_and(|c| c.tcl));
+        assert_eq!(
+            get("autoincr").map(|c| c.usage.as_str()),
+            Some("autoincr ?amount?")
+        );
+        assert!(get("odd").is_some());
+        for gone in ["showmem", "openwrapper", "rsim", "wm", ".a.b"] {
+            assert!(get(gone).is_none(), "{gone}");
+        }
+        assert!(all.iter().any(|c| c.place == "netlist window"));
     }
 
     #[test]

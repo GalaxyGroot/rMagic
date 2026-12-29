@@ -54,8 +54,8 @@ To install elsewhere, copy `target/release/rmagic` to a `bin/` folder and `runti
 ## Command-line help
 
 `rmagic help` lists the options and topics; `rmagic help <topic>` (`gui`, `batch`, `mcp`,
-`mcp-attach`, ...) shows a topic's options and examples. A cell called `help` opens with
-`rmagic help.mag`.
+...) shows a topic's options and examples. `help` and `mcp` are commands: a cell with one of
+these names opens with `rmagic help.mag` or `rmagic mcp.mag`.
 
 ## MCP (Claude Code and other MCP clients)
 
@@ -64,12 +64,14 @@ To install elsewhere, copy `target/release/rmagic` to a `bin/` folder and `runti
 GUI has more choices in File ▸ Export Window…). It uses no third-party crates.
 
 ```sh
-claude mcp add rmagic -- /path/to/rmagic --mcp           # its own off-screen rMagic (stdio)
-claude mcp add rmagic -- /path/to/rmagic --mcp-attach    # the rMagic window you have open
+claude mcp add rmagic -- /path/to/rmagic mcp                    # its own off-screen rMagic (stdio)
+claude mcp add rmagic-window -- /path/to/rmagic mcp --attach    # the rMagic window you have open
 ```
 
-`--mcp-attach` needs File ▸ MCP Server ▸ Start in that window first. The server listens on
-127.0.0.1 only, on a port the system picks. A client must first send a random token, which is
+`mcp --attach` needs a server in that window: choose File ▸ MCP Server ▸ Start, or open the
+window with `rmagic --mcp-serve` (`--mcp-serve=8123` for a fixed port). Up to 0.1.18 these
+were the options `--mcp` and `--mcp-attach`. The server listens on 127.0.0.1 only, on a port
+the system picks unless you give one. A client must first send a random token, which is
 kept in `~/.rmagic/mcp/rmagic-<pid>.json` (readable by the user only; deleted when the server
 stops). Magic's `socketcmd.tcl` (no authentication) is not used.
 
@@ -95,8 +97,8 @@ never a global variable.
 
 - **Quick Start:** one page on the window, the mouse and the main keys. It opens by itself the
   first time you start rMagic.
-- **Find Command:** search Magic's commands by name or by what they do. Put one in the console
-  or open its full page.
+- **Find Command:** search the menu options and every Tcl command of rMagic, by name or by what
+  they do. Run a menu option, put a command in the console or open its full page.
 - **Tutorials:** Magic's own, as PDFs. They were written for Magic 7. The simulation tutorials
   need the separate program IRSIM (see below), and the Scheme commands do not work in rMagic.
   Magic 8 changed some keys the tutorials use (Quick Start lists them): `f` select cell is now

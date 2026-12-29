@@ -2,8 +2,8 @@
 //! The help pages (`rmagic --help`, `rmagic help <topic>`) and the check of the command
 //! line before Magic starts.
 //!
-//! rmagic has no subcommands: what it does depends on its options, so the pages are
-//! topics. Overview and pages come from [`TOPICS`]. A new way to start rmagic needs an
+//! rmagic's only commands are `help` and `mcp`: otherwise what it does depends on its
+//! options, as Magic's, so the pages are topics. Overview and pages come from [`TOPICS`]. A new way to start rmagic needs an
 //! entry there with at least one example, and lines of 80 columns at most (tested below).
 
 /// What `main` does with the command line.
@@ -19,7 +19,7 @@ pub enum Action {
 
 struct Topic {
     name: &'static str,
-    /// The option that selects it, if it has one.
+    /// The option (or command) that selects it, if it has one.
     flag: Option<&'static str>,
     summary: &'static str,
     usage: &'static str,
@@ -52,6 +52,10 @@ files. A .tcl file is run as a script; what follows it is left to the script.",
         options: &[
             ("-noconsole", "start without the Tcl console"),
             ("-r", "recover the cells of a crashed session"),
+            (
+                "--mcp-serve [port]",
+                "start the window's MCP server (see help mcp)",
+            ),
         ],
         examples: &[
             "rmagic -T scmos",
@@ -77,31 +81,25 @@ commands from standard input.",
     },
     Topic {
         name: "mcp",
-        flag: Some("--mcp"),
-        summary: "serve MCP on standard input and output (--mcp)",
-        usage: "rmagic --mcp [options]",
+        flag: Some("mcp"),
+        summary: "serve MCP on standard input and output",
+        usage: "rmagic mcp [options]\n       rmagic mcp --attach [server]",
         details: "\
-For Claude Code and other MCP clients. Starts its own Magic without a window;
-the technology is scmos unless -T is given.",
-        options: &[],
+Started by an MCP client such as Claude Code, not by hand.
+Alone it has a Magic of its own, without a window; the technology is scmos
+unless -T is given. --attach connects to the layout in an open window; start
+the server there first, with File > MCP Server > Start or by opening the
+window with `rmagic --mcp-serve` (`--mcp-serve=8123` for a fixed port).
+A cell called mcp opens with `rmagic mcp.mag`.",
+        options: &[(
+            "--attach [server]",
+            "an open window; with several, name it: rmagic-<process id>",
+        )],
         examples: &[
-            "claude mcp add rmagic -- /path/to/rmagic --mcp",
-            "rmagic --mcp -T scmos",
-        ],
-    },
-    Topic {
-        name: "mcp-attach",
-        flag: Some("--mcp-attach"),
-        summary: "connect an MCP client to an open rMagic window",
-        usage: "rmagic --mcp-attach [server]",
-        details: "\
-First choose File > MCP Server > Start in that window. <server> is the name
-of its file in ~/.rmagic/mcp without .json; it is needed only when several
-windows have a server running.",
-        options: &[],
-        examples: &[
-            "claude mcp add rmagic -- /path/to/rmagic --mcp-attach",
-            "rmagic --mcp-attach rmagic-4242",
+            "claude mcp add rmagic -- rmagic mcp",
+            "claude mcp add rmagic-window -- rmagic mcp --attach",
+            "rmagic mcp -T scmos",
+            "rmagic --mcp-serve -T scmos inverter",
         ],
     },
     Topic {
@@ -127,6 +125,7 @@ For comparing rMagic's drawing with C Magic's. The size is 800 600 by default.",
 
 const OVERVIEW: &str = "\
 usage: rmagic [options] [file ...]
+       rmagic mcp [--attach [server]]
        rmagic help [topic]
 
 Examples:
@@ -162,6 +161,7 @@ fn overview() -> String {
         ("-dnull", "no window (see the topic batch)"),
         ("-noconsole", "no Tcl console"),
         ("-r", "recover the cells of a crashed session"),
+        ("--mcp-serve [port]", "start the window's MCP server"),
         ("-h, --help", "show help"),
         ("--version", "print the version"),
     ]);
@@ -234,6 +234,41 @@ fn magic_option(a: &str) -> Option<bool> {
     }
 }
 
+/// `--mcp-serve [port]` or `--mcp-serve=port` in the arguments: where it is, how many
+/// arguments it takes, and the port (0: the system chooses; `None`: not a port). A number
+/// after it is the port, anything else the next argument, as in Rxcircuit.
+fn find_serve(args: &[String]) -> Option<(usize, usize, Option<u16>)> {
+    let mut i = 0;
+    while let Some(a) = args.get(i) {
+        if a.to_ascii_lowercase().ends_with(".tcl") {
+            return None; // the rest belongs to the script
+        }
+        if let Some(port) = a.strip_prefix("--mcp-serve=") {
+            return Some((i, 1, port.parse().ok()));
+        }
+        if a == "--mcp-serve" {
+            let port = args
+                .get(i + 1)
+                .filter(|p| !p.is_empty() && p.chars().all(|c| c.is_ascii_digit()));
+            return Some(match port {
+                Some(p) => (i, 2, p.parse().ok()),
+                None => (i, 1, Some(0)),
+            });
+        }
+        let value = a.starts_with('-') && magic_option(a) == Some(true);
+        i += 1 + usize::from(value);
+    }
+    None
+}
+
+/// Take `--mcp-serve` out of the arguments, which Magic does not know: the port the
+/// window's MCP server is to use.
+pub fn take_serve(args: &mut Vec<String>) -> Option<u16> {
+    let (at, count, port) = find_serve(args)?;
+    args.drain(at..at + count);
+    port
+}
+
 /// Look at the arguments (without the program's name) before anything starts.
 pub fn check(args: &[String]) -> Action {
     let is_help = |a: &str| matches!(a, "-h" | "-help" | "--help");
@@ -256,7 +291,30 @@ pub fn check(args: &[String]) -> Action {
     }
     let mode = TOPICS
         .iter()
-        .find(|t| t.flag.is_some_and(|f| f.starts_with("--") && f == first));
+        .find(|t| t.flag.is_some_and(|f| f != "-dnull" && f == first));
+    let usage = |what: &str| Action::Wrong(format!("rmagic: {what}\n"));
+    // the options of rMagic up to 0.1.18
+    match first {
+        "--mcp" => return usage("`--mcp` is now `rmagic mcp`"),
+        "--mcp-attach" => return usage("`--mcp-attach` is now `rmagic mcp --attach`"),
+        _ => {}
+    }
+    if first == "mcp" && args.get(1).is_some_and(|a| a == "--attach") {
+        if let Some(t) = mode.filter(|_| args.iter().any(|a| is_help(a))) {
+            return Action::Help(page(t));
+        }
+        return match args.get(2) {
+            Some(a) if a.starts_with('-') || args.len() > 3 => {
+                usage("usage: rmagic mcp --attach [server]")
+            }
+            _ => Action::Start,
+        };
+    }
+    let mut args = args.to_vec();
+    let serve = find_serve(&args);
+    if let Some((at, count, _)) = serve {
+        args.drain(at..at + count);
+    }
     let mut unknown = None;
     let mut batch = false;
     let mut rest = args
@@ -284,6 +342,12 @@ pub fn check(args: &[String]) -> Action {
         }
     }
     match unknown {
+        None if serve.is_some_and(|s| s.2.is_none()) => {
+            usage("--mcp-serve needs a port from 0 to 65535, or none")
+        }
+        None if serve.is_some() && (mode.is_some() || batch) => {
+            usage("--mcp-serve is for the window; without one, use `rmagic mcp`")
+        }
         Some(a) => {
             let mut known = vec![
                 "-T",
@@ -294,6 +358,7 @@ pub fn check(args: &[String]) -> Action {
                 "-nowindow",
                 "--help",
                 "--version",
+                "--mcp-serve",
             ];
             known.extend(TOPICS.iter().filter_map(|t| t.flag));
             wrong("option", a, &known, "Run `rmagic help` for the options.")
@@ -352,9 +417,10 @@ mod tests {
         }
         assert_eq!(run("help batch"), topic("batch"));
         assert_eq!(run("-dnull -noconsole --help"), topic("batch"));
-        assert_eq!(run("help --mcp"), topic("mcp"));
-        assert_eq!(run("--mcp --help"), topic("mcp"));
-        assert_eq!(run("--mcp-attach -h"), topic("mcp-attach"));
+        assert_eq!(run("help mcp"), topic("mcp"));
+        assert_eq!(run("mcp --help"), topic("mcp"));
+        assert_eq!(run("mcp --attach -h"), topic("mcp"));
+        assert_eq!(run("--mcp-serve --help"), Action::Help(overview()));
     }
 
     #[test]
@@ -368,7 +434,15 @@ mod tests {
             "-rcfile --help",
             "-recover",
             "--version",
-            "--mcp -T scmos",
+            "mcp",
+            "mcp -T scmos",
+            "mcp --attach",
+            "mcp --attach rmagic-4242",
+            "mcp.mag",
+            "--mcp-serve",
+            "--mcp-serve 8123 -T scmos inverter",
+            "-T scmos --mcp-serve=8123 inverter",
+            "-dnull -noconsole script.tcl --mcp-serve",
             "inverter help",
         ] {
             assert_eq!(run(l), Action::Start, "{l}");
@@ -381,9 +455,34 @@ mod tests {
             Action::Wrong(s) => s,
             other => panic!("{l}: {other:?}"),
         };
-        assert!(text("--mpc").contains("unknown option `--mpc`\nDid you mean `--mcp`?"));
+        assert!(text("--versoin").contains("`--versoin`\nDid you mean `--version`?"));
+        assert!(text("--mcp -T scmos").contains("is now `rmagic mcp`"));
+        assert!(text("--mcp-attach").contains("is now `rmagic mcp --attach`"));
+        assert!(text("mcp --attach a b").contains("usage: rmagic mcp --attach"));
+        assert!(text("mcp --attach --bogus").contains("usage: rmagic mcp --attach"));
+        assert!(text("--mcp-serve 70000").contains("port"));
+        assert!(text("--mcp-serve=x").contains("port"));
+        assert!(text("mcp --mcp-serve").contains("for the window"));
+        assert!(text("--mcp-serve -dnull").contains("for the window"));
         assert!(text("help bach").contains("Did you mean `batch`?"));
         assert!(!text("-x").contains("--mcp"));
         assert!(text("-nofoo").contains("rmagic help"));
+    }
+
+    #[test]
+    fn serve_is_taken_out() {
+        for (line, left, port) in [
+            ("-T scmos inverter", "-T scmos inverter", None),
+            ("--mcp-serve", "", Some(0)),
+            ("--mcp-serve 8123 inverter", "inverter", Some(8123)),
+            ("--mcp-serve inverter", "inverter", Some(0)),
+            ("-T scmos --mcp-serve=8123 a", "-T scmos a", Some(8123)),
+            ("-T --mcp-serve", "-T --mcp-serve", None),
+            ("s.tcl --mcp-serve", "s.tcl --mcp-serve", None),
+        ] {
+            let mut args: Vec<String> = line.split_whitespace().map(String::from).collect();
+            assert_eq!(take_serve(&mut args), port, "{line}");
+            assert_eq!(args.join(" "), left, "{line}");
+        }
     }
 }

@@ -44,8 +44,9 @@ use rmg_driver::Frame;
 type Frames = Arc<Mutex<HashMap<i32, Frame>>>;
 
 /// Start rMagic's GUI with magic's command-line arguments (without the program name),
-/// e.g. `["-T", "scmos", "tut11a"]`. Returns when the window is closed.
-pub fn run(args: &[String]) -> Result<(), String> {
+/// e.g. `["-T", "scmos", "tut11a"]`, and its MCP server on port `mcp_serve` (0: the system
+/// chooses) if given. Returns when the window is closed.
+pub fn run(args: &[String], mcp_serve: Option<u16>) -> Result<(), String> {
     let (w, h) = (1200.0_f32, 800.0_f32);
     rmg_driver::install_with_screen(2400, 1600);
     let frames: Frames = Arc::new(Mutex::new(HashMap::new()));
@@ -118,7 +119,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
     if let Some(e) = keybind::load_user(&magic) {
         console.push(console::Kind::Err, &format!("key bindings: {e}\n"));
     }
-    let app = App {
+    let mut app = App {
         magic,
         frames,
         main: View::new(wid, "layout"),
@@ -202,6 +203,9 @@ pub fn run(args: &[String]) -> Result<(), String> {
             }
         },
     };
+    if let Some(port) = mcp_serve {
+        app.serve_mcp(port);
+    }
     let native = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
             .with_inner_size([w, h])
@@ -630,8 +634,29 @@ impl App {
 
     /// Send a Tcl script to Magic and show its error (if any) in the status bar.
     fn run_tcl(&mut self, tcl: &str) {
+        self.run_tcl_at(tcl, None);
+    }
+
+    /// The middle of Magic's box in the active window (window pixels, y up), if in view.
+    fn box_point(&self) -> Option<(i32, i32)> {
+        let wid = self.active;
+        let v = std::iter::once(&self.main)
+            .chain(&self.extra)
+            .find(|v| v.wid == wid)?;
+        let [x0, y0, x1, y1] = v.tool_box?;
+        let (w, h) = self.sizes.get(&wid).copied()?;
+        let (x, y) = ((x0 + x1) / 2, h - (y0 + y1) / 2);
+        ((0..w).contains(&x) && (0..h).contains(&y)).then_some((x, y))
+    }
+
+    /// Run Tcl with Magic's pointer at `at` of the active window (`None`: its middle).
+    fn run_tcl_at(&mut self, tcl: &str, at: Option<(i32, i32)>) {
         self.status_dirty = true;
         self.point_at_active();
+        if let Some((x, y)) = at {
+            let wid = self.active;
+            let _ = self.magic.run(move || rmg_driver::set_point(wid, x, y));
+        }
         let wid = self.active;
         // %W = the window (as in Magic's Tk macros and tools.tcl callbacks)
         let tcl = tcl.replace("%W", &wid.to_string());
@@ -857,6 +882,11 @@ impl App {
     fn menu_pick(&mut self, ctx: &egui::Context, p: menus::Pick) {
         use dialogs::{Dialog, FileKind};
         match p {
+            // they take what is under the pointer, which is on the menu now: use the box
+            menus::Pick::Tcl(tcl) if matches!(tcl.as_str(), "select" | "magic::select cell") => {
+                let at = self.box_point();
+                self.run_tcl_at(&tcl, at);
+            }
             menus::Pick::Tcl(tcl) => self.run_tcl(&tcl),
             menus::Pick::Check(label, on) => match label.as_str() {
                 "Toolbar" => self.palette.show = on,
@@ -1027,7 +1057,7 @@ impl App {
                     }
                 }
                 "window:quickstart" => self.quickstart = true,
-                "window:findcommand" => self.finder.show(&self.magic, &self.kb_list),
+                "window:findcommand" => self.finder.show(&self.magic, &self.kb_list, &self.menus),
                 "web:magic" => self.open_external(help::WEBSITE),
                 other => {
                     if let Some(f) = other.strip_prefix("doc:") {
@@ -1401,8 +1431,8 @@ impl App {
                 ui.separator();
                 ui.label("Lets an MCP client (e.g. Claude Code) on this computer run Tcl in this rMagic and see its windows. Clients must present the token from the connection file; anyone who can read that file can run commands as you.");
                 ui.add_space(4.0);
-                ui.label("Connect Claude Code to this window:");
-                let attach = format!("claude mcp add rmagic -- {exe} --mcp-attach");
+                ui.label("Connect Claude Code to this window (its server also starts with `rmagic --mcp-serve`):");
+                let attach = format!("claude mcp add rmagic-window -- {exe} mcp --attach");
                 ui.horizontal(|ui| {
                     ui.add(egui::Label::new(egui::RichText::new(&attach).monospace()).wrap());
                     if ui.small_button("Copy").clicked() {
@@ -1410,7 +1440,7 @@ impl App {
                     }
                 });
                 ui.label("Or a separate off-screen rMagic, without this window:");
-                let own = format!("claude mcp add rmagic -- {exe} --mcp");
+                let own = format!("claude mcp add rmagic -- {exe} mcp");
                 ui.horizontal(|ui| {
                     ui.add(egui::Label::new(egui::RichText::new(&own).monospace()).wrap());
                     if ui.small_button("Copy").clicked() {
@@ -1426,12 +1456,37 @@ impl App {
             self.mcp = None; // stops the server and deletes the connection file
         }
         if start {
-            match rmg_mcp::tcp::TcpServer::start(self.magic.handle(), &rmg_mcp::tcp::info_dir()) {
-                Ok(s) => {
-                    self.mcp = Some(s);
-                    self.mcp_error.clear();
-                }
-                Err(e) => self.mcp_error = format!("could not start: {e}"),
+            self.start_mcp(0);
+        }
+    }
+
+    /// Start the MCP server on `port` of 127.0.0.1 (0: the system chooses).
+    fn start_mcp(&mut self, port: u16) {
+        let dir = rmg_mcp::tcp::info_dir();
+        match rmg_mcp::tcp::TcpServer::start(self.magic.handle(), &dir, port) {
+            Ok(s) => {
+                self.mcp = Some(s);
+                self.mcp_error.clear();
+            }
+            Err(e) => self.mcp_error = format!("could not start: {e}"),
+        }
+    }
+
+    /// `--mcp-serve`: start the server with the window, and say so in the console; the
+    /// MCP window opens only if that failed.
+    fn serve_mcp(&mut self, port: u16) {
+        self.start_mcp(port);
+        match &self.mcp {
+            Some(s) => self.console.push(
+                console::Kind::Out,
+                &format!("MCP server running on 127.0.0.1:{}\n", s.port),
+            ),
+            None => {
+                self.console.push(
+                    console::Kind::Err,
+                    &format!("MCP server: {}\n", self.mcp_error),
+                );
+                self.mcp_window = true;
             }
         }
     }
@@ -1492,7 +1547,7 @@ impl App {
                 ctx,
                 "findcommand",
                 "Find Command",
-                Fit::Fill([760.0, 520.0]),
+                Fit::Fill([860.0, 560.0]),
                 &mut self.fitted,
                 |ui| ask = f.ui(ui),
             ) {
@@ -1504,6 +1559,7 @@ impl App {
                     self.checks.insert("Window Command Entry".into(), true);
                 }
                 Some(help::Ask::Doc(d)) => self.open_doc(&d),
+                Some(help::Ask::Menu(p)) => self.menu_path(ctx, &p),
                 None => {}
             }
         }
@@ -1529,7 +1585,9 @@ impl App {
             match act {
                 Some(help::Start::Practice) => self.practice("tut2a"),
                 Some(help::Start::Tutorial) => self.open_doc("tutorials/tut1.pdf"),
-                Some(help::Start::Find) => self.finder.show(&self.magic, &self.kb_list),
+                Some(help::Start::Find) => {
+                    self.finder.show(&self.magic, &self.kb_list, &self.menus)
+                }
                 Some(help::Start::Close) => self.quickstart = false,
                 None => {}
             }
@@ -1820,6 +1878,39 @@ impl App {
                 .as_ref()
                 .map(|d| d.title().to_string())
                 .unwrap_or_default(),
+            // rMagic's own windows that are open
+            "open" => [
+                ("mcp", self.mcp_window),
+                ("export", self.export.open),
+                ("gds-read", self.gds_read.open),
+                ("gds-write", self.gds_write.open),
+                ("cellmgr", self.managers.cell.show),
+                ("libmgr", self.managers.lib.show),
+                ("techmgr", self.managers.tech.show),
+                ("drcmgr", self.managers.drc.show),
+                ("texthelper", self.managers.text.show),
+                ("layers", self.managers.layers.show),
+                ("3d", self.view3d.open),
+                ("boxstyle", self.box_window.open),
+                ("keybind", self.keybind.open),
+                ("find", self.finder.open),
+                ("quickstart", self.quickstart),
+                ("about", self.about),
+                ("console", self.console.show),
+                ("toolbar", self.palette.show),
+            ]
+            .iter()
+            .filter(|w| w.1)
+            .map(|w| w.0)
+            .collect::<Vec<_>>()
+            .join(" "),
+            // a menu option with a check mark: "check Crosshair"
+            q if q.starts_with("check ") => self
+                .checks
+                .get(&q[6..])
+                .copied()
+                .unwrap_or(false)
+                .to_string(),
             // the dialog's typed name (file dialogs: the name field; prompts: the text)
             "dialog-text" => self
                 .dialog

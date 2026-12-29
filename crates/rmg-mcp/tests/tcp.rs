@@ -22,14 +22,14 @@ fn timed(s: TcpStream) -> TcpStream {
 
 #[test]
 fn tcp_transport() {
-    // rMagic's driver, as `rmagic --mcp`: Magic's null driver would watch stdin when it is
+    // rMagic's driver, as `rmagic mcp`: Magic's null driver would watch stdin when it is
     // a terminal (grNull.c), which a test run from a shell has
     rmg_driver::install();
     let m = Magic::start(&["-d", "RMG", "-noconsole", "-T", "scmos"]).expect("start");
     m.eval("load rmg_tcp_t").expect("load");
     // ---- TCP: loopback, token, private file, removed on stop
     let dir: PathBuf = std::env::temp_dir().join(format!("rmg-mcp-{}", std::process::id()));
-    let server = match tcp::TcpServer::start(m.handle(), &dir) {
+    let server = match tcp::TcpServer::start(m.handle(), &dir, 0) {
         Ok(s) => s,
         // some sandboxes forbid new programs to open sockets, even on 127.0.0.1
         Err(e)

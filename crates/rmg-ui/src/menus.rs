@@ -457,10 +457,10 @@ mod tests {
                 count("Options")
             ],
             // File: wrapper.tcl's 7 + Console, Export Window, MCP Server;
-            // Window: wrapper.tcl's 25, its 6 grid sizes as one;
+            // Edit: wrapper.tcl's 17 + Select Layer; Window: wrapper.tcl's 25, its 6 grid sizes as one;
             // Drc: wrapper.tcl's 5 + Error List, Auto DRC; Options: wrapper.tcl's 11 + Theme (3), Box Style,
             // Key Bindings
-            [10, 17, 13, 20, 4, 7, 16]
+            [10, 18, 13, 20, 4, 7, 16]
         );
         // first and last entries of the Edit menu, as in wrapper.tcl
         let edit = &m[1].entries;

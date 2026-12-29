@@ -16,6 +16,7 @@ File	command	Save All and Quit	magic::saveallandquit	quit:saveall
 File	command	Quit	magic::quit	quit
 Edit	command	Delete	delete	
 Edit	separator			
+Edit	command	Select Layer	select	
 Edit	command	Select Area	select area	
 Edit	command	Select Clear	select clear	
 Edit	separator			
@@ -39,7 +40,7 @@ Edit	separator
 Edit	command	Text ...	subst {magic::update_texthelper; wm deiconify .texthelper ; raise .texthelper}	window:texthelper
 Cell	command	New...	magic::prompt_dialog new	prompt:new
 Cell	command	Save as...	magic::prompt_dialog save	prompt:saveas
-Cell	command	Select	magic::select cell	
+Cell	command	Select Cell	magic::select cell	
 Cell	command	Place Instance	magic::promptload getcell	open:getcell
 Cell	separator			
 Cell	command	Down hierarchy	magic::pushstack	
