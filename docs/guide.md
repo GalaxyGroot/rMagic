@@ -111,6 +111,17 @@ never a global variable.
 
 The files are in `runtime/magic/docs` and `runtime/magic/tutorial`, so they work without internet.
 
+## Saving the console
+
+```tcl
+history                          ;# the commands you typed
+history save log.txt             ;# the whole console: commands, results and messages
+history save -commands run.tcl   ;# only the commands, to run again with `source run.tcl`
+```
+
+An existing file is replaced only with `-force`. A right click in the console has Save Output
+too, and Copy All.
+
 ## Paths on Windows, macOS and Linux
 
 rMagic detects the system when it starts, and its built-in `.magicrc` sets `RMAGIC_OS` to

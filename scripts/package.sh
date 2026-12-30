@@ -17,6 +17,12 @@
 # and a scmos cell) without the build machine's Tcl, so a missing piece fails here.
 set -euo pipefail
 VER=${1:?usage: package.sh <version>}
+# the window, the console and --version show the version in Cargo.toml
+have=$(sed -n 's/^version = "\([^"]*\)".*/\1/p' "$(dirname "$0")/../Cargo.toml" | head -n 1)
+[ "$VER" = "$have" ] || {
+  echo "!! version $VER does not match version $have in Cargo.toml" >&2
+  exit 1
+}
 HERE=$(cd "$(dirname "$0")" && pwd)
 ROOT=$(cd "$HERE/.." && pwd)
 cd "$ROOT"

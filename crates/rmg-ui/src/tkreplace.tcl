@@ -662,6 +662,37 @@ proc ::rmg::kb_export {path} {
     } finally { close $f }
 }
 
+# `history` for the console's own list: the window lists or saves it in its next frame.
+# Tcl's other history commands stay (Tcl loads its command only at the first use)
+if {[info commands ::rmg::tcl_history] eq {}} {
+    catch {auto_load history}
+    if {[info commands ::history] eq {}} { proc ::history {args} {} }
+    rename ::history ::rmg::tcl_history
+}
+proc ::history {args} {
+    set rest [lassign $args op]
+    if {$op eq {}} { return [::rmg::menu "history list"] }
+    if {$op ne "save"} { return [uplevel 1 [list ::rmg::tcl_history {*}$args]] }
+    set usage "usage: history save ?-commands? ?-force? FILE"
+    set commands 0
+    set force 0
+    set path {}
+    foreach a $rest {
+        if {$a eq "-commands"} {
+            set commands 1
+        } elseif {$a eq "-force"} {
+            set force 1
+        } elseif {$path eq {} && ![string match -* $a]} {
+            set path $a
+        } else {
+            error $usage
+        }
+    }
+    if {$path eq {}} { error $usage }
+    if {![catch {file tildeexpand $path} p]} { set path $p }
+    return [::rmg::menu "history save $commands $force [file normalize $path]"]
+}
+
 # the console's command for key bindings files
 proc ::keybindings {{op help} {path {}}} {
     set usage "keybindings load FILE   use the keys in FILE, now and after a restart\n\

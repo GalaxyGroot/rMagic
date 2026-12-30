@@ -63,6 +63,7 @@ magic	generate_layout_add	Add the devices of a SPICE subcircuit to a layout.
 magic	genkey	Draw a key of the layers beside the layout.
 magic	genmazehelper	Open the maze router's window: route a netlist net by net.
 magic	get_and_move_inst	Place an instance of a cell at the box.
+magic	history	List the commands typed in the console, or save the console to a file.
 magic	keybindings	Load, save or reset files of keyboard shortcuts.
 magic	loadnetlist	Read a Magic netlist into the maze router's window.
 magic	makecrashbackup	Save a crash recovery file now, and again every few minutes.

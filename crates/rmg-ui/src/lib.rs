@@ -22,6 +22,7 @@ pub mod help;
 pub mod icon;
 mod input;
 pub mod keybind;
+mod logo;
 pub mod managers;
 pub mod menus;
 // (elsewhere only its tests use the plan)
@@ -101,18 +102,14 @@ pub fn run(args: &[String], mcp_serve: Option<u16>) -> Result<(), String> {
         .map(|r| r.result)
         .unwrap_or_default();
     let _ = magic.take_output(); // the version query's own print
-    console.push(
-        console::Kind::Out,
-        &format!(
-            "rMagic {} (Magic {magic_v}, Tcl {}; no X11/Tk). Type Magic or Tcl commands here; ':' in the layout starts a command.",
-            env!("CARGO_PKG_VERSION"),
-            tcl_v.trim(),
-        ),
+    let version = format!(
+        "rMagic {} (Magic {magic_v}, Tcl {})",
+        env!("CARGO_PKG_VERSION"),
+        tcl_v.trim(),
     );
-    // then what Magic printed while starting (technology, .magicrc, the cell), as tkcon
-    if !magic.startup.stdout.is_empty() {
-        console.push(console::Kind::Out, &magic.startup.stdout);
-    }
+    logo::print(&version);
+    // what Magic printed while starting (technology, .magicrc, the cell), as tkcon
+    console.printed(&magic.startup.stdout);
     if !magic.startup.stderr.is_empty() {
         console.push(console::Kind::Err, &magic.startup.stderr);
     }
@@ -120,6 +117,14 @@ pub fn run(args: &[String], mcp_serve: Option<u16>) -> Result<(), String> {
     if let Some(e) = keybind::load_user(&magic) {
         console.push(console::Kind::Err, &format!("key bindings: {e}\n"));
     }
+    // last, or those messages would push it out of sight
+    console.logo();
+    console.push(
+        console::Kind::Out,
+        &format!(
+            "\n{version}\nType Magic or Tcl commands here; ':' in the layout starts a command.\n\n"
+        ),
+    );
     let mut app = App {
         magic,
         frames,
@@ -835,7 +840,9 @@ impl App {
             .map(|r| r.result)
             .unwrap_or_default();
         for p in paths.split('\x1f').filter(|p| !p.is_empty()) {
-            if p.starts_with("keybindings ") {
+            if let Some(request) = p.strip_prefix("history ") {
+                self.console.history_request(request);
+            } else if p.starts_with("keybindings ") {
                 // the `keybindings` command loaded or reset them
                 self.keybind.changed_by_command(&self.magic, &self.menus);
                 self.update_menu_keys(ctx);
@@ -1099,6 +1106,9 @@ impl App {
         if closed {
             self.console.show = false;
             self.checks.insert("Window Command Entry".into(), false);
+        }
+        if out.save {
+            self.console.save();
         }
         if out.leave {
             ctx.send_viewport_cmd_to(egui::ViewportId::ROOT, egui::ViewportCommand::Focus);

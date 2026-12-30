@@ -30,6 +30,16 @@ fn user_bindings_load_set_and_reset() {
         r.result
     };
     rmg_ui::tkshim::install(&m);
+    // the console's `history`: requests to the window, and Tcl's own
+    ok("cd ~; history; history save -commands {my log.txt}");
+    let asked = ok("::rmg::take_menureq");
+    assert!(
+        asked.starts_with("history list\u{1f}history save 1 0 "),
+        "{asked}"
+    );
+    assert!(asked.ends_with("/my log.txt"), "{asked}");
+    assert!(!m.eval("history save").expect("eval").ok());
+    ok("history add {set x 1}; history event 1");
     let default_a = ok("dict get [macro box list] a");
     assert_eq!(
         rmg_ui::keybind::load_user(&m),
