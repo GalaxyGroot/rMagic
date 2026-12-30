@@ -12,7 +12,7 @@ members = [
 default-members = ["crates/rmagic"]
 
 [workspace.package]
-version = "0.1.20"
+version = "0.2.1"
 edition = "2021"
 license = "MIT"
 rust-version = "1.85"
@@ -39,8 +39,9 @@ flate2 = "1"
 muda = { version = "0.22", default-features = false }
 # macOS (already used by muda): tool windows stay windows, not tabs; the keys in the menus
 objc2 = "0.6"
-objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "objc2-core-foundation", "NSAttributedString", "NSColor", "NSFont", "NSParagraphStyle", "NSResponder", "NSStringDrawing", "NSText", "NSWindow"] }
-objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSArray", "NSAttributedString", "NSDictionary", "NSGeometry", "NSRange", "NSString"] }
+objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "NSApplication", "NSEvent", "NSMenu", "NSMenuItem", "NSResponder", "NSWindow"] }
+objc2-foundation = { version = "0.3", default-features = false, features = ["std", "block2", "NSNotification", "NSOperation", "NSString"] }
+block2 = "0.6"
 
 [workspace.lints.clippy]
 unwrap_used = "deny"

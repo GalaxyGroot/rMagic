@@ -331,4 +331,4 @@ too; load it again after changing it. The file it replaces is kept as `keybindin
 - IHP Open PDK (`reference/IHP-Open-PDK-main`, test data only, not distributed): Apache-2.0.
 
 Third-party Rust crates are permissive only; `cargo xtask licences` checks every crate in
-`Cargo.lock`. Reviewed crates: `cc` (MIT OR Apache-2.0, build only); `eframe`/`egui` (MIT OR Apache-2.0, the GUI); `muda` (Apache-2.0 OR MIT, the macOS menu bar); `objc2`, `objc2-app-kit` (MIT, macOS window behaviour).
+`Cargo.lock`. Reviewed crates: `cc` (MIT OR Apache-2.0, build only); `eframe`/`egui` (MIT OR Apache-2.0, the GUI); `muda` (Apache-2.0 OR MIT, the macOS menu bar); `objc2`, `objc2-app-kit`, `objc2-foundation`, `block2` (MIT, macOS window behaviour and the keys in the menu bar).
