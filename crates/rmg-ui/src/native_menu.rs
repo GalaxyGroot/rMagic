@@ -9,7 +9,9 @@
 //! code (in the window used last, as Tk's wrapper menus act on their own window).
 //!
 //! Shortcuts: Magic's keys are plain keys typed in the layout window (its macros), so they
-//! stay with the window and are shown after the label; native accelerators are only Cmd+K (File ▸ Console) and the
+//! stay with the window: as native accelerators they would also be taken while typing in
+//! the console. They are only shown, grey and lined up on the right as in the in-window
+//! menus ([`macos::title`]). Native accelerators are only Cmd+K (File ▸ Console) and the
 //! application menu's Cmd+Q (Quit, with the unsaved-cells check) and Cmd+H.
 
 use crate::menus::{tree, unavailable, Entry, Menu, Node, Pick};
@@ -21,7 +23,7 @@ pub enum PlanItem {
     Command {
         /// label
         label: String,
-        /// the option's keys in the layout window, shown after the label (may be empty)
+        /// the option's keys in the layout window, shown on the right (may be empty)
         keys: String,
         /// enabled (false: not available, as greyed out in the egui menu)
         enabled: bool,
@@ -36,7 +38,7 @@ pub enum PlanItem {
         label: String,
         /// the text shown: the last part of the label in a submenu
         shown: String,
-        /// the option's keys in the layout window, shown after the label (may be empty)
+        /// the option's keys in the layout window, shown on the right (may be empty)
         keys: String,
         /// enabled
         enabled: bool,
@@ -47,13 +49,14 @@ pub enum PlanItem {
     Sub(String, Vec<PlanItem>),
 }
 
-/// An item's text: its label, and its keys if it has any.
-pub fn text(label: &str, keys: &str) -> String {
-    if keys.is_empty() {
-        label.to_string()
-    } else {
-        format!("{label}    ({keys})")
-    }
+/// Space between the longest label of a menu and its longest keys, in points.
+const GAP: f64 = 24.0;
+
+/// Where the keys of a menu end, from the `(label, keys)` widths of its items: all keys
+/// line up there on the right, clear of every label.
+pub fn keys_end(widths: &[(f64, f64)]) -> f64 {
+    let most = |f: fn(&(f64, f64)) -> f64| widths.iter().map(f).fold(0.0, f64::max);
+    (most(|w| w.0) + GAP + most(|w| w.1)).ceil()
 }
 
 /// The native plan of the menus: (title, items) per menu, in order; `keys` by option path.
@@ -105,11 +108,21 @@ fn nodes(
 #[cfg(target_os = "macos")]
 pub mod macos {
     //! The native menu bar itself (main thread only).
-    use super::{plan, text, PlanItem};
+    use super::{keys_end, plan, PlanItem};
     use crate::menus::{Menu, Pick};
     use muda::accelerator::{Accelerator, Code, Modifiers};
     use muda::{
         CheckMenuItem, Menu as MudaMenu, MenuEvent, MenuId, MenuItem, PredefinedMenuItem, Submenu,
+    };
+    use objc2::rc::Retained;
+    use objc2::AnyThread;
+    use objc2_app_kit::{
+        NSAttributedStringNSStringDrawing, NSColor, NSFont, NSFontAttributeName,
+        NSForegroundColorAttributeName, NSMutableParagraphStyle, NSParagraphStyleAttributeName,
+        NSTextAlignment, NSTextTab,
+    };
+    use objc2_foundation::{
+        NSArray, NSAttributedString, NSDictionary, NSMutableAttributedString, NSRange, NSString,
     };
     use std::collections::HashMap;
     use std::sync::mpsc;
@@ -139,6 +152,52 @@ pub mod macos {
         })
     }
 
+    /// An item's text: its label, then its keys in grey, ending `end` points from the left.
+    #[allow(unsafe_code)]
+    pub fn title(label: &str, keys: &str, end: f64) -> Retained<NSAttributedString> {
+        let name = NSString::from_str(label);
+        let all = NSString::from_str(&format!("{label}\t{keys}"));
+        let out = NSMutableAttributedString::from_nsstring(&all);
+        // SAFETY: the options dictionary is empty, so it has no value of a wrong type.
+        let tab = unsafe {
+            NSTextTab::initWithTextAlignment_location_options(
+                NSTextTab::alloc(),
+                NSTextAlignment::Right,
+                end,
+                &NSDictionary::new(),
+            )
+        };
+        let style = NSMutableParagraphStyle::new();
+        style.setTabStops(Some(&NSArray::from_retained_slice(&[tab])));
+        let whole = NSRange::new(0, all.length());
+        let grey = NSRange::new(name.length(), all.length() - name.length());
+        // SAFETY: each attribute gets the class AppKit defines for it (NSFont,
+        // NSParagraphStyle, NSColor), and both ranges are inside the text: `name` is its
+        // start, and lengths are in UTF-16 units as AppKit counts them. The names are
+        // constants of AppKit.
+        unsafe {
+            let font = NSFont::menuFontOfSize(0.0);
+            out.addAttribute_value_range(NSFontAttributeName, &font, whole);
+            out.addAttribute_value_range(NSParagraphStyleAttributeName, &style, whole);
+            // (the label has no colour, so AppKit picks it: dark mode, highlighted, ...)
+            let colour = NSColor::secondaryLabelColor();
+            out.addAttribute_value_range(NSForegroundColorAttributeName, &colour, grey);
+        }
+        Retained::into_super(out)
+    }
+
+    /// The width of `text` in the menu font.
+    #[allow(unsafe_code)]
+    fn width(text: &str) -> f64 {
+        let s = NSMutableAttributedString::from_nsstring(&NSString::from_str(text));
+        let whole = NSRange::new(0, s.length());
+        // SAFETY: the font attribute takes an NSFont; the range is the whole text.
+        unsafe {
+            s.addAttribute_value_range(NSFontAttributeName, &NSFont::menuFontOfSize(0.0), whole);
+        }
+        s.size().width
+    }
+
     /// Fills submenus, collecting what their items do.
     struct Build<'a> {
         acts: &'a mut HashMap<MenuId, Act>,
@@ -149,11 +208,21 @@ pub mod macos {
 
     impl Build<'_> {
         fn fill(&mut self, sub: &Submenu, items: Vec<PlanItem>) -> Result<(), muda::Error> {
+            let widths: Vec<(f64, f64)> = items
+                .iter()
+                .filter_map(|i| match i {
+                    PlanItem::Command { label, keys, .. } => Some((width(label), width(keys))),
+                    PlanItem::Check { shown, keys, .. } => Some((width(shown), width(keys))),
+                    PlanItem::Sub(title, _) => Some((width(title), 0.0)),
+                    PlanItem::Separator => None,
+                })
+                .collect();
+            let end = keys_end(&widths);
             for it in items {
                 match it {
                     PlanItem::Separator => sub.append(&PredefinedMenuItem::separator())?,
-                    PlanItem::Sub(title, items) => {
-                        let inner = Submenu::new(&title, true);
+                    PlanItem::Sub(name, items) => {
+                        let inner = Submenu::new(&name, true);
                         self.fill(&inner, items)?;
                         sub.append(&inner)?;
                     }
@@ -167,7 +236,10 @@ pub mod macos {
                         let acc = cmd_key
                             .and_then(code)
                             .map(|c| Accelerator::new(Modifiers::META, c));
-                        let item = MenuItem::new(text(&label, &keys), enabled, acc);
+                        let item = MenuItem::new(&label, enabled, acc);
+                        if !keys.is_empty() {
+                            item.set_attributed_title(Some(&title(&label, &keys, end)));
+                        }
                         sub.append(&item)?;
                         self.acts.insert(item.id().clone(), Act::Pick(pick));
                         *self.count += 1;
@@ -178,8 +250,11 @@ pub mod macos {
                         keys,
                         enabled,
                     } => {
-                        let t = text(&shown, &keys);
-                        let item = CheckMenuItem::new(t, enabled, (self.checked)(&label), None);
+                        let item =
+                            CheckMenuItem::new(&shown, enabled, (self.checked)(&label), None);
+                        if !keys.is_empty() {
+                            item.set_attributed_title(Some(&title(&shown, &keys, end)));
+                        }
                         sub.append(&item)?;
                         self.acts
                             .insert(item.id().clone(), Act::Check(label.clone()));
@@ -340,12 +415,19 @@ mod tests {
             PlanItem::Sub(t, l) if t == "Tutorials" && l.len() == 11)));
         let opts = &p[6].1;
         assert!(opts.iter().any(|i| matches!(i,
-            PlanItem::Check { label, keys, enabled: true, .. }
-                if text(label, keys) == "3D Display    (Shift+F9)")));
+            PlanItem::Check { shown, keys, enabled: true, .. }
+                if shown == "3D Display" && keys == "Shift+F9")));
         // nothing greyed out (Window ▸ New / Clone / Close were, after P5-7 made them work)
         assert!(p.iter().flat_map(|(_, i)| i).all(|i| match i {
             PlanItem::Command { enabled, .. } | PlanItem::Check { enabled, .. } => *enabled,
             PlanItem::Separator | PlanItem::Sub(..) => true,
         }));
+    }
+
+    #[test]
+    fn keys_line_up_clear_of_every_label() {
+        // the longest label and the longest keys are on different items
+        assert_eq!(keys_end(&[(50.0, 60.5), (120.0, 40.0), (90.0, 0.0)]), 205.0);
+        assert_eq!(keys_end(&[]), GAP);
     }
 }

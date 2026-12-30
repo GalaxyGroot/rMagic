@@ -12,7 +12,7 @@ members = [
 default-members = ["crates/rmagic"]
 
 [workspace.package]
-version = "0.1.19"
+version = "0.1.20"
 edition = "2021"
 license = "MIT"
 rust-version = "1.85"
@@ -37,9 +37,10 @@ png = "0.18"
 flate2 = "1"
 # the macOS menu bar (rmg-ui, macOS only; as in Rxcircuit)
 muda = { version = "0.22", default-features = false }
-# macOS window behaviour (already used by muda): tool windows stay windows, not tabs
+# macOS (already used by muda): tool windows stay windows, not tabs; the keys in the menus
 objc2 = "0.6"
-objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "NSResponder", "NSWindow"] }
+objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "objc2-core-foundation", "NSAttributedString", "NSColor", "NSFont", "NSParagraphStyle", "NSResponder", "NSStringDrawing", "NSText", "NSWindow"] }
+objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSArray", "NSAttributedString", "NSDictionary", "NSGeometry", "NSRange", "NSString"] }
 
 [workspace.lints.clippy]
 unwrap_used = "deny"

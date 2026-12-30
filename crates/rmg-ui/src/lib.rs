@@ -6,7 +6,8 @@
 //! [`rmg_driver::Frame`]. This UI thread uploads only the changed rectangle to the GPU
 //! texture and shows it. Resizing the window reframes Magic's window to the new size in
 //! physical pixels (sharp on HiDPI screens).
-#![forbid(unsafe_code)]
+// (allowed only for the texts of the macOS menu, in `native_menu::macos`)
+#![deny(unsafe_code)]
 
 mod boxstyle;
 mod console;
