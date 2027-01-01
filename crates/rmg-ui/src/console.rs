@@ -240,15 +240,18 @@ impl Console {
         }
     }
 
-    /// Move Magic's collected output into the log.
-    pub fn collect(&mut self, magic: &Magic) {
-        for (s, t) in magic.take_output() {
+    /// Move Magic's collected output into the log; false if there was none.
+    pub fn collect(&mut self, magic: &Magic) -> bool {
+        let output = magic.take_output();
+        let any = !output.is_empty();
+        for (s, t) in output {
             if s == Stream::Err {
                 self.push(Kind::Err, &t);
             } else {
                 self.printed(&t);
             }
         }
+        any
     }
 
     /// An interactive macro: show the console, put `text` on the command line, focus it.

@@ -23,9 +23,77 @@ static char rcsid[] __attribute__ ((unused)) = "$Header: /usr/cvsroot/magic-8.0/
 
 Stack *DRCstack = (Stack *)NULL;
 
+/* Tiles visited by the current search.  An entry belongs to the search if
+ * its number is that of the search, so starting a search empties the table.
+ * (Marks in the tiles themselves would have to be reset in the whole plane
+ * first, because other commands leave their own there.)
+ */
+typedef struct
+{
+    Tile	*v_tile;
+    dlong	 v_search;
+} DRCVisit;
+
+static DRCVisit *drcVisits = (DRCVisit *)NULL;
+static size_t drcVisitSize = 0;		/* A power of two */
+static size_t drcVisitCount = 0;
+static dlong drcVisitSearch = 0;
+
+#define VISITSLOT(tp, size) \
+    ((((size_t)(tp) >> 4) * (size_t)2654435761U) & ((size) - 1))
+
+/*
+ *-------------------------------------------------------------------------
+ *
+ * drcFirstVisit --- enters a tile in the table of visited tiles.
+ *
+ * Results: TRUE if the current search had not visited the tile yet.
+ *
+ * Side Effects: the table grows to stay at most half full.
+ *
+ *-------------------------------------------------------------------------
+ */
+
+static bool
+drcFirstVisit(tile)
+    Tile *tile;
+{
+    size_t i, k;
+
+    if (2 * drcVisitCount >= drcVisitSize)
+    {
+	size_t size = (drcVisitSize == 0) ? 256 : 2 * drcVisitSize;
+	DRCVisit *visits = (DRCVisit *)mallocMagic(size * sizeof(DRCVisit));
+
+	for (i = 0; i < size; i++) visits[i].v_search = 0;
+	for (i = 0; i < drcVisitSize; i++)
+	{
+	    if (drcVisits[i].v_search != drcVisitSearch) continue;
+	    k = VISITSLOT(drcVisits[i].v_tile, size);
+	    while (visits[k].v_search != 0) k = (k + 1) & (size - 1);
+	    visits[k] = drcVisits[i];
+	}
+	if (drcVisits != (DRCVisit *)NULL) freeMagic((char *)drcVisits);
+	drcVisits = visits;
+	drcVisitSize = size;
+    }
+
+    k = VISITSLOT(tile, drcVisitSize);
+    while (drcVisits[k].v_search == drcVisitSearch)
+    {
+	if (drcVisits[k].v_tile == tile) return FALSE;
+	k = (k + 1) & (drcVisitSize - 1);
+    }
+    drcVisits[k].v_tile = tile;
+    drcVisits[k].v_search = drcVisitSearch;
+    drcVisitCount++;
+    return TRUE;
+}
+
+#define NEWSEARCH() (drcVisitSearch++, drcVisitCount = 0)
+
 #define PUSHTILE(tp) \
-    if (TiGetClient(tp) == DRC_UNPROCESSED) { \
-        TiSetClientINT(tp, DRC_PENDING); \
+    if (drcFirstVisit(tp)) { \
         STACKPUSH((ClientData) (tp), DRCstack); \
     }
 
@@ -147,14 +215,13 @@ drcCheckArea(starttile,arg,cptr)
 	DRCstack = StackNew(64);
 
     /* Mark this tile as pending and push it */
+    NEWSEARCH();
     PUSHTILE(starttile);
 
     while (!StackEmpty(DRCstack))
     {
 	tile = (Tile *) STACKPOP(DRCstack);
-	if (TiGetClientINT(tile) != DRC_PENDING) continue;
 	area += (long)(RIGHT(tile)-LEFT(tile))*(TOP(tile)-BOTTOM(tile));
-	TiSetClientINT(tile, DRC_PROCESSED);
 	/* are we at the clip boundary? If so, skip to the end */
 	if (RIGHT(tile) == cliprect->r_xtop ||
 	    LEFT(tile) == cliprect->r_xbot ||
@@ -194,47 +261,6 @@ drcCheckArea(starttile,arg,cptr)
 
 forgetit:
      while (!StackEmpty(DRCstack)) tile = (Tile *) STACKPOP(DRCstack);
-
-     /* reset the tiles */
-     TiSetClient(starttile, DRC_UNPROCESSED);
-     STACKPUSH(starttile, DRCstack);
-     while (!StackEmpty(DRCstack))
-     {
-	tile = (Tile *) STACKPOP(DRCstack);
-
-	/* Top */
-	for (tp = RT(tile); RIGHT(tp) > LEFT(tile); tp = BL(tp))
-	    if (TiGetClient(tp) != DRC_UNPROCESSED)
-	    {
-		TiSetClient(tp, DRC_UNPROCESSED);
-		STACKPUSH(tp,DRCstack);
-	    }
-
-	/* Left */
-	for (tp = BL(tile); BOTTOM(tp) < TOP(tile); tp = RT(tp))
-	    if (TiGetClient(tp) != DRC_UNPROCESSED)
-	    {
-		TiSetClient(tp, DRC_UNPROCESSED);
-		STACKPUSH(tp,DRCstack);
-	    }
-
-	/* Bottom */
-	for (tp = LB(tile); LEFT(tp) < RIGHT(tile); tp = TR(tp))
-	    if (TiGetClient(tp) != DRC_UNPROCESSED)
-	    {
-		TiSetClient(tp, DRC_UNPROCESSED);
-		STACKPUSH(tp,DRCstack);
-	    }
-
-	/* Right */
-	for (tp = TR(tile); TOP(tp) > BOTTOM(tile); tp = LB(tp))
-	    if (TiGetClient(tp) != DRC_UNPROCESSED)
-	    {
-		TiSetClient(tp, DRC_UNPROCESSED);
-		STACKPUSH(tp,DRCstack);
-	    }
-
-     }
 }
 
 
@@ -279,14 +305,13 @@ drcCheckMaxwidth(starttile,arg,cptr,both)
 
     /* Mark this tile as pending and push it */
 
+    NEWSEARCH();
     PUSHTILE(starttile);
     TiToRect(starttile,&boundrect);
 
     while (!StackEmpty(DRCstack))
     {
 	tile = (Tile *) STACKPOP(DRCstack);
-	if (TiGetClientINT(tile) != DRC_PENDING) continue;
-	TiSetClientINT(tile, DRC_PROCESSED);
 
 	if (boundrect.r_xbot > LEFT(tile)) boundrect.r_xbot = LEFT(tile);
 	if (boundrect.r_xtop < RIGHT(tile)) boundrect.r_xtop = RIGHT(tile);
@@ -335,46 +360,6 @@ drcCheckMaxwidth(starttile,arg,cptr,both)
 
     }
 
-    /* reset the tiles */
-    TiSetClient(starttile, DRC_UNPROCESSED);
-    STACKPUSH(starttile, DRCstack);
-    while (!StackEmpty(DRCstack))
-    {
-	tile = (Tile *) STACKPOP(DRCstack);
-
-	/* Top */
-	for (tp = RT(tile); RIGHT(tp) > LEFT(tile); tp = BL(tp))
-	    if (TiGetClient(tp) != DRC_UNPROCESSED)
-	    {
-		TiSetClient(tp, DRC_UNPROCESSED);
-		STACKPUSH(tp,DRCstack);
-	    }
-
-	/* Left */
-	for (tp = BL(tile); BOTTOM(tp) < TOP(tile); tp = RT(tp))
-	    if (TiGetClient(tp) != DRC_UNPROCESSED)
-	    {
-		TiSetClient(tp, DRC_UNPROCESSED);
-		STACKPUSH(tp,DRCstack);
-	    }
-
-	/* Bottom */
-	for (tp = LB(tile); LEFT(tp) < RIGHT(tile); tp = TR(tp))
-	    if (TiGetClient(tp) != DRC_UNPROCESSED)
-	    {
-		TiSetClient(tp, DRC_UNPROCESSED);
-		STACKPUSH(tp,DRCstack);
-	    }
-
-	/* Right */
-	for (tp = TR(tile); TOP(tp) > BOTTOM(tile); tp = LB(tp))
-	    if (TiGetClient(tp) != DRC_UNPROCESSED)
-	    {
-		 TiSetClient(tp, DRC_UNPROCESSED);
-		 STACKPUSH(tp,DRCstack);
-	    }
-
-    }
     return retval;
 }
 

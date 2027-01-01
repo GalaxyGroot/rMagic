@@ -173,6 +173,7 @@ pub fn run(args: &[String], mcp_serve: Option<u16>) -> Result<(), String> {
         cursor_text: None,
         last_input: None,
         status_dirty: true,
+        pace: Pace::default(),
         canvas: None,
         menus: menus::load(),
         checks: HashMap::from([
@@ -366,6 +367,8 @@ struct App {
     last_input: Option<(i32, (i32, i32))>,
     /// read the status bar again next frame (after input)
     status_dirty: bool,
+    /// when to draw the next frame
+    pace: Pace,
     /// RMG_UI_EVENTS: an input replay script running (GUI checks)
     replay: Option<replay::Runner>,
     /// the main layout canvas: window id, rectangle (points), size in pixels
@@ -386,22 +389,21 @@ struct App {
 }
 
 impl App {
-    /// Upload what changed in window `v` to its texture.
-    fn upload(frames: &Frames, ctx: &egui::Context, v: &mut View) {
+    /// Upload what changed in window `v` to its texture; false if nothing did.
+    fn upload(frames: &Frames, ctx: &egui::Context, v: &mut View) -> bool {
         let Ok(mut frames) = frames.lock() else {
-            return;
+            return false;
         };
         let Some(f) = frames.get_mut(&v.wid) else {
-            return;
+            return false;
         };
         v.tool_box = f.tool_box;
         let Some((x0, y0, x1, y1)) = f.dirty.take() else {
-            return;
+            return false;
         };
         if f.w == 0 || f.h == 0 {
-            return;
+            return false;
         }
-        let full = egui::ColorImage::from_rgb([f.w, f.h], &f.rgb);
         match &mut v.tex {
             Some(t) if t.resolution() == [f.w, f.h] => {
                 let (w, h) = (x1 - x0 + 1, y1 - y0 + 1);
@@ -418,11 +420,12 @@ impl App {
             _ => {
                 v.tex = Some(ctx.load_texture(
                     format!("magic-window-{}", v.wid),
-                    full,
+                    egui::ColorImage::from_rgb([f.w, f.h], &f.rgb),
                     egui::TextureOptions::NEAREST,
                 ))
             }
         }
+        true
     }
 }
 
@@ -1084,7 +1087,9 @@ impl App {
     fn console_window(&mut self, ctx: &egui::Context) {
         if !self.console.show {
             // keep the log current while hidden
-            self.console.collect(&self.magic);
+            if self.console.collect(&self.magic) {
+                self.pace.busy();
+            }
             return;
         }
         let id = egui::ViewportId::from_hash_of("rmg-console");
@@ -2297,6 +2302,63 @@ impl App {
     }
 }
 
+/// How often the window looks for changes that come from Magic (scripts, MCP, background
+/// DRC): 60 times a second while anything happens, 10 times after a second of rest.
+struct Pace {
+    /// when the last frame was drawn and how long after it the next was asked for
+    last: std::time::Instant,
+    delay: std::time::Duration,
+    /// the last sign of life
+    busy: std::time::Instant,
+    /// the last look at titles and menus
+    look: Option<std::time::Instant>,
+}
+
+impl Default for Pace {
+    fn default() -> Self {
+        let now = std::time::Instant::now();
+        Pace {
+            last: now,
+            delay: Self::FAST,
+            busy: now,
+            look: None,
+        }
+    }
+}
+
+impl Pace {
+    const FAST: std::time::Duration = std::time::Duration::from_millis(16);
+    const SLOW: std::time::Duration = std::time::Duration::from_millis(100);
+
+    fn busy(&mut self) {
+        self.busy = std::time::Instant::now();
+    }
+
+    /// A frame starts: true twice a second, to look at titles and menus. A frame before
+    /// its time was asked for by input in one of the windows.
+    fn start(&mut self) -> bool {
+        let now = std::time::Instant::now();
+        if now - self.last + std::time::Duration::from_millis(4) < self.delay {
+            self.busy = now;
+        }
+        self.last = now;
+        let look = self
+            .look
+            .is_none_or(|t| now - t >= std::time::Duration::from_millis(480));
+        if look {
+            self.look = Some(now);
+        }
+        look
+    }
+
+    /// How long to wait for the next frame.
+    fn next(&mut self) -> std::time::Duration {
+        let rest = self.busy.elapsed() >= std::time::Duration::from_secs(1);
+        self.delay = if rest { Self::SLOW } else { Self::FAST };
+        self.delay
+    }
+}
+
 /// Tool windows being fitted to their contents: frames done per window id, and the
 /// windows shown this frame (a window not shown is fitted again when it reopens).
 #[derive(Default)]
@@ -2767,7 +2829,9 @@ impl App {
                         let _ = self.magic.eval("view");
                     }
                 }
-                Self::upload(&self.frames, &ctx, v);
+                if Self::upload(&self.frames, &ctx, v) {
+                    self.pace.busy();
+                }
                 let (rect, resp) = ui.allocate_exact_size(avail, egui::Sense::click_and_drag());
                 if v.is_layout() && ctx.viewport_id() == egui::ViewportId::ROOT {
                     self.canvas = Some((wid, rect, pw, ph));
@@ -2960,7 +3024,8 @@ impl eframe::App for App {
         if ctx.input_mut(|i| i.consume_key(egui::Modifiers::COMMAND, egui::Key::K)) {
             self.menu_pick(&ctx, menus::Pick::Action("window:console".into()));
         }
-        if ctx.cumulative_frame_nr() % 30 == 0 {
+        let look = self.pace.start();
+        if look {
             self.user_menus(&ctx);
         }
         #[cfg(target_os = "macos")]
@@ -3050,10 +3115,7 @@ impl eframe::App for App {
                 }
             }
         }
-        if self.main.title.is_empty()
-            || ctx.cumulative_frame_nr() % 30 == 0
-            || std::mem::take(&mut self.status_dirty)
-        {
+        if self.main.title.is_empty() || look || std::mem::take(&mut self.status_dirty) {
             self.update_titles();
             self.follow_tech(&ctx);
             self.update_menu_keys(&ctx);
@@ -3061,6 +3123,10 @@ impl eframe::App for App {
         self.fitted.end_frame();
         self.screenshot(&ctx);
         self.replay_frame(&ctx);
-        ctx.request_repaint_after(std::time::Duration::from_millis(16));
+        // (screenshots and replays count frames)
+        if self.drc.0 == "busy" || self.shot.is_some() || self.replay.is_some() {
+            self.pace.busy();
+        }
+        ctx.request_repaint_after(self.pace.next());
     }
 }

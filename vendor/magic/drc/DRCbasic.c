@@ -615,7 +615,11 @@ DRCBasicCheck (celldef, checkRect, clipRect, function, cdata)
     for (planeNum = PL_TECHDEPBASE; planeNum < DBNumPlanes; planeNum++)
     {
         arg.dCD_plane = planeNum;
-	DBResetTilePlane(celldef->cd_planes[planeNum], DRC_UNPROCESSED);
+	/* The yank buffer was painted with marks;  real cells can be
+	 * very large, and the checks do not look at marks in tiles.
+	 */
+	if (celldef == DRCdef)
+	    DBResetTilePlane(celldef->cd_planes[planeNum], DRC_UNPROCESSED);
         (void) DBSrPaintArea ((Tile *) NULL, celldef->cd_planes[planeNum],
 		checkRect, &DBAllTypeBits, drcTile, (ClientData) &arg);
 
