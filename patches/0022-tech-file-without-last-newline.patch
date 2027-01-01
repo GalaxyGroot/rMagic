@@ -1,0 +1,32 @@
+Patch: 0022-tech-file-without-last-newline
+Why: techGetTokens() looked for the newline of each line without stopping at the end of the
+  string. When the last line of a technology file has no newline, or a line is longer than the
+  buffer, it went on through the stack and wrote a 0 over the first byte 10 it found there:
+  Magic crashed now and then while starting. Long lines are reported as meant.
+Affects: reading technology files (same result for files that end with a newline)
+Test: crates/rmg-core/tests/drc_area.rs (its technology file has no last newline)
+Upstreamable: yes
+
+--- a/utils/tech.c	2027-01-01 12:00:00
++++ b/utils/tech.c	2027-01-01 12:00:00
+@@ -1023,7 +1023,10 @@ start:
+ 	getp = get;
+ 	while(isspace(*getp)) getp++;
+ 	if (*getp == '#') continue;
+-	for (put = get; *put != '\n'; put++) currspace -= 1;
++	/* The last line of a file may have no newline, nor has one that	*/
++	/* fills the buffer.						*/
++	for (put = get; *put != '\n' && *put != '\0'; put++) currspace -= 1;
++	if (*put == '\0' && !feof(file)) TechError("long line truncated\n");
+ 	if (put != get)
+ 	{
+ 	    put--;
+@@ -1038,8 +1041,6 @@ start:
+ 	*put= '\0';
+ 	break;
+     }
+-    if (currspace == 0) TechError("long line truncated\n");
+-
+     get = put = line;
+ 
+     while (*get != '\0')

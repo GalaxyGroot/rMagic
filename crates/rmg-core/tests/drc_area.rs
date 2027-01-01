@@ -20,6 +20,7 @@ fn area_and_width_rules_follow_touching_tiles() {
     );
     let dir = std::env::temp_dir().join(format!("rmg-drc-area-{}", std::process::id()));
     std::fs::create_dir_all(&dir).expect("dir");
+    // no newline after the last line: Magic read on past it and could crash (patches/0022)
     std::fs::write(dir.join("rules.tech"), lines.join("\n")).expect("tech");
     let at = dir.to_string_lossy().replace('\\', "/");
 

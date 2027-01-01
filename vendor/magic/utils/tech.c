@@ -1023,7 +1023,10 @@ start:
 	getp = get;
 	while(isspace(*getp)) getp++;
 	if (*getp == '#') continue;
-	for (put = get; *put != '\n'; put++) currspace -= 1;
+	/* The last line of a file may have no newline, nor has one that	*/
+	/* fills the buffer.						*/
+	for (put = get; *put != '\n' && *put != '\0'; put++) currspace -= 1;
+	if (*put == '\0' && !feof(file)) TechError("long line truncated\n");
 	if (put != get)
 	{
 	    put--;
@@ -1038,8 +1041,6 @@ start:
 	*put= '\0';
 	break;
     }
-    if (currspace == 0) TechError("long line truncated\n");
-
     get = put = line;
 
     while (*get != '\0')
