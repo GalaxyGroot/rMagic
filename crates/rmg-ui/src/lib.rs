@@ -14,6 +14,7 @@ mod console;
 mod dialogs;
 mod export;
 mod filedialog;
+mod form;
 pub mod gds;
 mod gdsfile;
 mod gdslog;
@@ -135,6 +136,7 @@ pub fn run(args: &[String], mcp_serve: Option<u16>) -> Result<(), String> {
         motion_wins: Vec::new(),
         fitted: Fitting::default(),
         gencell: gencell::Gencell::default(),
+        form: form::Form::default(),
         maze: toolwins::Maze::default(),
         techbuilder: toolwins::TechBuilder::default(),
         keybind: keybind::KeyBindings::default(),
@@ -302,6 +304,8 @@ struct App {
     fitted: Fitting,
     /// the toolkit's device parameter dialog (P6-2)
     gencell: gencell::Gencell,
+    /// the settings of a layout tool (runtime/magic/scripts)
+    form: form::Form,
     /// the maze router helper (mazeroute.tcl, P6-3)
     maze: toolwins::Maze,
     /// the technology builder prototype (techbuilder.tcl, P6-3)
@@ -1309,6 +1313,26 @@ impl App {
         }
     }
 
+    /// The settings window of a layout tool, opened from the Tools menu.
+    fn form_window(&mut self, ctx: &egui::Context) {
+        self.form.pick_path();
+        self.form.poll(&self.magic);
+        if !self.form.open() {
+            return;
+        }
+        let mut cmds = Vec::new();
+        let (id, title) = (self.form.id(), self.form.title().to_string());
+        let f = &mut self.form;
+        if show_window(ctx, &id, &title, Fit::Content, &mut self.fitted, |ui| {
+            cmds = f.ui(ui);
+        }) {
+            cmds.push("layout::form_close".into());
+        }
+        for c in cmds {
+            self.run_tcl(&c);
+        }
+    }
+
     /// The maze router helper and its parameters, and the technology builder (P6-3).
     fn tool_windows(&mut self, ctx: &egui::Context) {
         self.maze.poll(&self.magic);
@@ -1954,6 +1978,8 @@ impl App {
                     String::new()
                 }
             }
+            // the settings window of a layout tool: its title and message
+            "form" => self.form.state(),
             other => format!("unknown ui query {other:?}"),
         }
     }
@@ -2176,6 +2202,11 @@ impl App {
                         "keybind-capture" => self.keybind.start_capture(),
                         "box-style" => self.box_window.choose(&mut self.box_style, arg),
                         "export" => self.export.choose(arg),
+                        "form" => {
+                            if let Some(cmd) = self.form.choose(arg) {
+                                self.run_tcl(&cmd);
+                            }
+                        }
                         // write the file, as Save in the file window does
                         "export-to" => {
                             let (m, wid) = (self.magic.handle(), self.active);
@@ -3042,6 +3073,7 @@ impl eframe::App for App {
         self.console_window(&ctx);
         self.manager_windows(&ctx);
         self.gencell_window(&ctx);
+        self.form_window(&ctx);
         self.tool_windows(&ctx);
         self.keybind_window(&ctx);
         self.boxstyle_window(&ctx);

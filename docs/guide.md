@@ -244,6 +244,164 @@ your changes. Click an error, or press Next and Previous, to zoom to it with the
 area of a width error is the space that the shape lacks, so it lies beside the shape. A shape that
 is too narrow both ways counts as two errors.
 
+## Layout tools
+
+Tcl scripts that draw for you, as SKILL scripts do in Virtuoso. Turn them on with a line in your
+`.magicrc`, in your home folder or your project's folder:
+
+```tcl
+source $CAD_ROOT/magic/scripts/load.tcl
+```
+
+They are then in the Tools menu, and can be typed in the console:
+
+| Command | What it does |
+|---|---|
+| `layout::viafill` | fills the overlap of two layers inside the box with their contact |
+| `layout::guardring -layer psubstratepdiff` | draws a guard ring around the selection, or around the box |
+| `layout::stack -from metal1 -to metal2` | draws a path on several layers with contacts along it, in the box or along `-points` |
+| `layout::wires -layer metal1` | fills the box with parallel wires, or draws a bus with bends along `-points` |
+| `layout::arrange` | spaces the selected cells evenly, or aligns them: `-align bottom -space 10` |
+| `layout::measure` | rulers and the size of the selection or the box |
+| `layout::show metal1`, `layout::show` | shows only these layers; all layers again |
+| `layout::editmode` | makes the cell read-only, or allows changes again |
+| `layout::gds_read folder`, `layout::gds_write folder` | reads all GDS files of a folder; writes one file for each top cell |
+| `layout::schematic -netlist file` | starts a layout from a SPICE netlist, or updates it: see below |
+| `layout::missing_wires`, `layout::hide_missing` | draws a line for each wire that is missing; takes the lines away |
+| `layout::record_start`, `layout::record_save -name my_cell` | records what you draw and makes a tool of it |
+| `layout::undo` | takes back the whole last tool (`u` takes back one drawing step). If you did something since, even a click: `layout::undo -all` |
+| `layout::help`, `layout::help viafill` | lists the tools, or explains the options of one |
+
+- Sizes come from the technology file. If it has no rule for something, the tool says which option to
+  give. Numbers are in Magic's internal units.
+- The guard ring, the wires and the stacked path use the layers of the last time when you choose them in
+  the menu: type them once in the console. The guard ring draws
+  nothing if layout is in the way, and no well. With IHP SG13G2 also give it `-width`, because Magic can't
+  tell scripts the contact's width there.
+- Each tool says how many kinds of design-rule errors are where it drew.
+- The tools clear the selection.
+- A menu entry with `...` opens a window with the tool's settings. An empty field shows what is used
+  instead. Apply draws and keeps the window open, OK closes it. Lengths can be typed in microns: `0.5um`.
+
+### From a schematic to a layout
+
+This needs a PDK with device generators, such as sky130: start rMagic with the PDK's `.magicrc`
+([PDKs](#pdks)).
+
+1. In Rxcircuit, choose File > Load PDK Symbols, draw the circuit with sky130's symbols, and write the
+   SPICE netlist (Netlist > Write SPICE netlist). Any other ngspice netlist works too.
+2. In rMagic, choose Tools > Schematic to Layout... and the netlist. The PDK draws each transistor,
+   resistor, capacitor and diode in the size of the netlist: PMOS above, NMOS below, the others to the
+   right, devices that share nets next to each other. Circuits inside the circuit get a cell of their own.
+   Standard cells are placed if Magic finds them.
+3. Move the devices as you like and draw the wires. A line shows each wire that is missing. Choose
+   Tools > Show Missing Wires to update the lines; it also lists nets that are joined by mistake. To see a
+   line's net, put the box on it and type `feedback why`.
+4. Save the cells. Nothing is saved for you.
+
+After a change in the schematic, write the netlist again and choose Schematic to Layout... again. New devices
+are added below, devices with another size are replaced where they are, and the rest stays as you
+placed it, also with settings you changed in the PDK's own window. Devices that are no longer in the
+netlist are listed, not deleted. The names must stay the same: renumbering the components in the
+schematic gives each name to another device.
+
+- In a netlist without sky130's names, `nmos` and `pmos` are taken as its 1.8 V transistors. Ideal resistors
+  and capacitors (`R1 a b 10k`) are not placed: use those of the PDK.
+- Sources and the analysis are left out, so a test circuit that includes the drawing works as well.
+- Some devices break a rule on their own, such as the smallest metal area of a gate's contact, until a
+  wire reaches them. These errors are named apart.
+- Undo takes back the changes in the top cell.
+
+### Record a layout tool
+
+1. Draw a box. The recording counts from its lower left corner.
+2. Choose Tools > Start Recording, and draw as always: mouse, keys, menus, commands or layout tools.
+3. Choose Tools > Save Recording... and give it a name.
+
+It is then in the Tools menu, now and after every start, and draws the same at the lower left corner of
+the box. The script is in `.rmagic/scripts` of your home folder: open it in an editor to change numbers.
+If you use undo while recording, the wrong step and the undo are both in the script; it still draws the
+right thing. What depends on the layout that was there (such as selecting something and moving it) needs
+the same layout there when you run it. Places in Magic's wire tool, cells and labels are recorded too.
+
+### Write your own layout tool
+
+Write one file for each tool and put it in the folder `.rmagic/scripts` of your home folder (on Windows
+`C:\Users\<you>\.rmagic\scripts`). Its `.tcl` files are loaded with the tools above, and an update of rMagic
+leaves them alone. For another folder, such as one you share with others, add a line to your `.magicrc`
+after the one above (on Windows too, write `/`):
+
+```tcl
+layout::load D:/team/scripts
+```
+
+Send the file to share the tool. A script can do everything you can do on your computer, so only load
+scripts from people you trust.
+
+A complete tool:
+
+```tcl
+# stripes.tcl
+namespace eval mytools {}
+
+layout::tool mytools::stripes -menu "Stripes" -form {
+   {-layer "Layer" layer metal1}
+   {-count "Number of stripes" number 4}
+} -help {
+   Draw stripes of a layer in the box, as narrow and as close as the design rules allow.
+   mytools::stripes ?-layer name? ?-count n?
+}
+
+proc mytools::stripes {args} {
+   set o [layout::options stripes {-layer metal1 -count 4} $args]
+   set layer [dict get $o -layer]
+   set count [layout::distance stripes -count [dict get $o -count]]
+   set width [layout::width $layer]
+   set space [layout::spacing $layer]
+   lassign [layout::box] x1 y1 x2 y2
+   layout::run stripes {
+      for {set i 0} {$i < $count} {incr i} {
+         set x [expr {$x1 + $i * ($width + $space)}]
+         layout::paint $layer $x $y1 [expr {$x + $width}] $y2
+      }
+      set area [list $x1 $y1 [expr {$x + $width}] $y2]
+      set errors [layout::report $area]
+   }
+   return "$count stripes of $layer, $width wide, $space apart; $errors"
+}
+```
+
+`-form` gives the tool a settings window; leave it out and the menu entry runs the tool at once. Each field
+is `{option label kind hint choices}`. The kinds are `layer`, `number`, `text`, `file`, `folder`, `choice` (with the
+list of choices) and `yesno` (the hint is its value at the start).
+
+Use a name of your own before `::`, as `mytools` here: if two scripts define the same command, the last
+one loaded wins. To try a change, run `layout::load` or `source` again; no restart is needed.
+
+| Command | Answer |
+|---|---|
+| `layout::width layer`, `layout::spacing a ?b?` | the design rule; an error if there is none |
+| `layout::margin contact layer` | how far the layer must reach past the contact, 0 if no rule asks for it |
+| `layout::contact_between a b`, `layout::contact_list` | the contact that joins two layers; all of them |
+| `layout::box`, `layout::selection_box`, `layout::selection_layers` | the box; the area and layers of the selection |
+| `layout::layers_between a b` | the layers and contacts that lead from one layer to another |
+| `layout::path_offset points n`, `layout::path_boxes points width` | a path beside a path; the rectangles of a path |
+| `layout::overlap_missing cuts before after` | how much overlap contacts need at their ends, from the errors before and after |
+| `layout::options name defaults args` | the options as a dictionary, with a message for a wrong one |
+| `layout::run name { ... }` | draws as one tool: one undo, and nothing is left if it fails |
+
+Only inside `layout::run`:
+
+| Command | What it does |
+|---|---|
+| `layout::paint layer x1 y1 x2 y2` | paints a rectangle |
+| `layout::ring layer box gap width` | paints a ring around a box |
+| `layout::paint_clear layers areas { ... } ?-join?` | runs the drawing commands, and fails if they would harm layout in these areas; with `-join` the same layers may be there |
+| `layout::report box`, `layout::errors box` | the design-rule errors there, in words or as a list |
+
+All of Magic's commands work too. The files in `magic/scripts/tools` are further examples. The tools
+also run in standard Magic 8.3.717: copy the `scripts` folder and give its path to `source`.
+
 ## Simulation with rSVsim
 
 [rSVsim](https://github.com/GalaxyGroot/rSVsim) is a separate program that runs ngspice and shows
