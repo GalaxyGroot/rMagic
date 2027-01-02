@@ -60,7 +60,14 @@ pub fn drc(magic: &Magic, wid: i32, (state, known): (&str, u32)) -> (String, Str
     let found = if state == "idle" && known == 0 {
         Some(Vec::new())
     } else {
-        magic.run(move || rmg_sys::drc::errors(wid)).ok().flatten()
+        let all = move || {
+            let mut all = Vec::new();
+            for piece in 0..rmg_sys::drc::pieces(wid)? {
+                all.extend(rmg_sys::drc::errors(wid, piece)?);
+            }
+            Some(all)
+        };
+        magic.run(all).ok().flatten()
     };
     let Some(found) = found else {
         return ("not known".into(), String::new());

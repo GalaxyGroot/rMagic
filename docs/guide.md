@@ -244,6 +244,19 @@ your changes. Click an error, or press Next and Previous, to zoom to it with the
 area of a width error is the space that the shape lacks, so it lies beside the shape. A shape that
 is too narrow both ways counts as two errors.
 
+Right-click an error for more:
+
+- **Zoom In** and **Show Surroundings** show it from close by, or with the layout around it.
+- **Explain** says what the rule means, the value it asks for and what usually helps. The text comes
+  from the words of the rule in the technology file, so it is a hint: the process's manual decides.
+- **Copy** copies the rule and the position.
+- **Ignore This Error** and **Ignore This Rule** take errors off the list until rMagic is closed.
+  They stay errors: the layout is still marked and the light still counts them. An error that
+  changes its place or size is listed again. "Show ignored" lists them too, and the same menu takes
+  them back.
+
+A large cell's list is read in steps, and you can go on working meanwhile.
+
 ## Layout tools
 
 Tcl scripts that draw for you, as SKILL scripts do in Virtuoso. Turn them on with a line in your

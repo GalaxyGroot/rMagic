@@ -815,10 +815,11 @@ pub mod driver {
 
 /// The design rule errors of a layout (rmg_driver.c). Magic thread only.
 pub mod drc {
-    use std::ffi::{c_char, c_int, c_void};
+    use std::ffi::{c_char, c_int, c_long, c_void};
     type Callback = extern "C" fn(*mut c_void, *const c_char, c_int, c_int, c_int, c_int);
     extern "C" {
-        fn rmg_drc_errors(wid: c_int, cb: Callback, ud: *mut c_void) -> c_int;
+        fn rmg_drc_pieces(wid: c_int) -> c_long;
+        fn rmg_drc_errors(wid: c_int, piece: c_long, cb: Callback, ud: *mut c_void) -> c_int;
     }
 
     /// An error: the rule, and the area (left, bottom, right, top) in internal units.
@@ -848,12 +849,21 @@ pub mod drc {
         });
     }
 
-    /// Every design rule error of the cell in layout window `wid`, as `drc listall why`
-    /// finds them (None: no such window). Changes neither the box nor the selection.
-    pub fn errors(wid: i32) -> Option<Vec<Error>> {
+    /// In how many pieces [`errors`] reads the cell in layout window `wid` (None: no such
+    /// window). Each takes a short time.
+    pub fn pieces(wid: i32) -> Option<usize> {
+        // SAFETY: only reads Magic's window and cell records; Magic thread only.
+        usize::try_from(unsafe { rmg_drc_pieces(wid) }).ok()
+    }
+
+    /// The design rule errors in piece `piece` of the cell in layout window `wid`, as
+    /// `drc listall why` finds them (None: no such window). Changes neither the box nor the
+    /// selection.
+    pub fn errors(wid: i32, piece: usize) -> Option<Vec<Error>> {
+        let piece = c_long::try_from(piece).ok()?;
         let mut v: Vec<Error> = Vec::new();
         // SAFETY: `collect` only pushes into `v`, which outlives the call.
-        let n = unsafe { rmg_drc_errors(wid, collect, (&mut v as *mut Vec<Error>).cast()) };
+        let n = unsafe { rmg_drc_errors(wid, piece, collect, (&mut v as *mut Vec<Error>).cast()) };
         (n >= 0).then_some(v)
     }
 }

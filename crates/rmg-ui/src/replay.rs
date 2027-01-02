@@ -26,6 +26,7 @@
 //! | `ui gds-write WHAT` / `ui gds-read WHAT` | the GDS windows: `file PATH`, `cell NAME`, `rename`, ...; `go` writes or reads |
 //! | `ui form OPTION=VALUE` / `ui form apply\|ok\|undo\|close` | the settings window of a layout tool |
 //! | `ui drc-next` / `ui drc-previous` | DRC Manager: Next, Previous |
+//! | `ui drc-explain` / `ui drc-ignore` | DRC Manager: explain, or ignore, the error shown |
 //! | `ui find WORDS` | Find Command: type WORDS |
 //! | `ui tech NAME` / `ui tech-yes NAME` | Tech Manager: choose NAME (and confirm); `ui tech-open`: Open technology file |
 //! | `expect NAME ui:Q == VALUE` | the app's own state: `console`, `console-shown`, `cellmgr`, `windows`, `dialog`, `dialog-text`, `status-caption`, `status-box`, `status-pos`, `drc`, `drc-text`, `view3d`, `gencell`, `form`, `keybind`, `keybind-key`, `find`, `layers`, `techs`, `quickstart`, `message`, `open` (rMagic's own windows), `check LABEL`, `menu-key TITLE > LABEL` |

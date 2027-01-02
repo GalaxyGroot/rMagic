@@ -12,6 +12,7 @@
 mod boxstyle;
 mod console;
 mod dialogs;
+mod drchelp;
 mod export;
 mod filedialog;
 mod form;
@@ -936,7 +937,9 @@ impl App {
                 "DRC Manager" => {
                     self.managers.drc.show = on;
                     if on {
-                        self.managers.drc.refresh(&self.magic, self.active);
+                        // (the status line starts the reading: follow)
+                        self.managers.drc.forget();
+                        self.status_dirty = true;
                     }
                 }
                 "3D Display" => {
@@ -1711,6 +1714,9 @@ impl App {
             closed.push("Cell Manager");
             mg.cell.show = false;
         }
+        if mg.drc.show && self.drc.0 != "busy" && mg.drc.read_on(m) {
+            self.pace.busy();
+        }
         if mg.drc.show
             && show_window(
                 ctx,
@@ -1719,7 +1725,7 @@ impl App {
                 Fit::Fill([560.0, 420.0]),
                 fitted,
                 |ui| {
-                    cmds.extend(mg.drc.ui(ui, m, active));
+                    cmds.extend(mg.drc.ui(ui, active));
                 },
             )
         {
@@ -2239,6 +2245,8 @@ impl App {
                                 self.run_tcl(&c);
                             }
                         }
+                        "drc-explain" => self.managers.drc.explain_current(),
+                        "drc-ignore" => self.managers.drc.ignore_current(),
                         "find" => self.finder.set_query(arg.trim()),
                         "tech-open" => {
                             self.dialog = Some(dialogs::Dialog::file(dialogs::FileKind::OpenTech));
@@ -2994,7 +3002,7 @@ impl App {
             if let [cap, bx, state, count, gen] = st.as_slice() {
                 if wid == active {
                     let drc = &mut self.managers.drc;
-                    drc.follow(&self.magic, wid, &cell, gen, state == "busy");
+                    drc.follow(wid, &cell, gen, state == "busy");
                 }
                 self.drc = (state.clone(), count.parse().unwrap_or(0));
                 // also when a script or the console switched it

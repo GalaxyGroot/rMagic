@@ -102,6 +102,11 @@ enum Request {
     Shutdown,
 }
 
+/// The Magic thread's stack. Magic walks the cell hierarchy by recursion, and each level can
+/// take 160 KB and more (`BPEnum`): a thread's usual 2 MB end at a dozen levels. Only what
+/// is used takes memory.
+const STACK: usize = 256 << 20;
+
 /// Handle to the Magic thread. Dropping it stops the request loop (Magic itself is not
 /// torn down: C Magic cannot be re-initialized, so a process starts Magic once).
 pub struct Magic {
@@ -243,6 +248,7 @@ impl Magic {
         let background2 = background.clone();
         let thread = std::thread::Builder::new()
             .name("magic".into())
+            .stack_size(STACK)
             .spawn(move || magic_thread(&argv, &rx, &start_tx, idle, &log2, &background2))
             .map_err(|e| Error::Start(e.to_string()))?;
         let startup = start_rx.recv().map_err(|_| Error::Gone)??;

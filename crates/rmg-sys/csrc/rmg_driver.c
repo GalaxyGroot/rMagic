@@ -1009,28 +1009,83 @@ rmgDrcError(CellDef *def, Rect *rect, DRCCookie *cptr, SearchContext *scx)
     (*rmgDrcCb)(rmgDrcUd, drcSubstitute(cptr), r.r_xbot, r.r_ybot, r.r_xtop, r.r_ytop);
 }
 
-/* Report every error of the cell in window `wid`, in internal units; their number, or -1 if
- * there is no such layout window or no DRC style. */
-int rmg_drc_errors(int wid, rmg_drc_cb cb, void *ud)
+/* The cell in window `wid` for the error list; NULL if there is no such layout window or no
+ * DRC style. */
+static CellUse *
+rmgDrcUse(int wid)
 {
     MagWindow *w = WindSearchWid(wid);
     CellUse *use;
-    SearchContext scx;
 
-    if (w == NULL || !rmg_window_is_layout(w) || DRCCurStyle == NULL) return -1;
+    if (w == NULL || !rmg_window_is_layout(w) || DRCCurStyle == NULL) return NULL;
     use = (CellUse *)w->w_surfaceID;
-    if (use == NULL || use->cu_def == NULL) return -1;
+    return (use == NULL || use->cu_def == NULL) ? NULL : use;
+}
+
+/* The squares the error list is read in, from column and row (*x, *y), `*nx` by `*ny` of them.
+ * They are those DRCInteractionCheck divides an area into, which begin half a step before
+ * the multiples of DRCStepSize: others would cut errors in two that `drc listall` shows as
+ * one. */
+static void
+rmgDrcSquares(CellDef *def, long *x, long *y, long *nx, long *ny)
+{
+    long s = DRCStepSize;
+    Rect *b = &def->cd_bbox;
+    long half = s / 2;
+#define RMG_FLOOR(v) ((v) + half >= 0 ? ((v) + half) / s : -((-(long)(v) - half + s - 1) / s))
+    *x = RMG_FLOOR(b->r_xbot);
+    *y = RMG_FLOOR(b->r_ybot);
+    *nx = RMG_FLOOR(b->r_xtop - 1) - *x + 1;
+    *ny = RMG_FLOOR(b->r_ytop - 1) - *y + 1;
+#undef RMG_FLOOR
+    if (*nx < 1) *nx = 1;
+    if (*ny < 1) *ny = 1;
+}
+
+/* The number of pieces rmg_drc_errors reads the cell in window `wid` in, or -1 (rmgDrcUse). */
+long rmg_drc_pieces(int wid)
+{
+    CellUse *use = rmgDrcUse(wid);
+    long x, y, nx, ny;
+
+    if (use == NULL) return -1;
+    rmgDrcSquares(use->cu_def, &x, &y, &nx, &ny);
+    return nx * ny;
+}
+
+/* Report every error in piece `piece` of the cell in window `wid`, in internal units; their
+ * number, or -1 (rmgDrcUse). */
+int rmg_drc_errors(int wid, long piece, rmg_drc_cb cb, void *ud)
+{
+    CellUse *use = rmgDrcUse(wid);
+    SearchContext scx;
+    Rect square;
+    long x, y, nx, ny, s = DRCStepSize;
+    int units = DBWUnits;
+
+    if (use == NULL) return -1;
+    rmgDrcSquares(use->cu_def, &x, &y, &nx, &ny);
+    if (piece < 0 || piece >= nx * ny) return 0;
+    x += piece % nx;
+    y += piece / nx;
+    square.r_xbot = (int)(x * s - s / 2);
+    square.r_ybot = (int)(y * s - s / 2);
+    square.r_xtop = (int)(square.r_xbot + s);
+    square.r_ytop = (int)(square.r_ybot + s);
     rmgDrcCb = cb;
     rmgDrcUd = ud;
     rmgDrcFound = 0;
+    DBWUnits = DBW_UNITS_DEFAULT;       /* values in the rules' texts: microns, with "um" */
     UndoDisable();
     scx.scx_use = use;
     scx.scx_x = use->cu_xlo;
     scx.scx_y = use->cu_ylo;
     scx.scx_area = use->cu_def->cd_bbox;
+    GeoClip(&scx.scx_area, &square);
     scx.scx_trans = GeoIdentityTransform;
-    (void) rmgDrcCell(&scx, (ClientData)NULL);
+    if (!GEO_RECTNULL(&scx.scx_area)) (void) rmgDrcCell(&scx, (ClientData)NULL);
     UndoEnable();
+    DBWUnits = units;
     return rmgDrcFound;
 }
 

@@ -312,19 +312,51 @@ impl Surface {
         if shapes.is_empty() {
             return;
         }
+        // each pixel is blended once, so the order does not matter
+        let a = u32::from(paint.alpha);
+        let src = paint.rgb.map(|c| mul_un8(u32::from(c), a));
+        let opaque = (paint.alpha == 255).then_some(paint.rgb);
+        if let [Shape {
+            rect: Some((x0, y0, x1, y1)),
+            ..
+        }] = shapes[..]
+        {
+            // one rectangle, as most batches are: nothing to unite
+            let xm = x_masks(x0, x1, bx0, bx1);
+            for y in by0..by1 {
+                let ym = y_mask(y0, y1, y);
+                if ym == 0 {
+                    continue;
+                }
+                for (x, m) in (bx0..bx1).zip(&xm) {
+                    if *m == 0 || !pattern(x, y) {
+                        continue;
+                    }
+                    if *m == FULL_X && ym == FULL_Y {
+                        self.blend_full(x, y, src, 255 - a, opaque);
+                    } else {
+                        self.blend(x, y, paint, m.count_ones() * ym.count_ones());
+                    }
+                }
+            }
+            self.touch_rect(bx0, by0, bx1 - 1, by1 - 1);
+            return;
+        }
         let bw = bx1 - bx0;
         let local = |px: usize, py: usize| (py - by0) * bw + (px - bx0);
         // full coverage per pixel; partial coverage as sample masks, found through `slot`
         // (0 = none, else index + 1 into `masks`; a fully covered pixel drops its mask)
-        let mut full = vec![false; bw * (by1 - by0)];
+        let mut full = vec![0u8; bw * (by1 - by0)];
         let mut slot = vec![0u32; bw * (by1 - by0)];
         let mut masks: Vec<(usize, [u32; SY])> = Vec::new();
         const DEAD: usize = usize::MAX;
+        let mut cuts = Vec::new();
+        let mut row: Vec<[u32; SY]> = Vec::new();
         for sh in &shapes {
             if let Some((x0, x1_, y0, y1_)) = sh.rect.map(|(x0, y0, x1, y1)| (x0, x1, y0, y1)) {
                 let (y0, y1) = (y0, y1_);
                 let x1 = x1_;
-                let xm: Vec<u32> = (sh.px.0..sh.px.1).map(|px| x_mask(x0, x1, px)).collect();
+                let xm = x_masks(x0, x1, sh.px.0, sh.px.1);
                 for py in sh.py.0..sh.py.1 {
                     let ym = y_mask(y0, y1, py);
                     if ym == 0 {
@@ -336,11 +368,11 @@ impl Surface {
                             continue;
                         }
                         let li = local(px, py);
-                        if full[li] {
+                        if full[li] != 0 {
                             continue;
                         }
                         if xmk == FULL_X && ym == FULL_Y {
-                            full[li] = true;
+                            full[li] = 1;
                             if slot[li] != 0 {
                                 masks[slot[li] as usize - 1].0 = DEAD;
                                 slot[li] = 0;
@@ -360,48 +392,64 @@ impl Surface {
                     }
                 }
             } else {
+                // only the samples the polygon covers are visited: the X of a contact seen
+                // from close by is two thin lines in a box as large as the window
+                let contour = [sh.pts];
+                row.clear();
+                row.resize(sh.px.1 - sh.px.0, [0; SY]);
                 for py in sh.py.0..sh.py.1 {
-                    for px in sh.px.0..sh.px.1 {
+                    let (mut lo, mut hi) = (usize::MAX, 0);
+                    for (j, offset) in (0..SY).map(sample_y).enumerate() {
+                        let y = py as f64 + offset;
+                        covered(&contour, y, sh.px, &mut cuts, |a, b| {
+                            let (pa, pb) = (a / SX, (b - 1) / SX);
+                            lo = lo.min(pa);
+                            hi = hi.max(pb + 1);
+                            for p in pa..=pb {
+                                let from = a.max(p * SX) - p * SX;
+                                let to = b.min((p + 1) * SX) - p * SX;
+                                row[p - sh.px.0][j] |= (FULL_X >> (SX - (to - from))) << from;
+                            }
+                        });
+                    }
+                    for px in lo..hi {
+                        let rows = std::mem::take(&mut row[px - sh.px.0]);
                         let li = local(px, py);
-                        if full[li] {
+                        if full[li] != 0 || rows == [0; SY] {
                             continue;
                         }
-                        let mut rows = [0u32; SY];
-                        let mut any = false;
-                        for (j, row) in rows.iter_mut().enumerate() {
-                            let y = py as f64 + sample_y(j);
-                            for i in 0..SX {
-                                if winding(sh.pts, px as f64 + sample_x(i), y) != 0 {
-                                    *row |= 1 << i;
-                                    any = true;
-                                }
+                        if rows == [FULL_X; SY] {
+                            full[li] = 1;
+                            if slot[li] != 0 {
+                                masks[slot[li] as usize - 1].0 = DEAD;
+                                slot[li] = 0;
                             }
+                            continue;
                         }
-                        if any {
-                            if slot[li] == 0 {
-                                masks.push((li, [0; SY]));
-                                slot[li] = u32::try_from(masks.len()).unwrap_or(u32::MAX);
-                            }
-                            let e = &mut masks[slot[li] as usize - 1].1;
-                            for (a, b) in e.iter_mut().zip(rows) {
-                                *a |= b;
-                            }
+                        if slot[li] == 0 {
+                            masks.push((li, [0; SY]));
+                            slot[li] = u32::try_from(masks.len()).unwrap_or(u32::MAX);
+                        }
+                        let e = &mut masks[slot[li] as usize - 1].1;
+                        for (a, b) in e.iter_mut().zip(rows) {
+                            *a |= b;
                         }
                     }
                 }
             }
         }
-        // each pixel is blended once, so the order does not matter
-        let a = u32::from(paint.alpha);
-        let src = paint.rgb.map(|c| mul_un8(u32::from(c), a));
-        let opaque = (paint.alpha == 255).then_some(paint.rgb);
         let mut drew = false;
-        for (li, f) in full.iter().enumerate() {
-            if *f {
-                let (x, y) = (bx0 + li % bw, by0 + li / bw);
-                if pattern(x, y) {
-                    self.blend_full(x, y, src, 255 - a, opaque);
-                    drew = true;
+        for (y, line) in (by0..).zip(full.chunks(bw)) {
+            for (x, part) in (bx0..).step_by(64).zip(line.chunks(64)) {
+                // (thin shapes leave most of the box empty)
+                if !part.contains(&1) {
+                    continue;
+                }
+                for (x, f) in (x..).zip(part) {
+                    if *f != 0 && pattern(x, y) {
+                        self.blend_full(x, y, src, 255 - a, opaque);
+                        drew = true;
+                    }
                 }
             }
         }
@@ -536,20 +584,31 @@ impl Surface {
         };
         let (px0, px1) = (clampi(x0.floor(), self.w), clampi(x1.ceil() + 1.0, self.w));
         let (py0, py1) = (clampi(y0.floor(), self.h), clampi(y1.ceil() + 1.0, self.h));
-        let live: Vec<&Vec<(f64, f64)>> = contours.iter().filter(|c| c.len() >= 3).collect();
+        let live: Vec<&[(f64, f64)]> = (contours.iter())
+            .filter(|c| c.len() >= 3)
+            .map(Vec::as_slice)
+            .collect();
+        if px0 >= px1 {
+            return;
+        }
+        let mut cuts = Vec::new();
+        let mut row = vec![0u32; px1 - px0];
         for py in py0..py1 {
-            for px in px0..px1 {
-                let mut n = 0u32;
-                for j in 0..SY {
-                    let y = py as f64 + sample_y(j);
-                    for i in 0..SX {
-                        let x = px as f64 + sample_x(i);
-                        let w: i32 = live.iter().map(|c| winding(c, x, y)).sum();
-                        if w != 0 {
-                            n += 1;
-                        }
+            let (mut lo, mut hi) = (usize::MAX, 0);
+            for j in 0..SY {
+                let y = py as f64 + sample_y(j);
+                covered(&live, y, (px0, px1), &mut cuts, |a, b| {
+                    let (pa, pb) = (a / SX, (b - 1) / SX);
+                    lo = lo.min(pa);
+                    hi = hi.max(pb + 1);
+                    for p in pa..=pb {
+                        let n = b.min((p + 1) * SX) - a.max(p * SX);
+                        row[p - px0] += u32::try_from(n).unwrap_or(0);
                     }
-                }
+                });
+            }
+            for px in lo..hi {
+                let n = std::mem::take(&mut row[px - px0]);
                 if n > 0 && pattern(px, py) {
                     match op {
                         Op::Over => self.blend(px, py, paint, n),
@@ -605,6 +664,19 @@ fn x_mask(x0: f64, x1: f64, px: usize) -> u32 {
             m
         }
     })
+}
+
+/// [`x_mask`] of each pixel column from `px0` to `px1`.
+fn x_masks(x0: f64, x1: f64, px0: usize, px1: usize) -> Vec<u32> {
+    (px0..px1)
+        .map(|px| {
+            if px as f64 >= x0 && (px + 1) as f64 <= x1 {
+                FULL_X
+            } else {
+                x_mask(x0, x1, px)
+            }
+        })
+        .collect()
 }
 
 /// Samples of pixel row `py` with y in [y0, y1) (bit j = sample j).
@@ -669,6 +741,65 @@ fn poly_coverage(pts: &[(f64, f64)], px: usize, py: usize) -> u32 {
     n
 }
 
+/// The samples of the sample row at `y`, in the pixels `px.0..px.1`, that lie inside
+/// `contours` (non-zero winding over all of them): `found(a, b)` for each run of samples a..b,
+/// counted from the left edge of the surface. The same samples as [`winding`] finds one by
+/// one. `cuts` is working space.
+fn covered(
+    contours: &[&[(f64, f64)]],
+    y: f64,
+    px: (usize, usize),
+    cuts: &mut Vec<(usize, i32)>,
+    mut found: impl FnMut(usize, usize),
+) {
+    let (first, end) = (px.0 * SX, px.1 * SX);
+    cuts.clear();
+    for pts in contours {
+        for (k, &(ax, ay)) in pts.iter().enumerate() {
+            let (bx, by) = pts[(k + 1) % pts.len()];
+            let up = ay <= y;
+            if up == (by <= y) {
+                continue;
+            }
+            // the edge counts for every sample left of it; where that ends is worked out,
+            // then settled with the comparison of `winding`, so that ties fall the same way
+            let left = |s: usize| {
+                let x = (s / SX) as f64 + sample_x(s % SX);
+                let side = (bx - ax) * (y - ay) - (x - ax) * (by - ay);
+                if up {
+                    side > 0.0
+                } else {
+                    side < 0.0
+                }
+            };
+            let x = ax + (bx - ax) * (y - ay) / (by - ay);
+            let guess = ((x - sample_x(0)) * SX as f64).clamp(first as f64, end as f64);
+            let mut n = (guess as usize).clamp(first, end);
+            while n < end && left(n) {
+                n += 1;
+            }
+            while n > first && !left(n - 1) {
+                n -= 1;
+            }
+            if n > first {
+                cuts.push((n, if up { 1 } else { -1 }));
+            }
+        }
+    }
+    cuts.sort_unstable();
+    let mut w: i32 = cuts.iter().map(|c| c.1).sum();
+    let mut from = first;
+    for &(n, d) in cuts.iter() {
+        if w != 0 && n > from {
+            found(from, n);
+        }
+        from = n;
+        w -= d;
+    }
+}
+
+/// How often the contour `pts` goes around (x, y).
+#[cfg(test)]
 fn winding(pts: &[(f64, f64)], x: f64, y: f64) -> i32 {
     let mut w = 0;
     for k in 0..pts.len() {
@@ -779,6 +910,59 @@ mod tests {
         assert_eq!(at(&u, 10, 10), [255, 0, 0]);
     }
 
+    /// Shapes of every kind, small, slanted, crossing themselves, partly outside: the same
+    /// pixels as testing each sample on its own.
+    #[test]
+    fn polygons_cover_the_samples_inside_them() {
+        let mut seed = 7u64;
+        let mut rnd = |n: u64| {
+            seed = seed
+                .wrapping_mul(6364136223846793005)
+                .wrapping_add(1442695040888963407);
+            (seed >> 33) % n
+        };
+        let red = Paint {
+            rgb: [255, 0, 0],
+            alpha: 130,
+        };
+        for round in 0..100 {
+            let contours: Vec<Vec<(f64, f64)>> = (0..1 + rnd(3))
+                .map(|_| {
+                    (0..3 + rnd(5))
+                        .map(|_| {
+                            // whole, half and odd positions, for the ties
+                            let step = [1.0, 0.5, 1.0 / 256.0][rnd(3) as usize];
+                            let at = |v: u64| (v as f64 / 16.0 / step).round() * step - 8.0;
+                            (at(rnd(640)), at(rnd(480)))
+                        })
+                        .collect()
+                })
+                .collect();
+            let fixed: Vec<_> = contours.iter().map(|c| to_fixed(c)).collect();
+            let (mut a, mut b) = (Surface::new(24, 16, [9; 3]), Surface::new(24, 16, [9; 3]));
+            a.fill_path(&contours, red, Op::Over, &|_, _| true);
+            let (mut c, mut d) = (b.clone(), b.clone());
+            c.fill_union(&contours, red, &|_, _| true);
+            for py in 0..16 {
+                for px in 0..24 {
+                    let (mut n, mut m) = (0, 0);
+                    for j in 0..SY {
+                        for i in 0..SX {
+                            let (x, y) = (px as f64 + sample_x(i), py as f64 + sample_y(j));
+                            let w: Vec<i32> = fixed.iter().map(|c| winding(c, x, y)).collect();
+                            n += u32::from(w.iter().sum::<i32>() != 0);
+                            m += u32::from(w.iter().any(|w| *w != 0));
+                        }
+                    }
+                    b.blend(px, py, red, n);
+                    d.blend(px, py, red, m);
+                }
+            }
+            assert_eq!(a.px, b.px, "path, round {round}: {contours:?}");
+            assert_eq!(c.px, d.px, "union, round {round}: {contours:?}");
+        }
+    }
+
     /// Coverage of half-pixel edges, as measured on the C raster reference
     /// (tut11a_full.png: blue wires over the background).
     #[test]
@@ -837,6 +1021,24 @@ mod tests {
         let mut b = Surface::new(8, 4, [0, 0, 0]);
         b.fill_union(&[r(0.0, 8.0)], paint, &|_, _| true);
         assert_eq!(a.px, b.px);
+    }
+
+    /// The direct way for one rectangle gives the same pixels as the union of it with itself.
+    #[test]
+    fn one_rectangle_is_a_union_of_one() {
+        for (alpha, x0, x1) in [(255, 1.5, 6.25), (128, 2.0, 7.0), (90, -3.0, 3.1)] {
+            let paint = Paint {
+                rgb: [255, 60, 0],
+                alpha,
+            };
+            let r = vec![(x0, 0.4), (x1, 0.4), (x1, 3.5), (x0, 3.5)];
+            let pattern = |x: usize, y: usize| (x + y) % 3 != 0;
+            let mut a = Surface::new(8, 5, [7, 90, 200]);
+            let mut b = a.clone();
+            a.fill_union(std::slice::from_ref(&r), paint, &pattern);
+            b.fill_union(&[r.clone(), r], paint, &pattern);
+            assert_eq!(a.px, b.px);
+        }
     }
 
     #[test]

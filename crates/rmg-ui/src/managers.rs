@@ -11,7 +11,7 @@
 
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::path::{Path, PathBuf};
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 use eframe::egui;
 use rmg_core::Magic;
@@ -400,8 +400,19 @@ type Area = [i64; 4];
 pub struct DrcMgr {
     /// window shown (Options ▸ DRC Manager)
     pub show: bool,
-    /// rules with the areas of their errors, as `drc listall why`, each area once
+    /// rules with the areas of their errors, as `drc listall why`, each area once; without
+    /// those ignored, unless they are shown too
     pub rules: Vec<(String, Vec<Area>)>,
+    /// the same with those ignored
+    all: Vec<(String, Vec<Area>)>,
+    /// errors ignored until rMagic is closed: cell, rule, area (none: the whole rule)
+    ignored: HashSet<(String, String, Option<Area>)>,
+    /// list the ignored ones too
+    show_ignored: bool,
+    /// the rule explained above the list, and the error if it is one
+    explained: Option<(String, Option<Area>)>,
+    /// the list being read
+    reading: Option<Reading>,
     /// rules whose errors are folded away
     folded: HashSet<String>,
     /// the error shown in the layout: rule, error
@@ -420,6 +431,31 @@ pub struct DrcMgr {
     reveal: bool,
 }
 
+/// A list of errors while it is read, piece by piece, so that the window keeps running.
+struct Reading {
+    wid: i32,
+    /// the next piece, and how many there are (not known at first)
+    next: usize,
+    of: Option<usize>,
+    found: BTreeMap<String, BTreeSet<Area>>,
+    spent: Duration,
+}
+
+/// Errors read for a frame: the number of pieces, and the rules and areas found.
+type Pieces = (usize, Vec<(String, [i32; 4])>);
+
+/// How long a frame may wait for errors to be read.
+const READ_TIME: Duration = Duration::from_millis(20);
+
+/// What was chosen in the menu of an error or a rule.
+enum DrcAct {
+    /// show the error, this many times as much around it
+    Zoom(usize, usize, u32),
+    Explain(String, Option<Area>),
+    /// ignore (true) or stop ignoring an error or a rule
+    Ignore(String, Option<Area>, bool),
+}
+
 /// A line of the list.
 enum DrcRow {
     Rule(usize),
@@ -427,15 +463,70 @@ enum DrcRow {
 }
 
 impl DrcMgr {
-    /// Read the errors of the cell in window `wid`. The box and the selection stay.
+    /// Read the errors of the cell in window `wid`, to the end. The box and the selection
+    /// stay.
     pub fn refresh(&mut self, magic: &Magic, wid: i32) {
-        let start = std::time::Instant::now();
-        let found = magic
-            .run(move || rmg_sys::drc::errors(wid))
-            .ok()
-            .flatten()
-            .unwrap_or_default();
-        self.slow = start.elapsed().as_millis() > 300;
+        self.start(wid);
+        while self.read_on(magic) {}
+    }
+
+    /// Start to read the errors of the cell in window `wid`: [`DrcMgr::read_on`] does it.
+    fn start(&mut self, wid: i32) {
+        self.reading = Some(Reading {
+            wid,
+            next: 0,
+            of: None,
+            found: BTreeMap::new(),
+            spent: Duration::ZERO,
+        });
+    }
+
+    /// Read the list again, whatever it was read for (the window opens).
+    pub fn forget(&mut self) {
+        self.seen = Default::default();
+        self.slow = false;
+    }
+
+    /// Read errors for a moment, if a list is being read; true while there are more. The
+    /// old list is shown until the new one is complete.
+    pub fn read_on(&mut self, magic: &Magic) -> bool {
+        let Some(mut now) = self.reading.take() else {
+            return false;
+        };
+        let start = Instant::now();
+        let (wid, first) = (now.wid, now.next);
+        let pieces = move || -> Option<Pieces> {
+            let of = rmg_sys::drc::pieces(wid)?;
+            let (mut piece, mut found) = (first, Vec::new());
+            while piece < of && (piece == first || start.elapsed() < READ_TIME) {
+                found.extend(rmg_sys::drc::errors(wid, piece)?);
+                piece += 1;
+            }
+            Some((piece, found))
+        };
+        let of = magic.run(move || rmg_sys::drc::pieces(wid)).ok().flatten();
+        if now.of.is_some() && of != now.of {
+            // the cell grew or shrank: its pieces are others now
+            self.start(wid);
+            return true;
+        }
+        let Some((next, found)) = magic.run(pieces).ok().flatten() else {
+            self.set_all(Vec::new());
+            return false;
+        };
+        for (why, area) in found {
+            now.found
+                .entry(why.replace('\n', " "))
+                .or_default()
+                .insert(area.map(i64::from));
+        }
+        now.spent += start.elapsed();
+        (now.next, now.of) = (next, of);
+        if of.is_some_and(|of| next < of) {
+            self.reading = Some(now);
+            return true;
+        }
+        self.slow = now.spent > Duration::from_millis(1500);
         self.old = false;
         self.scale = tcl(magic, "cif scale out")
             .trim()
@@ -443,19 +534,75 @@ impl DrcMgr {
             .ok()
             .filter(|s| *s > 0.0)
             .unwrap_or(1.0);
-        let mut by_rule: BTreeMap<String, BTreeSet<Area>> = BTreeMap::new();
-        for (why, area) in found {
-            by_rule
-                .entry(why.replace('\n', " "))
-                .or_default()
-                .insert(area.map(i64::from));
-        }
-        self.set_rules(
-            by_rule
-                .into_iter()
+        self.set_all(
+            (now.found.into_iter())
                 .map(|(why, areas)| (why, areas.into_iter().collect()))
                 .collect(),
         );
+        false
+    }
+
+    /// A new list of all errors.
+    fn set_all(&mut self, all: Vec<(String, Vec<Area>)>) {
+        self.all = all;
+        self.filter();
+    }
+
+    /// Whether an error is ignored: itself or its rule, in this cell.
+    fn is_ignored(&self, why: &str, area: Option<&Area>) -> bool {
+        let key = |a: Option<Area>| (self.seen.0.clone(), why.to_string(), a);
+        self.ignored.contains(&key(None))
+            || area.is_some_and(|a| self.ignored.contains(&key(Some(*a))))
+    }
+
+    /// The number of errors ignored.
+    fn ignored_count(&self) -> usize {
+        (self.all.iter())
+            .map(|(w, areas)| areas.iter().filter(|a| self.is_ignored(w, Some(a))).count())
+            .sum()
+    }
+
+    /// List the errors that are not ignored (or all).
+    fn filter(&mut self) {
+        let rules = (self.all.iter())
+            .filter_map(|(why, areas)| {
+                let areas: Vec<Area> = (areas.iter())
+                    .filter(|a| self.show_ignored || !self.is_ignored(why, Some(a)))
+                    .copied()
+                    .collect();
+                (!areas.is_empty()).then(|| (why.clone(), areas))
+            })
+            .collect();
+        self.set_rules(rules);
+    }
+
+    /// Ignore (or stop ignoring) an error, or a whole rule.
+    fn ignore(&mut self, why: String, area: Option<Area>, on: bool) {
+        let key = (self.seen.0.clone(), why, area);
+        if on {
+            self.ignored.insert(key);
+        } else {
+            self.ignored.remove(&key);
+        }
+        self.filter();
+    }
+
+    /// The error shown: its rule and area.
+    fn shown(&self) -> Option<(String, Area)> {
+        let (r, e) = self.current?;
+        let (why, areas) = self.rules.get(r)?;
+        Some((why.clone(), *areas.get(e)?))
+    }
+
+    /// Explain, or ignore, the error shown (the replay scripts).
+    pub fn explain_current(&mut self) {
+        self.explained = self.shown().map(|(why, area)| (why, Some(area)));
+    }
+    /// see [`DrcMgr::explain_current`]
+    pub fn ignore_current(&mut self) {
+        if let Some((why, area)) = self.shown() {
+            self.ignore(why, Some(area), true);
+        }
     }
 
     /// Show another list, and in it the same error as before if it is still there.
@@ -477,19 +624,20 @@ impl DrcMgr {
 
     /// Keep the list up to date with the window's cell and the number of checks finished;
     /// `busy` is a check in progress. A list that takes long to read waits for Update.
-    pub fn follow(&mut self, magic: &Magic, wid: i32, cell: &str, checks: &str, busy: bool) {
+    pub fn follow(&mut self, wid: i32, cell: &str, checks: &str, busy: bool) {
         if !self.show || busy || (self.seen.0 == cell && self.seen.1 == checks) {
             return;
         }
         let same_cell = self.seen.0 == cell;
         self.seen = (cell.to_string(), checks.to_string());
         if !same_cell {
-            (self.current, self.resume) = (None, 0);
+            (self.current, self.resume, self.explained) = (None, 0, None);
+            self.set_all(Vec::new());
         }
         if self.slow && same_cell {
             self.old = true;
         } else {
-            self.refresh(magic, wid);
+            self.start(wid);
         }
     }
 
@@ -526,6 +674,9 @@ impl DrcMgr {
                 self.folded.remove(why);
                 self.current = Some((r, i));
                 self.reveal = true;
+                if let Some((_, Some(_))) = self.explained {
+                    self.explain_current();
+                }
                 return self.zoom(r, i);
             }
             i -= areas.len();
@@ -535,10 +686,18 @@ impl DrcMgr {
 
     /// The commands that put the box around error `e` of rule `r` and zoom to it.
     pub fn zoom(&self, r: usize, e: usize) -> Option<String> {
+        self.zoom_by(r, e, 3)
+    }
+
+    /// As [`DrcMgr::zoom`], showing `times` the error's size. The layout is drawn once, at
+    /// the end: each step on the way can take long in a large one.
+    fn zoom_by(&self, r: usize, e: usize, times: u32) -> Option<String> {
         let b = self.rules.get(r)?.1.get(e)?;
         Some(format!(
-            "set rmg_u [units list]; units internal noprint; box values {} {} {} {}; \
-             findbox zoom; zoom 3; units {{*}}$rmg_u",
+            "set rmg_u [units list]; magic::updatedisplay suspend; \
+             set rmg_c [catch {{units internal noprint; box values {} {} {} {}; \
+             findbox zoom; zoom {times}}} rmg_e]; units {{*}}$rmg_u; \
+             magic::updatedisplay resume; if {{$rmg_c}} {{error $rmg_e}}",
             b[0], b[1], b[2], b[3]
         ))
     }
@@ -546,11 +705,101 @@ impl DrcMgr {
     /// The error shown and the number of errors, for the replay scripts.
     pub fn state(&self) -> String {
         let at = self.current.map_or(0, |c| self.index(c) + 1);
-        format!("{at} of {}", self.total())
+        let n = self.ignored_count();
+        let ignored = if n > 0 {
+            format!(", {n} ignored")
+        } else {
+            String::new()
+        };
+        format!("{at} of {}{ignored}", self.total())
+    }
+
+    /// The menu of an error (or, without `at`, of a rule).
+    fn menu(
+        &self,
+        ui: &mut egui::Ui,
+        why: &str,
+        at: Option<(usize, usize, Area)>,
+    ) -> Option<DrcAct> {
+        let mut act = None;
+        let area = at.map(|a| a.2);
+        let mut item = |ui: &mut egui::Ui, text: &str, tip: &str, a: DrcAct| {
+            if ui.button(text).on_hover_text(tip).clicked() {
+                act = Some(a);
+                ui.close();
+            }
+        };
+        if let Some((r, e, _)) = at {
+            let near = "Zoom to the error, with the box around it";
+            item(ui, "Zoom In", near, DrcAct::Zoom(r, e, 3));
+            let far = "Zoom to the error, with more of the layout around it";
+            item(ui, "Show Surroundings", far, DrcAct::Zoom(r, e, 15));
+            ui.separator();
+        }
+        let tip = "What the rule means and how to fix the error";
+        item(ui, "Explain", tip, DrcAct::Explain(why.into(), area));
+        if ui.button("Copy").clicked() {
+            let place = area.map(|a| format!(" {}", area_text(&a, self.scale)));
+            ui.ctx()
+                .copy_text(format!("{why}{}", place.unwrap_or_default()));
+            ui.close();
+        }
+        ui.separator();
+        let tip = "Take it off this list until rMagic is closed. It stays an error in the layout";
+        let rule = self.is_ignored(why, None);
+        if let (Some(a), false) = (area, rule) {
+            let on = !self.is_ignored(why, Some(&a));
+            let text = if on {
+                "Ignore This Error"
+            } else {
+                "Stop Ignoring This Error"
+            };
+            item(ui, text, tip, DrcAct::Ignore(why.into(), area, on));
+        }
+        let text = if rule {
+            "Stop Ignoring This Rule"
+        } else {
+            "Ignore This Rule"
+        };
+        item(ui, text, tip, DrcAct::Ignore(why.into(), None, !rule));
+        act
+    }
+
+    /// The explanation above the list.
+    fn explanation(&mut self, ui: &mut egui::Ui) {
+        let Some((why, area)) = self.explained.clone() else {
+            return;
+        };
+        let help = crate::drchelp::explain(&why);
+        egui::Frame::group(ui.style()).show(ui, |ui| {
+            ui.set_width(ui.available_width());
+            ui.horizontal(|ui| {
+                ui.add(egui::Label::new(egui::RichText::new(&why).strong()).wrap());
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Min), |ui| {
+                    if ui.small_button("Close").clicked() {
+                        self.explained = None;
+                    }
+                });
+            });
+            ui.label(help.what);
+            if let Some(a) = area {
+                ui.label(format!("The mark: {} microns.", area_text(&a, self.scale)));
+            }
+            ui.label("What usually helps:");
+            for f in help.fixes {
+                ui.horizontal_wrapped(|ui| {
+                    ui.label("•");
+                    ui.label(f);
+                });
+            }
+            if let Some(n) = help.name {
+                ui.weak(format!("{n} is the rule's name in the process's manual."));
+            }
+        });
     }
 
     /// Draw the window contents; returns commands to run.
-    pub fn ui(&mut self, ui: &mut egui::Ui, magic: &Magic, wid: i32) -> Vec<String> {
+    pub fn ui(&mut self, ui: &mut egui::Ui, wid: i32) -> Vec<String> {
         let mut cmds = Vec::new();
         let n = self.total();
         ui.horizontal(|ui| {
@@ -581,11 +830,22 @@ impl DrcMgr {
                     .on_hover_text("Read the errors again")
                     .clicked()
                 {
-                    self.refresh(magic, wid);
+                    self.start(wid);
+                }
+                let hidden = self.ignored_count();
+                if (hidden > 0 || self.show_ignored)
+                    && ui
+                        .checkbox(&mut self.show_ignored, format!("Show ignored ({hidden})"))
+                        .changed()
+                {
+                    self.filter();
                 }
             });
         });
-        if self.old {
+        if let Some(now) = &self.reading {
+            let part = 100 * now.next / now.of.unwrap_or(1).max(1);
+            ui.weak(format!("Reading the errors: {part} %"));
+        } else if self.old {
             ui.colored_label(
                 ui.visuals().warn_fg_color,
                 "The layout was checked again: press Update to read the errors.",
@@ -593,10 +853,20 @@ impl DrcMgr {
         }
         ui.separator();
         if self.rules.is_empty() {
-            ui.label("No design rule errors.");
+            if self.reading.is_none() && !self.seen.0.is_empty() {
+                ui.label(if self.all.is_empty() {
+                    "No design rule errors."
+                } else {
+                    "No other design rule errors."
+                });
+            }
             return cmds;
         }
-        ui.weak("Click an error to show it in the layout. Positions and sizes are in microns.");
+        self.explanation(ui);
+        ui.weak(
+            "Click an error to show it in the layout; right-click for more. Positions and sizes \
+             are in microns.",
+        );
         let mut rows = Vec::new();
         for (r, (why, areas)) in self.rules.iter().enumerate() {
             rows.push(DrcRow::Rule(r));
@@ -611,7 +881,7 @@ impl DrcMgr {
                 )
             })
             .flatten();
-        let (mut fold, mut pick) = (None, None);
+        let (mut fold, mut pick, mut act) = (None, None, None);
         let height = ui.spacing().interact_size.y;
         let pitch = height + ui.spacing().item_spacing.y;
         egui::ScrollArea::both()
@@ -640,18 +910,34 @@ impl DrcMgr {
                                 let name = egui::Label::new(egui::RichText::new(why).strong())
                                     .selectable(false)
                                     .sense(egui::Sense::click());
-                                if ui.add(name).clicked() || button {
+                                let name = ui.add(name);
+                                if name.clicked() || button {
                                     fold = Some(why.clone());
                                 }
+                                name.context_menu(|ui| {
+                                    act = self.menu(ui, why, None).or(act.take());
+                                });
                                 ui.weak(areas.len().to_string());
                             }
                             DrcRow::Error(r, e) => {
                                 ui.add_space(28.0);
-                                let text = area_text(&self.rules[r].1[e], self.scale);
+                                let (why, area) = (&self.rules[r].0, self.rules[r].1[e]);
+                                let mut text = egui::RichText::new(area_text(&area, self.scale));
+                                if self.show_ignored && self.is_ignored(why, Some(&area)) {
+                                    text = text.weak().strikethrough();
+                                }
                                 let on = self.current == Some((r, e));
-                                if ui.selectable_label(on, text).clicked() {
+                                let row = ui.selectable_label(on, text);
+                                // (the second click of a double click changes nothing)
+                                if row.clicked() && !(on && row.double_clicked()) {
                                     pick = Some((r, e));
                                 }
+                                if row.secondary_clicked() {
+                                    self.current = Some((r, e));
+                                }
+                                row.context_menu(|ui| {
+                                    act = self.menu(ui, why, Some((r, e, area))).or(act.take());
+                                });
                             }
                         }
                     });
@@ -664,7 +950,16 @@ impl DrcMgr {
         }
         if let Some((r, e)) = pick {
             self.current = Some((r, e));
+            if let Some((_, Some(_))) = self.explained {
+                self.explain_current();
+            }
             cmds.extend(self.zoom(r, e));
+        }
+        match act {
+            Some(DrcAct::Zoom(r, e, times)) => cmds.extend(self.zoom_by(r, e, times)),
+            Some(DrcAct::Explain(why, area)) => self.explained = Some((why, area)),
+            Some(DrcAct::Ignore(why, area, on)) => self.ignore(why, area, on),
+            None => {}
         }
         cmds
     }
@@ -2133,6 +2428,41 @@ mod tests {
         d.step(true);
         assert_eq!(d.state(), "2 of 2");
         assert_eq!(area_text(&c, 0.05), "at 0.45, 0.45   size 0.15 x 0.05");
+    }
+
+    #[test]
+    fn drc_errors_can_be_ignored() {
+        let (a, b, c) = ([0, 0, 1, 1], [5, 0, 6, 1], [9, 9, 12, 10]);
+        let all = vec![("space".to_string(), vec![a, b]), ("width".into(), vec![c])];
+        let mut d = DrcMgr {
+            show: true,
+            ..Default::default()
+        };
+        d.follow(1, "top", "1", false);
+        d.set_all(all.clone());
+        d.step(true);
+        d.ignore_current();
+        assert_eq!(d.state(), "0 of 2, 1 ignored");
+        // Next goes on with the one that took its place
+        d.step(true);
+        assert_eq!(d.shown(), Some(("space".into(), b)));
+        // read again: still ignored, and a whole rule with it
+        d.ignore("width".into(), None, true);
+        d.set_all(all.clone());
+        assert_eq!((d.total(), d.ignored_count()), (1, 2));
+        // shown on request, and taken back
+        d.show_ignored = true;
+        d.filter();
+        assert_eq!(d.rules, all);
+        d.show_ignored = false;
+        d.ignore("width".into(), None, false);
+        d.ignore("space".into(), Some(a), false);
+        assert_eq!(d.state(), "2 of 3");
+        // another cell has its own
+        d.ignore("width".into(), None, true);
+        d.follow(1, "other", "1", false);
+        d.set_all(all);
+        assert_eq!(d.ignored_count(), 0);
     }
 
     #[test]

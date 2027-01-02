@@ -840,6 +840,8 @@ proc magic::drcstate {status} {
     }
     incr ::rmg::drc(gen)
 }
+# errors found before the window opened: a start-up file or script loaded the layout
+catch {if {[drc status]} {magic::drcstate idle}}
 # caption and box of the current window (wrapper.tcl captions / boxview), DRC state
 proc ::rmg::status {} {
     set caption [windowcaption]
